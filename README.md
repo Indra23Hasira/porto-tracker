@@ -64,6 +64,7 @@
   - Saham yang sedang **⚠️ Mahal** bisa dilewati otomatis, dikurangi porsinya, atau tetap dibeli.
   - Estimasi **USD** per kode US, siap diketik di aplikasi broker.
   - **Tandai sudah dibeli** → holding bertambah otomatis, tersimpan di riwayat, dan bisa dibatalkan.
+  - **🔒 Kunci rencana** untuk beli bertahap: daftar dibekukan walau harga berubah, tiap item dicentang setelah dibeli (jumlah & harga aktual) dan langsung masuk holding, sisa dana terpantau, dan sisa item bisa dihitung ulang.
 - **Compounding**: proyeksi bunga majemuk + setoran rutin per tahun.
 
 ### Laporan & lainnya
