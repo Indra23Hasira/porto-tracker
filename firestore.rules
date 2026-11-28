@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Aturan keamanan Firestore untuk Porto Tracker.
+// Setiap pengguna hanya bisa membaca dan menulis dokumen portofolionya sendiri:
+// portfolios/{uid}, dengan uid = akun yang sedang login.
+// Semua koleksi dan dokumen lain tertutup.
+// Mode Demo tidak memakai database sama sekali.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /portfolios/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
