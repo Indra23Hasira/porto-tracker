@@ -176,6 +176,31 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-hitem .r{text-align:right}
 .bb-hfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:8px;font-size:12px}
 .bb-undo{color:var(--red)}
+/* rencana terkunci (beli dicicil) */
+.rb-prog{height:8px;background:var(--bg3);border-radius:6px;overflow:hidden;margin:-2px 0 12px}
+.rb-prog span{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .3s}
+.rb-warn{background:var(--amber-bg);color:var(--amber);border:1px solid #fcd34d;border-radius:var(--radius);padding:9px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5}
+.rb-kelas{margin-top:6px}
+.rb-khead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;padding:10px 0 6px;border-bottom:1px solid var(--border)}
+.rb-khead .bb-muted{font-weight:500}
+.rb-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.rb-chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;padding:0;line-height:1}
+.rb-chk:hover:not(:disabled){border-color:var(--green)}
+.rb-chk:disabled{cursor:not-allowed;opacity:.5}
+.rb-row.done .rb-chk{background:var(--green);border-color:var(--green)}
+.rb-plan{font-size:12.5px;color:var(--text2);margin-top:2px;line-height:1.5}
+.rb-plan b{color:var(--text)}
+.rb-row.done .rb-plan{color:var(--green)}
+.rb-sub{font-size:11.5px;color:var(--text3);margin-top:1px}
+.rb-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right;white-space:nowrap}
+.rb-right b{font-size:13px}
+.rb-buy{padding:4px 10px;font-size:12px}
+.bb-set{margin-bottom:14px}
+.bb-set>summary{cursor:pointer;font-size:13px;font-weight:600;padding:11px 16px;border:1px solid var(--border);border-radius:var(--radius2);background:var(--bg2);list-style:none}
+.bb-set>summary::-webkit-details-marker{display:none}
+.bb-set>summary::before{content:'▸';display:inline-block;margin-right:8px;color:var(--text3);font-size:11px;transition:transform .15s}
+.bb-set[open]>summary{margin-bottom:10px}
+.bb-set[open]>summary::before{transform:rotate(90deg)}
 @media(max-width:640px){
   .bb-panel{padding:14px}
   .bb-grid{grid-template-columns:1fr 1fr}
@@ -202,6 +227,9 @@ td.kode-cell{padding-left:6px;padding-right:4px}
   .bbc-f.w{grid-column:1/-1}
   .bb-act-gap{display:none}
   .bb-tbl .bb-ind{padding-left:16px}
+  .rb-row{grid-template-columns:28px minmax(0,1fr);grid-template-areas:"c m" ". r";row-gap:6px}
+  .rb-chk{grid-area:c}.rb-main{grid-area:m}
+  .rb-right{grid-area:r;flex-direction:row;align-items:center;justify-content:space-between;white-space:normal}
 }
 .alert-green{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0}
 .link-btn{border:none;background:none;padding:0;color:var(--blue);font-size:12.5px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
@@ -2825,8 +2853,9 @@ function bbDistribute(list, dana, total, mode, kas) {
   return {alloc, held: Math.max(0, dana - used)};
 }
 
-function bbCalc() {
-  const S = bbState(), kurs = APP.data.kurs || 17800, dana = Math.max(0, +S.dana || 0);
+// danaOv: dana pengganti (dipakai "Hitung ulang sisa" pada rencana yang dikunci)
+function bbCalc(danaOv) {
+  const S = bbState(), kurs = APP.data.kurs || 17800, dana = Math.max(0, danaOv != null ? +danaOv || 0 : +S.dana || 0);
   const kas = S.skipMode !== 'alih', mode = S.mode === 'dca' ? 'dca' : 'rebal', frac = S.frac === '1';
   const items = bbItems();
   const nilaiKelas = {saham:tSaham(), etf:tEtf(), emas:tEmas(), btc:tBtc(), rdana:tRdana(), obligasi:tObligasi()};
@@ -3049,15 +3078,15 @@ function vBeli() {
       <span class="bb-act-gap"></span>
       ${APP.privacy ? `<span class="bb-muted bb-small">Matikan <b>Sembunyikan nominal</b> untuk mencatat pembelian.</span>` : ''}
       <button class="btn btn-success btn-sm" onclick="bbOpenConfirm()" ${APP.privacy || !hasBuys ? 'disabled' : ''}>✅ Tandai sudah dibeli</button>
-    </div>`;
+      <button class="btn btn-primary btn-sm" onclick="bbPlanLock()" ${!hasBuys ? 'disabled' : ''}>🔒 Kunci rencana</button>
+    </div>
+    <div class="bb-note">Mau beli bertahap? Klik <b>Kunci rencana</b> supaya daftar ini tidak berubah saat harga atau holding di-update, lalu centang tiap item setelah dibeli. Kalau semua dibeli sekaligus, cukup <b>Tandai sudah dibeli</b>.</div>`;
   const flash = APP.bbFlash; APP.bbFlash = null;
   const bulanIni = bbToday().slice(0,7), sudah = (APP.data.riwayatBeli||[]).find(e => (e.tgl||'').slice(0,7) === bulanIni);
   const bannerSudah = sudah ? `<div class="bb-done">✅ Pembelian ${new Date().toLocaleDateString('id-ID',{month:'long',year:'numeric'})} sudah dicatat tanggal ${esc(bbTgl(sudah.tgl))} (terpakai ${Rp(R(sudah.spent))}). Daftar di bawah dihitung ulang dari holding terbaru.</div>` : '';
+  const head = `<div class="section-header"><span class="section-title">🛒 Beli Bulanan</span></div>`;
 
-  return `
-  <div class="section-header"><span class="section-title">🛒 Beli Bulanan</span></div>
-  <div class="bb-intro">Isi dana bulan ini. Dana dibagi ke kelas aset yang paling jauh di bawah target, lalu ke kode di dalamnya, dan dibulatkan ke lot, lembar, gram, atau kelipatan Rp 1.000. Nilai dan harga diambil dari holding; klik <b>Update Harga</b> di tab Saham BEI dan US dulu supaya harganya terbaru.</div>
-
+  const panelSet = `
   <div class="bb-panel">
     <div class="bb-grid">
       <div class="form-group bb-wide"><label>Dana bulan ini (Rp)</label><input type="${APP.privacy?'password':'number'}" inputmode="numeric" autocomplete="off" min="0" step="100000" value="${S.dana||''}" placeholder="contoh 5000000" onchange="bbSetNum('dana',this)"></div>
@@ -3072,15 +3101,32 @@ function vBeli() {
       <button class="${S.mode!=='dca'?'on':''}" onclick="bbSet('mode','rebal')">Rebalance <span>isi yang paling kurang</span></button>
       <button class="${S.mode==='dca'?'on':''}" onclick="bbSet('mode','dca')">DCA rata <span>bagi sesuai target</span></button>
     </div>
-  </div>
+  </div>`;
 
+  const panelTarget = `
   <div class="bb-panel">
     <div class="bb-phead"><b>Target &amp; kode per kelas</b>
       <span class="${sumOk?'bb-muted':'bb-warn'}">Total target beli ${F(R0.sumT,1)}%${sumOk?'':' · harus 100%, sementara dihitung proporsional'}</span>
       <button class="link-btn" onclick="bbResetTarget()">Isi dari titik tengah Target Alokasi</button></div>
     ${kelasBlocks}
     <div class="bb-note">Aset yang di-skip tetap dihitung di total portofolio, hanya tidak dibeli bulan ini. Label Mahal/Wajar/Diskon membandingkan harga kini dengan rentang Harga Wajar di tab Saham BEI. ${S.mahal==='lewati' ? 'Saham Mahal dilewati otomatis dan jatahnya mengikuti pilihan <b>Jatah aset yang di-skip</b>; klik tombol Skip di kodenya kalau tetap mau beli.' : S.mahal==='kurangi' ? 'Porsi saham Mahal dipotong setengah, selisihnya pindah ke kode lain di kelas yang sama.' : 'Saham Mahal tetap dibeli seperti biasa.'}</div>
-  </div>
+  </div>`;
+
+  // rencana sedang dikunci: tampilkan daftar terkunci, pengaturan dilipat
+  if (bbPlan()) return `${head}
+  <div class="bb-intro">Rencana bulan ini sedang <b>dikunci</b>: daftar di bawah tidak berubah walaupun harga atau holding di-update. Centang tiap item setelah dibeli; jumlah dan harga aktual bisa disesuaikan, dan holding langsung bertambah.</div>
+  ${vBbPlan(flash)}
+  <details class="bb-set" ${APP.bbSetOpen ? 'open' : ''} ontoggle="APP.bbSetOpen=this.open">
+    <summary>⚙️ Pengaturan &amp; target</summary>
+    <div class="bb-note" style="margin:0 0 10px">Rencana yang terkunci tidak ikut berubah. Pengaturan ini dipakai saat <b>Hitung ulang sisa</b> dan untuk rencana berikutnya.</div>
+    ${panelSet}${panelTarget}
+  </details>
+  ${vBbRiwayat()}`;
+
+  return `${head}
+  <div class="bb-intro">Isi dana bulan ini. Dana dibagi ke kelas aset yang paling jauh di bawah target, lalu ke kode di dalamnya, dan dibulatkan ke lot, lembar, gram, atau kelipatan Rp 1.000. Nilai dan harga diambil dari holding; klik <b>Update Harga</b> di tab Saham BEI dan US dulu supaya harganya terbaru.</div>
+  ${panelSet}
+  ${panelTarget}
 
   <div class="bb-panel">
     <div class="bb-phead"><b>Daftar belanja</b><span class="bb-badge">${S.mode==='dca'?'Mode DCA rata':'Mode Rebalance'}</span></div>
@@ -3092,6 +3138,12 @@ function vBeli() {
   ${vBbRiwayat()}`;
 }
 
+// nama kelas/kode yang di-skip (untuk ringkasan)
+function bbSkipList(R0) {
+  const sk = [];
+  R0.K.forEach(c => { if (c.t <= 0) return; if (c.skip) sk.push(c.l); else c.items.filter(it => !it.on && !it.placeholder).forEach(it => sk.push(it.n + (it.autoSkip ? ' (Mahal)' : ''))); });
+  return sk;
+}
 function bbSummary(R0) {
   const tgl = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
   const L = [`Beli bulan ini (${tgl}) — dana ${Rp(R(R0.dana))}, ${R0.S.mode==='dca'?'mode DCA rata':'mode Rebalance'}`];
@@ -3106,8 +3158,7 @@ function bbSummary(R0) {
     });
     if (c.k === 'etf' && buys.length > 1) L.push(`  Total US: ${Usd(buys.reduce((a,it) => a + bbUsd(it), 0))}`);
   });
-  const sk = [];
-  R0.K.forEach(c => { if (c.t <= 0) return; if (c.skip) sk.push(c.l); else c.items.filter(it => !it.on && !it.placeholder).forEach(it => sk.push(it.n + (it.autoSkip ? ' (Mahal)' : ''))); });
+  const sk = bbSkipList(R0);
   L.push('');
   if (sk.length) L.push(`Di-skip: ${sk.join(', ')}${R0.S.skipMode!=='alih' ? ` (jatah ditahan ${Rp(R(R0.held))})` : ' (jatah dialihkan)'}`);
   L.push(`Terpakai ${Rp(R(R0.spent))}, sisa ${Rp(R(R0.left))}`);
@@ -3191,19 +3242,25 @@ function vBbConfirm() {
     else if (r.k === 'emas')    f = fld(i,'rp','Rupiah',R(r.units)) + fld(i,'gram','Gram didapat',est(4),{step:'0.0001'});
     else if (r.k === 'btc')     f = fld(i,'rp','Rupiah',R(r.units)) + fld(i,'koin','Jumlah koin',est(8),{step:'0.00000001'});
     else                        f = fld(i,'rp','Rupiah',R(r.units));
+    // mode rencana terkunci: satu item, tanpa kotak centang
+    const chk = C.plan ? `<input type="checkbox" id="bbc_${i}_on" checked hidden>` : `<input type="checkbox" id="bbc_${i}_on" checked onchange="bbcTotal()">`;
     return `<div class="bbc-row">
-      <label class="bbc-head"><input type="checkbox" id="bbc_${i}_on" checked onchange="bbcTotal()"><span class="bb-muted">${r.kl}</span><b>${r.placeholder?'Produk baru':esc(r.n)}</b><span class="bbc-cost" id="bbc_${i}_cost"></span></label>
+      <label class="bbc-head">${chk}<span class="bb-muted">${r.kl}</span><b>${r.placeholder?'Produk baru':esc(r.n)}</b><span class="bbc-cost" id="bbc_${i}_cost"></span></label>
       <div class="bbc-fields">${f}</div></div>`;
   }).join('');
+  const P = C.plan ? bbPlan() : null;
+  const dari = P ? `sisa dana ${Rp(R(P.dana - bbPlanSpent(P)))}` : `dari dana ${Rp(R(S.dana))}`;
   return `<div class="modal-overlay" onclick="if(event.target===this)bbCloseConfirm()">
   <div class="modal-box bbc-box">
-    <div class="modal-title" style="margin-bottom:4px">Tandai sudah dibeli</div>
-    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px;line-height:1.5">Sesuaikan dengan yang benar-benar dibeli (jumlah dan harga dari aplikasi broker). Hapus centang untuk yang tidak jadi dibeli. Setiap pembelian ditambahkan sebagai baris baru di tab asetnya; reksadana ditambahkan ke produk yang sama.</div>
+    <div class="modal-title" style="margin-bottom:4px">${P ? 'Sudah dibeli' : 'Tandai sudah dibeli'}</div>
+    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px;line-height:1.5">${P
+      ? 'Isi jumlah dan harga yang benar-benar dibeli (dari aplikasi broker); angka awal diambil dari rencana. Setelah disimpan, holding di tab asetnya langsung bertambah. Centang bisa dibatalkan lagi kalau keliru.'
+      : 'Sesuaikan dengan yang benar-benar dibeli (jumlah dan harga dari aplikasi broker). Hapus centang untuk yang tidak jadi dibeli. Setiap pembelian ditambahkan sebagai baris baru di tab asetnya; reksadana ditambahkan ke produk yang sama.'}</div>
     <div class="form-group" style="max-width:190px"><label>Tanggal beli</label><input type="date" id="bbc_tgl" value="${bbToday()}"></div>
     ${rowsHtml}
     <div id="bbc-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
     <div class="modal-actions bbc-actions">
-      <div class="bbc-total"><span class="bb-muted bb-small">Total dibeli</span><b id="bbc-total"></b><span id="bbc-usd" class="bb-small"></span><span class="bb-muted bb-small">dari dana ${Rp(R(S.dana))} · kurs ${kursTxt(APP.data.kurs)}</span></div>
+      <div class="bbc-total"><span class="bb-muted bb-small">${P ? 'Total' : 'Total dibeli'}</span><b id="bbc-total"></b><span id="bbc-usd" class="bb-small"></span><span class="bb-muted bb-small">${dari} · kurs ${kursTxt(APP.data.kurs)}</span></div>
       <button class="btn" onclick="bbCloseConfirm()">Batal</button>
       <button class="btn btn-primary" onclick="bbConfirmSave()">✅ Simpan ke holding</button>
     </div>
@@ -3212,11 +3269,15 @@ function vBbConfirm() {
 
 function bbConfirmSave() {
   const C = APP.bbConfirm; if (!C) return;
-  const S = bbState(), R0 = bbCalc(), kurs = APP.data.kurs || 17800;
+  // C.plan = id item rencana terkunci: holding ditandai bb = id rencana dan bbi = id item (supaya centang bisa dibatalkan)
+  const P = C.plan ? bbPlan() : null;
+  if (C.plan && !P) { bbCloseConfirm(); return; }
+  const S = bbState(), R0 = P ? null : bbCalc(), kurs = APP.data.kurs || 17800;
   const feeB = 1 + (S.feeBei||0)/100, feeU = 1 + (S.feeUs||0)/100;
-  const tgl = bbStr('bbc_tgl') || bbToday(), id = 'bb' + Date.now();
+  const tgl = bbStr('bbc_tgl') || bbToday(), id = P ? P.id : 'bb' + Date.now();
+  const tag = P ? {bbi: C.plan} : {};
   const items = [], ops = [], errs = [], rdAdds = [];
-  const push = (arr, row) => ops.push(() => { if (!APP.data[arr]) APP.data[arr] = []; APP.data[arr].push(row); });
+  const push = (arr, row) => ops.push(() => { if (!APP.data[arr]) APP.data[arr] = []; APP.data[arr].push({...row, ...tag}); });
 
   C.rows.forEach((r, i) => {
     const on = document.getElementById(`bbc_${i}_on`); if (!on || !on.checked) return;
@@ -3269,7 +3330,7 @@ function bbConfirmSave() {
         if (!APP.data.rdana) APP.data.rdana = [];
         const ex = APP.data.rdana.find(x => (x.item||'').trim().toLowerCase() === nama.toLowerCase());
         if (ex) { const now0 = ex.now || ex.masuk || 0; ex.masuk = (ex.masuk||0) + rp; ex.now = now0 + rp; rdAdds.push({item: ex.item, add: rp}); }
-        else APP.data.rdana.push({item: nama, masuk: rp, now: rp, bb: id});
+        else APP.data.rdana.push({item: nama, masuk: rp, now: rp, bb: id, ...tag});
       });
       items.push({k:'rdana', n:nama, kind:'rp', qty:rp, harga:0, extra:0, cost: rp});
     } else if (r.k === 'obligasi') {
@@ -3285,6 +3346,15 @@ function bbConfirmSave() {
   if (errs.length) { if (errEl) { errEl.innerHTML = errs.join('<br>'); errEl.style.display = 'block'; } return; }
 
   ops.forEach(f => f());
+  if (P) {
+    const x = P.items.find(y => y.u === C.plan), d = items[0];
+    if (x) x.done = {...d, cost: R(d.cost), tgl, rd: rdAdds};
+    APP.bbConfirm = null;
+    APP.bbFlash = `✅ ${esc(d.n)} dicatat dan ditambahkan ke holding.`;
+    scheduleSave();
+    render();
+    return;
+  }
   const spent = items.reduce((a,x) => a + x.cost, 0);
   const entry = {id, tgl, dibuat: new Date().toISOString(), dana: R(R0.dana), mode: S.mode === 'dca' ? 'dca' : 'rebal',
     spent: R(spent), held: R(R0.held), items: items.map(x => ({...x, cost: R(x.cost)})), rd: rdAdds};
@@ -3300,14 +3370,192 @@ function bbUndo(id) {
   if (!e) return;
   if (!confirm('Batalkan pencatatan ini? Baris holding yang ditambahkan dari pencatatan ini akan dihapus, dan tambahan modal reksadananya dikurangi lagi.')) return;
   ['saham','etf','emas','btc','obligasi','rdana'].forEach(a => { if (APP.data[a]) APP.data[a] = APP.data[a].filter(x => x.bb !== id); });
-  (e.rd || []).forEach(d => {
-    const ex = (APP.data.rdana || []).find(x => x.item === d.item);
-    if (ex) { const now0 = ex.now || ex.masuk || 0; ex.masuk = Math.max(0, (ex.masuk||0) - d.add); ex.now = Math.max(0, now0 - d.add); }
-  });
+  bbRdKurangi(e.rd);
   APP.data.riwayatBeli = H.filter(x => x.id !== id);
   APP.bbFlash = '↩︎ Pencatatan dibatalkan.';
   scheduleSave();
   render();
+}
+// kurangi lagi tambahan modal reksadana (produk yang sudah ada sebelumnya)
+function bbRdKurangi(list) {
+  (list || []).forEach(d => {
+    const ex = (APP.data.rdana || []).find(x => x.item === d.item);
+    if (ex) { const now0 = ex.now || ex.masuk || 0; ex.masuk = Math.max(0, (ex.masuk||0) - d.add); ex.now = Math.max(0, now0 - d.add); }
+  });
+}
+
+// ── BELI BULANAN: kunci rencana (beli dicicil) ───────────
+// Daftar belanja dibekukan di APP.data.rencanaBeli supaya tidak berubah saat harga/holding di-update.
+// Tiap item dicentang setelah dibeli → langsung jadi baris holding (bb = id rencana, bbi = id item).
+// "Selesai" menutup rencana dan mencatatnya di Riwayat (bisa dibatalkan seperti pencatatan biasa).
+const bbPlan = () => (APP.data && APP.data.rencanaBeli) || null;
+const bbPlanSpent = P => (P.items || []).reduce((a,x) => a + (x.done ? (x.done.cost||0) : 0), 0);
+function bbPlanItems(R0) {
+  const out = [];
+  R0.K.forEach(c => c.items.forEach(it => {
+    if (!it.on || !(it.units > 0)) return;
+    out.push({k:c.k, kl:c.l, key:it.key, n:it.n, kind:it.kind, est:it.est||'', free:!!it.free, p:it.p||0,
+      placeholder:!!it.placeholder, units:it.units, cost:R(it.cost), usd: it.kind==='etf' ? +bbUsd(it).toFixed(2) : 0, done:null});
+  }));
+  return out;
+}
+function bbPlanLock() {
+  if (bbPlan()) return;
+  const R0 = bbCalc(), items = bbPlanItems(R0);
+  if (!items.length) return;
+  let seq = 0; items.forEach(x => { x.u = 'i' + (++seq); });
+  APP.data.rencanaBeli = {id:'bb' + Date.now(), tgl:bbToday(), dibuat:new Date().toISOString(), dana:R(R0.dana),
+    mode: R0.S.mode === 'dca' ? 'dca' : 'rebal', kurs:R0.kurs, held:R(R0.held), left:R(R0.left), skip:bbSkipList(R0), seq, items};
+  APP.bbFlash = '🔒 Rencana dikunci. Daftar ini tidak berubah lagi walaupun harga di-update; centang tiap item setelah dibeli.';
+  scheduleSave();
+  render();
+}
+function bbPlanOpen(u) {
+  if (APP.privacy) return;
+  const P = bbPlan(), x = P && P.items.find(y => y.u === u);
+  if (!x || x.done) return;
+  APP.bbConfirm = {plan:u, rows:[{k:x.k, kl:x.kl, key:x.key, n:x.n, kind:x.kind, p:x.p, placeholder:x.placeholder, units:x.units, cost:x.cost}]};
+  render();
+  bbcTotal();
+}
+function bbPlanUndoItem(u) {
+  if (APP.privacy) return;
+  const P = bbPlan(), x = P && P.items.find(y => y.u === u);
+  if (!x || !x.done) return;
+  if (!confirm(`Batalkan centang ${x.done.n}? Baris holding dari pembelian ini akan dihapus${x.k === 'rdana' ? ' dan tambahan modal reksadananya dikurangi lagi' : ''}.`)) return;
+  ['saham','etf','emas','btc','obligasi','rdana'].forEach(a => { if (APP.data[a]) APP.data[a] = APP.data[a].filter(r => !(r.bb === P.id && r.bbi === u)); });
+  bbRdKurangi(x.done.rd);
+  const n = x.done.n;
+  x.done = null;
+  APP.bbFlash = `↩︎ Centang ${esc(n)} dibatalkan.`;
+  scheduleSave();
+  render();
+}
+function bbPlanRecalc() {
+  const P = bbPlan(); if (!P) return;
+  const done = P.items.filter(x => x.done), sisa = Math.max(0, P.dana - bbPlanSpent(P));
+  if (!confirm(`Hitung ulang item yang belum dibeli?\n\nSisa dana ${Rp(R(sisa))} dibagi lagi memakai harga, kurs, dan holding terbaru serta pengaturan target saat ini. Item yang sudah dicentang tidak berubah.`)) return;
+  const R0 = bbCalc(sisa), fresh = bbPlanItems(R0);
+  P.seq = P.seq || P.items.length;
+  fresh.forEach(x => { x.u = 'i' + (++P.seq); });
+  P.items = [...done, ...fresh];
+  P.mode = R0.S.mode === 'dca' ? 'dca' : 'rebal';
+  P.kurs = R0.kurs; P.held = R(R0.held); P.left = R(R0.left); P.skip = bbSkipList(R0); P.recalc = bbToday();
+  APP.bbFlash = fresh.length ? '🔄 Item yang belum dibeli sudah dihitung ulang dengan sisa dana dan harga terbaru.' : '🔄 Dihitung ulang: sisa dana tidak cukup untuk satuan beli berikutnya.';
+  scheduleSave();
+  render();
+}
+function bbPlanFinish() {
+  const P = bbPlan(); if (!P) return;
+  const done = P.items.filter(x => x.done), todo = P.items.filter(x => !x.done);
+  if (!done.length) {
+    if (!confirm('Lepas kunci rencana? Belum ada item yang dicentang, jadi tidak ada yang dicatat. Daftar belanja kembali dihitung otomatis dari holding dan harga terbaru.')) return;
+    APP.data.rencanaBeli = null;
+    APP.bbFlash = '🔓 Kunci dilepas. Daftar belanja kembali dihitung otomatis.';
+    scheduleSave(); render(); return;
+  }
+  const lewat = todo.map(x => x.placeholder ? `${x.kl} (produk baru)` : x.n);
+  if (!confirm(`Selesaikan rencana ini?\n\n${done.length} pembelian dicatat ke Riwayat.` + (lewat.length ? `\n${lewat.length} item yang belum dicentang dianggap tidak dibeli: ${lewat.join(', ')}.` : ''))) return;
+  const items = done.map(x => { const {rd, ...h} = x.done; return h; });
+  const spent = items.reduce((a,x) => a + (x.cost||0), 0);
+  const entry = {id:P.id, tgl:P.tgl, selesai:bbToday(), dibuat:P.dibuat, dana:P.dana, mode:P.mode, spent:R(spent), held:P.held||0,
+    sisa:R(P.dana - spent), items, rd: done.reduce((a,x) => a.concat(x.done.rd || []), []), lewat, rencana:true};
+  APP.data.riwayatBeli = [entry, ...(APP.data.riwayatBeli || [])];
+  APP.data.rencanaBeli = null;
+  APP.bbFlash = `🏁 Rencana selesai: ${done.length} pembelian tercatat di Riwayat.`;
+  scheduleSave();
+  render();
+}
+// teks hasil beli aktual (tanpa HTML, untuk ringkasan)
+function bbDoneTxt(d) {
+  if (d.kind === 'lot')    return `${Q(F(d.qty))} lot @ ${Rp(d.harga)}`;
+  if (d.kind === 'etf')    return `${Usd(d.qty * d.harga)} (${Q(F(d.qty, 4))} lembar @ ${Usd(d.harga)})`;
+  if (d.kind === 'gram')   return `${Q(F(d.qty, 4))} gram @ ${Rp(d.harga)}`;
+  if (d.kind === 'rpgram') return `${Rp(d.qty)} (${Q(F(d.extra, 4))} gram)`;
+  if (d.kind === 'rpkoin') return `${Rp(d.qty)} (${Q(F(d.extra, 8))} koin)`;
+  if (d.kind === 'sbn')    return `${Q(F(d.qty))} unit`;
+  return Rp(d.qty);
+}
+function bbPlanSummary(P) {
+  const spent = bbPlanSpent(P);
+  const L = [`Rencana beli, dikunci ${bbTgl(P.tgl)} — dana ${Rp(R(P.dana))}, ${P.mode === 'dca' ? 'mode DCA rata' : 'mode Rebalance'}`];
+  BB_KELAS.forEach(c => {
+    const xs = P.items.filter(x => x.k === c.k); if (!xs.length) return;
+    L.push('', c.k === 'etf' ? `${c.l} (kurs ${kursTxt(P.kurs)}/USD):` : c.l + ':');
+    xs.forEach(x => {
+      const nm = x.placeholder ? 'Produk baru' : x.n;
+      if (x.done) L.push(`[x] ${x.done.n}: ${bbDoneTxt(x.done)} = ${Rp(R(x.done.cost))}, ${bbTgl(x.done.tgl)}`);
+      else if (x.kind === 'etf') L.push(`[ ] ${nm}: ${Usd(x.usd)} (${bbBeliText(x)} @ ${Usd(x.p)}) ≈ ${Rp(R(x.cost))}`);
+      else if (x.kind === 'lot' || x.kind === 'gram') L.push(`[ ] ${nm}: ${bbBeliText(x)} @ ${Rp(x.p)} ≈ ${Rp(R(x.cost))}`);
+      else L.push(`[ ] ${nm}: ${bbBeliText(x)}`);
+    });
+  });
+  if (P.skip && P.skip.length) L.push('', `Di-skip: ${P.skip.join(', ')}`);
+  L.push('', `Sudah dibeli ${Rp(R(spent))}, sisa dana ${Rp(R(P.dana - spent))}`);
+  return L.join('\n');
+}
+
+function vBbPlan(flash) {
+  const P = bbPlan(); if (!P) return '';
+  const done = P.items.filter(x => x.done), todo = P.items.filter(x => !x.done);
+  const spent = bbPlanSpent(P), sisa = P.dana - spent;
+  const planTodo = todo.reduce((a,x) => a + (x.cost||0), 0);
+  const kurang = planTodo - sisa;
+  const pct = P.dana > 0 ? Math.max(0, Math.min(100, spent / P.dana * 100)) : 0;
+  const lock = APP.privacy ? 'disabled' : '';
+  const row = x => {
+    const nm = x.placeholder ? 'Produk baru (pilih sendiri)' : x.n;
+    if (x.done) {
+      const d = x.done;
+      return `<div class="rb-row done">
+        <button class="rb-chk" onclick="bbPlanUndoItem('${x.u}')" ${lock} title="Batalkan centang" aria-label="Batalkan centang ${bbAttr(d.n)}">✓</button>
+        <div class="rb-main"><div class="rb-n"><b>${esc(x.placeholder ? d.n : nm)}</b></div>
+          <div class="rb-plan">Dibeli ${esc(bbTgl(d.tgl))}: ${esc(bbDoneTxt(d))}</div>
+          <div class="rb-sub">Rencana ${bbBeliText(x)} ≈ ${Rp(R(x.cost))}</div></div>
+        <div class="rb-right"><b>${Rp(R(d.cost))}</b><button class="link-btn bb-undo" onclick="bbPlanUndoItem('${x.u}')" ${lock}>Batal</button></div>
+      </div>`;
+    }
+    return `<div class="rb-row">
+      <button class="rb-chk" onclick="bbPlanOpen('${x.u}')" ${lock} title="Tandai sudah dibeli" aria-label="Tandai ${bbAttr(nm)} sudah dibeli"></button>
+      <div class="rb-main"><div class="rb-n"><b>${esc(nm)}</b></div>
+        <div class="rb-plan">Rencana <b>${bbBeliText(x)}</b> <span class="bb-muted">${bbHarga(x, P.kurs)}</span>${x.kind === 'etf' ? ` <span class="bb-usd" title="Nominal USD untuk diketik di aplikasi broker">≈ ${Usd(x.usd)}</span>` : ''}</div></div>
+      <div class="rb-right"><b>${Rp(R(x.cost))}</b><button class="btn btn-sm rb-buy" onclick="bbPlanOpen('${x.u}')" ${lock}>✓ Sudah dibeli</button></div>
+    </div>`;
+  };
+  const groups = BB_KELAS.map(c => {
+    const xs = P.items.filter(x => x.k === c.k); if (!xs.length) return '';
+    const nd = xs.filter(x => x.done).length;
+    return `<div class="rb-kelas"><div class="rb-khead"><span class="legend-dot" style="background:${c.c}"></span>${c.l}<span class="bb-muted bb-small">${nd}/${xs.length} dibeli</span>${c.k === 'etf' ? `<span class="bb-ckurs">kurs rencana ${kursTxt(P.kurs)}/USD</span>` : ''}</div>${xs.map(row).join('')}</div>`;
+  }).join('');
+  const warn = todo.length && kurang >= 1000
+    ? `<div class="rb-warn">Sisa dana kurang ${Rp(R(kurang))} untuk menyelesaikan rencana, karena harga aktual lebih tinggi dari rencana. Klik <b>Hitung ulang sisa</b> untuk menyesuaikan item yang belum dibeli.</div>`
+    : !todo.length && sisa >= 50000 ? `<div class="bb-done">Semua item sudah dibeli. Sisa dana ${Rp(R(sisa))}. Klik <b>Selesai</b> untuk menutup rencana dan mencatatnya di Riwayat.</div>`
+    : !todo.length ? `<div class="bb-done">Semua item sudah dibeli. Klik <b>Selesai</b> untuk menutup rencana dan mencatatnya di Riwayat.</div>` : '';
+  return `<div class="bb-panel rb-panel">
+    <div class="bb-phead"><b>🔒 Rencana terkunci</b><span class="bb-badge">${P.mode === 'dca' ? 'Mode DCA rata' : 'Mode Rebalance'}</span>
+      <span class="bb-muted bb-small">dikunci ${esc(bbTgl(P.tgl))}${P.recalc ? ` · dihitung ulang ${esc(bbTgl(P.recalc))}` : ''}</span></div>
+    ${flash ? `<div class="bb-flash">${flash}</div>` : ''}
+    <div class="bb-tiles">
+      <div><span>Dana</span><b>${Rp(R(P.dana))}</b></div>
+      <div><span>Sudah dibeli · ${done.length}/${P.items.length}</span><b>${Rp(R(spent))}</b></div>
+      <div><span>Sisa dana</span><b class="${sisa < 0 ? 'neg' : ''}">${Rp(R(sisa))}</b></div>
+      <div><span>Rencana belum dibeli</span><b>${Rp(R(planTodo))}</b></div>
+    </div>
+    <div class="rb-prog" title="${F(pct, 0)}% dana terpakai"><span style="width:${pct.toFixed(1)}%"></span></div>
+    ${warn}
+    ${APP.privacy ? `<div class="bb-note" style="margin:0 0 8px">Matikan <b>Sembunyikan nominal</b> untuk mencentang pembelian.</div>` : ''}
+    ${groups}
+    <div class="form-group" style="margin-top:14px"><label>Ringkasan (bisa disalin)</label>
+      <textarea id="bb-txt" class="bb-txt" readonly>${esc(bbPlanSummary(P))}</textarea></div>
+    <div class="bb-actions">
+      <button class="btn btn-sm" onclick="bbCopy()">📋 Salin ringkasan</button><span id="bb-cpmsg" class="bb-muted bb-small"></span>
+      <span class="bb-act-gap"></span>
+      <button class="btn btn-sm" onclick="bbPlanRecalc()" ${todo.length ? '' : 'disabled'} title="Bagi ulang sisa dana ke item yang belum dibeli dengan harga terbaru">🔄 Hitung ulang sisa</button>
+      ${done.length
+        ? `<button class="btn btn-primary btn-sm" onclick="bbPlanFinish()">🏁 Selesai</button>`
+        : `<button class="btn btn-sm" onclick="bbPlanFinish()">🔓 Lepas kunci</button>`}
+    </div>
+  </div>`;
 }
 
 function bbHistText(x) {
@@ -3323,10 +3571,13 @@ function vBbRiwayat() {
   const H = APP.data.riwayatBeli || [];
   const kl = k => (BB_KELAS.find(c => c.k === k) || {}).l || k;
   const body = !H.length
-    ? `<div class="bb-empty">Belum ada. Setelah membeli sesuai daftar, klik <b>Tandai sudah dibeli</b> supaya holding bertambah otomatis dan tercatat di sini.</div>`
+    ? `<div class="bb-empty">${bbPlan()
+        ? 'Belum ada. Setelah semua item di rencana terkunci dibeli, klik <b>Selesai</b> supaya rencana tercatat di sini.'
+        : 'Belum ada. Setelah membeli sesuai daftar, klik <b>Tandai sudah dibeli</b> supaya holding bertambah otomatis dan tercatat di sini.'}</div>`
     : `<div class="bb-hist">${H.map(e => `<details class="bb-hrow">
-        <summary><span class="bb-hdate">${esc(bbTgl(e.tgl))}</span><span class="bb-muted">Dana ${Rp(R(e.dana))}</span><span>Terpakai <b>${Rp(R(e.spent))}</b></span><span class="bb-muted bb-small">${e.items.length} aset · ${e.mode==='dca'?'DCA rata':'Rebalance'}</span></summary>
-        <div class="bb-hbody">${e.items.map(x => `<div class="bb-hitem"><span><span class="bb-muted">${kl(x.k)}</span> · <b>${esc(x.n)}</b></span><span>${bbHistText(x)}</span><span class="r">${Rp(R(x.cost))}</span></div>`).join('')}
+        <summary><span class="bb-hdate">${esc(bbTgl(e.tgl))}</span><span class="bb-muted">Dana ${Rp(R(e.dana))}</span><span>Terpakai <b>${Rp(R(e.spent))}</b></span><span class="bb-muted bb-small">${e.items.length} aset · ${e.mode==='dca'?'DCA rata':'Rebalance'}${e.rencana ? ' · dicicil' : ''}</span></summary>
+        <div class="bb-hbody">${e.items.map(x => `<div class="bb-hitem"><span><span class="bb-muted">${kl(x.k)}</span> · <b>${esc(x.n)}</b>${e.rencana && x.tgl ? ` <span class="bb-muted bb-small">${esc(bbTgl(x.tgl))}</span>` : ''}</span><span>${bbHistText(x)}</span><span class="r">${Rp(R(x.cost))}</span></div>`).join('')}
+          ${e.rencana ? `<div class="bb-note">Rencana dikunci ${esc(bbTgl(e.tgl))}, selesai ${esc(bbTgl(e.selesai))} · sisa dana ${Rp(R(e.sisa))}${e.lewat && e.lewat.length ? ` · tidak dibeli: ${esc(e.lewat.join(', '))}` : ''}</div>` : ''}
           <div class="bb-hfoot"><span class="bb-muted">${e.held > 0 ? `Ditahan kas ${Rp(R(e.held))}` : ''}</span><button class="link-btn bb-undo" onclick="bbUndo('${e.id}')">Batalkan pencatatan ini</button></div>
         </div></details>`).join('')}</div>`;
   return `<div class="bb-panel"><div class="bb-phead"><b>Riwayat beli bulanan</b>${H.length ? `<span class="bb-muted bb-small">${H.length} pencatatan</span>` : ''}</div>${body}</div>`;
