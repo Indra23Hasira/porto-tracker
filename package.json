@@ -1,0 +1,11 @@
+{
+  "name": "porto-tracker",
+  "private": true,
+  "description": "Tes otomatis Porto Tracker (Playwright, Mode Demo)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

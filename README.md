@@ -4,7 +4,7 @@
 
 # Porto Tracker
 
-**Pencatat portofolio investasi pribadi: saham BEI, saham & ETF US, emas, crypto, reksadana, obligasi, dana darurat, dan goals dalam satu halaman.**
+**Pencatat portofolio investasi pribadi: saham BEI, saham & ETF US, emas, crypto, reksadana, obligasi, dana darurat, goals, dan hutang dalam satu halaman.**
 
 [**🌐 Buka aplikasi**](https://indra23hasira.github.io/porto-tracker/) · [**👀 Coba Mode Demo**](#-coba-tanpa-akun) · [Fitur](#-fitur) · [Arsitektur](#-arsitektur) · [Keamanan](#-keamanan--privasi)
 
@@ -12,10 +12,11 @@
 ![Firebase](https://img.shields.io/badge/Firebase-Auth_%2B_Firestore-FFCA28?logo=firebase&logoColor=000)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflareworkers&logoColor=fff)
 ![GitHub Pages](https://img.shields.io/badge/Hosting-GitHub_Pages-222?logo=githubpages&logoColor=fff)
+[![Tes](https://github.com/Indra23Hasira/porto-tracker/actions/workflows/test.yml/badge.svg)](https://github.com/Indra23Hasira/porto-tracker/actions/workflows/test.yml)
 
 </div>
 
-> **English summary:** Porto Tracker is a personal investment portfolio tracker for an Indonesian investor. It tracks IDX stocks, US stocks/ETFs, gold, crypto, mutual funds, government bonds, emergency fund and financial goals, and includes a monthly-buy rebalancing calculator. Built as a single-file vanilla JavaScript app on Firebase Auth + Cloud Firestore (per-user security rules), with a Cloudflare Worker proxy for Yahoo Finance prices, hosted on GitHub Pages. A **Demo Mode** lets anyone explore it with fictional data and zero database calls.
+> **English summary:** Porto Tracker is a personal investment portfolio tracker for an Indonesian investor. It tracks IDX stocks, US stocks/ETFs, gold, crypto, mutual funds, government bonds, emergency fund, financial goals and debts (with payoff simulation), shows month-by-month growth against IHSG and the S&P 500, and includes a monthly-buy rebalancing calculator. Built as a single-file vanilla JavaScript app on Firebase Auth + Cloud Firestore (per-user security rules), with a Cloudflare Worker proxy for Yahoo Finance prices, hosted on GitHub Pages and covered by Playwright end-to-end tests in GitHub Actions. A **Demo Mode** lets anyone explore it with fictional data and zero database calls.
 
 ![Dashboard Porto Tracker](docs/dashboard.webp)
 
@@ -34,7 +35,8 @@
 ## ✨ Fitur
 
 ### Ringkasan
-- **Dashboard**: total investasi, dana darurat, grand total, dividen BEI & US tahun berjalan.
+- **Dashboard**: total investasi, dana darurat, total hutang, **kekayaan bersih** (aset − hutang), dividen dan untung jual tahun berjalan.
+- **Perlu perhatian**: peringatan kalau satu saham atau satu sektor terlalu besar porsinya (batas bisa diatur; ETF indeks tidak dihitung).
 - **Alokasi portofolio**: donut per kelas aset, P&L belum terealisasi terhadap modal dan terhadap total.
 - **Target alokasi**: rentang target per kelas aset dan sub-kategori saham (Blue Chip, Menengah, Komoditas, …), lengkap dengan saran penyeimbangan.
 - **Kurs USD/IDR** yang dipakai untuk semua konversi aset US.
@@ -53,7 +55,8 @@
 - **🏷 Auto-kategori** dan **🧮 Hitung Wajar** untuk semua saham sekaligus.
 
 ### Pendapatan & perencanaan
-- **Dividen**: catatan dividen BEI dan US; total tahun berjalan tampil di Dashboard.
+- **Dividen**: catatan dividen BEI dan US, **perkiraan dividen 12 bulan ke depan**, dan **yield on cost** per aset.
+- **🏠 Hutang**: KPR, kendaraan, kartu kredit, atau pinjaman lain. Sisa pokok dihitung dari riwayat pembayaran (porsi pokok/bunga otomatis), simulasi **"Kapan lunas?"** cicilan saja vs dengan pelunasan sebagian tahunan (bank menurunkan cicilan atau memperpendek tenor), saran nominal untuk target tahun lunas, dan dana pelunasan yang bisa dijadikan Goal.
 - **Dana Darurat**: komposisi Bank / RDPU / USD dengan target yang **saling terkait** — USD tetap 10%, target Bank bisa digeser dan target RDPU menyesuaikan otomatis (total selalu 100%), lalu dibagi rata ke tiap RDPU. Aplikasi memberi saran ke mana setoran berikutnya.
 - **Goals keuangan** dengan progres terkumpul vs target.
 
@@ -68,7 +71,10 @@
 - **Compounding**: proyeksi bunga majemuk + setoran rutin per tahun.
 
 ### Laporan & lainnya
-- **Rekap Harta**: ringkasan modal dan nilai per kelompok harta, membantu saat mengisi SPT tahunan.
+- **📈 Perkembangan**: snapshot bulanan otomatis, grafik nilai vs **modal disetor** (pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru), return *time-weighted*, dan pembanding **IHSG** serta **S&P 500** (dalam Rupiah).
+- **🧾 Jual & Riwayat Jual**: tombol Jual di Saham BEI dan US memakai harga rata-rata, menghitung **untung/rugi terealisasi** setelah fee, dan bisa dibatalkan.
+- **Rekap Harta**: ringkasan modal dan nilai per kelompok harta plus **daftar utang** dan harta bersih, membantu saat mengisi SPT tahunan.
+- **Backup & pulihkan** data ke file JSON, dengan pengingat kalau sudah 30 hari belum backup.
 - **Export CSV** per bagian.
 - **Sembunyikan nominal** (mode privasi) untuk dipakai di tempat umum.
 - **Responsif** di HP, bisa ditambahkan ke layar utama (web app manifest).
@@ -81,6 +87,8 @@
 | Saham BEI — harga wajar & Hold/Swing | Beli Bulanan — daftar belanja |
 |---|---|
 | ![Saham BEI](docs/saham-bei.webp) | ![Beli Bulanan](docs/beli-bulanan.webp) |
+| **Hutang — kapan lunas?** | **Perkembangan vs IHSG & S&P 500** |
+| ![Hutang](docs/hutang.webp) | ![Perkembangan](docs/perkembangan.webp) |
 | **Dana Darurat — target Bank ↔ RDPU** | **Halaman masuk** |
 | ![Dana Darurat](docs/dana-darurat.webp) | ![Halaman masuk](docs/login.webp) |
 
@@ -113,7 +121,7 @@ flowchart LR
 
 - **Satu file `index.html`** berisi HTML, CSS, dan JavaScript tanpa framework dan tanpa *build step*. Grafik digambar sendiri dengan SVG.
 - Seluruh data satu pengguna disimpan sebagai satu dokumen `portfolios/{uid}`. Penyimpanan berjalan otomatis (debounce) setiap ada perubahan, sehingga data yang sama muncul di laptop dan HP.
-- Yahoo Finance tidak mengirim header CORS, jadi harga diambil lewat **Cloudflare Worker** milik sendiri.
+- Yahoo Finance tidak mengirim header CORS, jadi harga saham dan data bulanan IHSG / S&P 500 diambil lewat **Cloudflare Worker** milik sendiri (Worker hanya meneruskan ke Yahoo).
 
 ---
 
@@ -127,6 +135,7 @@ flowchart LR
 | **Login** | Masuk dan Daftar dipisah, password baru minimal 8 karakter, dan pesan gagal masuk seragam (tidak membedakan email tak terdaftar dengan password salah). Tersedia juga masuk dengan Google. |
 | **Tampilan** | Semua teks dari pengguna di-*escape* sebelum ditampilkan (mencegah XSS), ditambah **Content Security Policy** yang membatasi sumber skrip dan koneksi. |
 | **Repositori** | Tidak ada kunci rahasia, token, atau data portofolio sungguhan di kode maupun riwayat git. |
+| **Tes otomatis** | Setiap perubahan diuji di GitHub Actions dengan Playwright, termasuk memastikan Mode Demo tidak memanggil Firebase dan teks dari pengguna tidak dijalankan sebagai kode. |
 
 ---
 
@@ -140,6 +149,9 @@ porto-tracker/
 ├── .firebaserc         # proyek Firebase default
 ├── manifest.json       # web app manifest (ikon, nama, warna)
 ├── icon-*.png, favicon # ikon aplikasi
+├── tests/              # tes Playwright (Mode Demo)
+├── playwright.config.js, package.json
+├── .github/workflows/  # GitHub Actions: jalankan tes di setiap push & pull request
 └── docs/               # tangkapan layar untuk README
 ```
 
@@ -163,6 +175,14 @@ porto-tracker/
 7. *(Opsional)* Buat Cloudflare Worker yang meneruskan permintaan ke Yahoo Finance, lalu isi URL-nya di konstanta `CF_WORKER` dan di `connect-src` pada CSP. Tanpa worker, harga cukup diisi manual.
 
 Untuk mencoba di komputer sendiri cukup jalankan server statis, misalnya `python3 -m http.server`, lalu buka `http://localhost:8000` dan pilih **Lihat Demo**.
+
+Menjalankan tes:
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
 
 ---
 
