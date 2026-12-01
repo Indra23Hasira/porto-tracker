@@ -201,6 +201,98 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-set>summary::before{content:'▸';display:inline-block;margin-right:8px;color:var(--text3);font-size:11px;transition:transform .15s}
 .bb-set[open]>summary{margin-bottom:10px}
 .bb-set[open]>summary::before{transform:rotate(90deg)}
+/* ── v2: hutang, jual, perkembangan, dividen, konsentrasi, backup ── */
+.app-flash{margin-bottom:14px;line-height:1.5}
+.ht-gap{flex:1}
+.ht-empty{text-align:center;padding:28px 20px;margin-bottom:14px}
+.ht-empty b{font-size:15px}
+.ht-empty p{font-size:13px;color:var(--text2);max-width:520px;margin:8px auto 14px;line-height:1.6}
+.ht-card{margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.ht-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ht-ico{width:38px;height:38px;border-radius:10px;background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ht-ico svg{width:20px;height:20px}
+.ht-title{display:flex;flex-direction:column;min-width:0}
+.ht-title b{font-size:16px}
+.ht-title span{font-size:12px;color:var(--text2);margin-top:2px}
+.ht-prog-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:6px}
+.ht-prog{height:12px;background:var(--bg3);border-radius:7px;overflow:hidden}
+.ht-prog.thin{height:8px}
+.ht-prog span{display:block;height:100%;background:var(--green);border-radius:7px}
+.ht-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px;padding-top:12px;border-top:1px solid var(--border)}
+.ht-det>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ht-det span{font-size:12px;color:var(--text2)}
+.ht-det b{font-size:13.5px}
+.ht-blue{color:var(--blue)}
+.ht-sim,.ht-siap{padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
+.ht-subhead{font-size:14px;font-weight:600}
+.ht-subhead-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ht-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ht-inputs .form-group{margin-bottom:0}
+.ht-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.ht-box{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.ht-box.on{border:2px solid var(--green);background:var(--green-bg);padding:11px 13px}
+.ht-box.on .metric-label,.ht-box.on .ht-big,.ht-box.on .metric-sub{color:#2F5A0D}
+.ht-box.dash{border-style:dashed;background:var(--bg2)}
+.ht-big{font-size:21px;font-weight:700;margin:5px 0 2px}
+.ht-win{background:var(--green-bg);border:1px solid #bbf7d0;color:#2F5A0D;border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.5}
+.ht-legend,.kb-head{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+.ht-legend i,.kb-key i{display:inline-block;width:20px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.ht-legend i.dash,.kb-key i.dash{background:repeating-linear-gradient(90deg,#6b7280 0 5px,transparent 5px 8px)}
+.kb-key i.dash.dark{background:repeating-linear-gradient(90deg,#374151 0 6px,transparent 6px 9px)}
+.kb-key{display:inline-flex;align-items:center;white-space:nowrap}
+.ht-chart{width:100%;height:auto;display:block}
+.ht-ax{font-size:11px;fill:#6b7280}
+.ht-pl td{background:var(--green-bg)}
+.ht-foot{display:flex;justify-content:flex-end}
+.ht-modal{max-width:560px}
+.ht-full{grid-column:1/-1}
+.ht-seg{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:14px}
+.ht-seg button{flex:1;border:none;background:transparent;border-radius:8px;font:inherit;font-size:13px;font-weight:600;color:var(--text2);min-height:38px;cursor:pointer}
+.ht-seg button.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(17,24,39,.15)}
+.ht-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.45;cursor:pointer}
+.ht-opt input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0}
+.ht-opt:has(input:checked){border-color:var(--blue);background:var(--blue-bg)}
+.ht-chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer;margin:10px 0 0}
+.ht-chk input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0}
+.ht-prev{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:6px 14px;margin-top:4px}
+.ht-prev:empty{display:none}
+.ht-prev .bbc-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 0;font-size:13px}
+.ht-prev-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0}
+.ht-prev-row.line{border-top:1px solid var(--border)}
+.ht-dash{margin-bottom:16px}
+.ht-dash-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.ht-dash-row:first-of-type{border-top:none;padding-top:0}
+.ht-dash-val{font-size:18px;font-weight:600;color:var(--red);margin-top:3px}
+.ht-dash-end{font-size:13px;line-height:1.5}
+.kn-net{border-color:#bfdbfe;background:#F8FBFF}
+.dash-metrics{grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+@media(max-width:640px){.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dash-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:16px}
+.dash-duo>*{min-width:0}
+.kb-card{margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
+.kb-head b{font-size:13.5px}
+.kb-vs{font-size:13px;line-height:1.7;margin-top:6px}
+.kb-spark{width:100%;height:80px;display:block;margin:8px 0 6px}
+.kb-vs-row{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px}
+.dv-card{margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
+.dv-card .metric-grid{margin-bottom:0}
+.kn-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.45}
+.kn-row svg{flex-shrink:0;margin-top:1px}
+.kn-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)}
+.bk-banner{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--amber-bg);border:1px solid #fcd34d;color:#7A4A06;border-radius:var(--radius);padding:10px 14px;font-size:13px;margin-bottom:14px;line-height:1.5}
+.bk-warn{background:var(--amber-bg);border:1px solid #fcd34d;color:#7A4A06;border-radius:8px;padding:8px 12px;font-size:13px}
+.bk-ok{font-size:13px;color:var(--text2)}
+.bk-pills{display:flex;flex-wrap:wrap;gap:6px}
+.bk-pill{font-size:12.5px;padding:4px 10px;border-radius:20px;background:var(--bg3)}
+.bk-danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn-jual{padding:3px 8px;font-size:11px;font-weight:600;color:var(--red);border-color:#fca5a5;background:var(--bg2)}
+.btn-jual:hover:not(:disabled){background:var(--red-bg)}
+.btn-jual:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:640px){
+  .ht-head .btn{flex:1 1 auto}
+  .ht-big{font-size:19px}
+  .dash-duo{grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:640px){
   .bb-panel{padding:14px}
   .bb-grid{grid-template-columns:1fr 1fr}
@@ -578,6 +670,9 @@ const DEFAULT_DATA = {
   rdana: [],
   obligasi: [],
   goals: [],
+  hutang: [],
+  jual: [],
+  snapshot: [],
 };
 
 // ── TARGET ALOKASI ────────────────────────────────────────
@@ -1182,20 +1277,28 @@ function vDash() {
     </div>`;
   }
 
+  const hut = htTotalSisa(), jlY = jlYtd(), jlU = jlY.reduce((a,x)=>a+(+x.untung||0),0);
+  const duo = [vKonsenDash(), vKbDash()].filter(Boolean);
   return `
   ${vSetupBanner()}
+  ${vBackupBanner()}
   <div class="kurs-bar">
     <span class="kurs-label">Kurs USD/IDR</span>
     <span class="kurs-value">Rp ${F(APP.data.kurs)}</span>
     <button class="btn btn-sm" onclick="openModal('kurs')">✏️ Update</button>
   </div>
-  <div class="metric-grid">
+  <div class="metric-grid dash-metrics">
     <div class="metric-card"><div class="metric-label">Total Investasi</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">6 aset aktif</div></div>
     <div class="metric-card"><div class="metric-label">Dana Darurat</div><div class="metric-value">${Rp(R(td))}</div><div class="metric-sub">Liquid</div></div>
-    <div class="metric-card"><div class="metric-label">Grand Total</div><div class="metric-value">${Rp(R(tot+td))}</div><div class="metric-sub">Semua aset</div></div>
+    ${hut > 0 ? `<div class="metric-card"><div class="metric-label">Total Hutang</div><div class="metric-value neg">${Rp(R(hut))}</div><div class="metric-sub">${htAktif().length} hutang aktif</div></div>
+    <div class="metric-card kn-net"><div class="metric-label">Kekayaan Bersih</div><div class="metric-value" style="color:var(--blue)">${Rp(R(tot+td-hut))}</div><div class="metric-sub">investasi + dana darurat − hutang</div></div>`
+    : `<div class="metric-card"><div class="metric-label">Grand Total</div><div class="metric-value">${Rp(R(tot+td))}</div><div class="metric-sub">Semua aset</div></div>`}
     <div class="metric-card"><div class="metric-label">Dividen BEI (YTD)</div><div class="metric-value pos">${Rp(R(tDivBei()))}</div></div>
     <div class="metric-card"><div class="metric-label">Dividen US (YTD)</div><div class="metric-value pos">${Rp(R(tDivEtf()))}</div></div>
+    ${jlY.length ? `<div class="metric-card"><div class="metric-label">Untung Jual (YTD)</div><div class="metric-value ${Cls(jlU)}">${jlU>0?'+':''}${Rp(R(jlU))}</div><div class="metric-sub">${jlY.length} penjualan</div></div>` : ''}
   </div>
+  ${vHtDash()}
+  ${duo.length ? `<div class="dash-duo">${duo.join('')}</div>` : ''}
   <div class="dashboard-grid">
     <div class="donut-container">
       <div class="donut-title">Alokasi Portofolio</div>
@@ -1299,7 +1402,7 @@ function vSaham() {
         </div>
       </td>
       <td style="text-align:center">${statusEl}</td>
-      <td><div class="row-actions"><button class="btn btn-icon-edit" title="Edit" onclick="openEdit('saham',${i})">✏️</button><button class="btn btn-icon" onclick="del('saham',${i})">🗑</button></div></td>
+      <td><div class="row-actions"><button class="btn btn-jual" title="Jual" onclick="jlOpen('saham',${i})" ${APP.privacy?'disabled':''}>Jual</button><button class="btn btn-icon-edit" title="Edit" onclick="openEdit('saham',${i})">✏️</button><button class="btn btn-icon" onclick="del('saham',${i})">🗑</button></div></td>
     </tr>`;}).join('')}</tbody>
     <tfoot><tr class="tr-total"><td colspan="5">TOTAL${fil?' '+(APP.posFilter.saham==='hold'?'HOLD':APP.posFilter.saham==='swing'?'SWING':'BELUM DITANDAI'):''}</td><td style="font-size:11px">${Rp(R(vM))}</td><td></td><td style="font-size:11px">${Rp(R(vV))}</td><td class="${Cls(vPL)}" style="font-size:11px">${Rp(R(vPL))}</td><td class="${Cls(vPL)}" style="font-size:11px">${Pct(vM?vPL/vM:0)}</td><td colspan="3"></td></tr></tfoot>
   </table></div>`;
@@ -1330,7 +1433,7 @@ function vEtf() {
       <td>${esc(e.tgl)}</td><td class="kode-cell"><b>${esc(e.kode)}</b>${posPill('etf',i,e)}</td><td>${Q(F(e.unit,4))}</td><td>${Usd(e.beli)}</td>
       <td><input class="cell-input" type="number" step="0.01" value="${e.now}" onchange="upd('etf',${i},'now',+this.value)"></td>
       <td>${Usd(e.vu,2)}</td><td>${Rp(R(e.vi))}</td><td class="${Cls(e.pl)}">${Rp(R(e.pl))}</td><td class="${Cls(e.pct)}">${Pct(e.pct)}</td>
-      <td><div class="row-actions"><button class="btn btn-icon-edit" title="Edit" onclick="openEdit('etf',${i})">✏️</button><button class="btn btn-icon" onclick="del('etf',${i})">🗑</button></div></td>
+      <td><div class="row-actions"><button class="btn btn-jual" title="Jual" onclick="jlOpen('etf',${i})" ${APP.privacy?'disabled':''}>Jual</button><button class="btn btn-icon-edit" title="Edit" onclick="openEdit('etf',${i})">✏️</button><button class="btn btn-icon" onclick="del('etf',${i})">🗑</button></div></td>
     </tr>`).join('')}</tbody>
     <tfoot><tr class="tr-total"><td colspan="5">TOTAL${fil?' '+(APP.posFilter.etf==='hold'?'HOLD':APP.posFilter.etf==='swing'?'SWING':'BELUM DITANDAI'):''}</td><td>${Usd(vis.reduce((a,o)=>a+o.r.vu,0),2)}</td><td>${Rp(R(vV))}</td><td class="${Cls(vPL)}">${Rp(R(vPL))}</td><td class="${Cls(vPL)}">${Pct(vM?vPL/vM:0)}</td><td></td></tr></tfoot>
   </table></div>`;
@@ -1442,6 +1545,7 @@ function vDiv() {
   const P = APP.divFilter.preset;
   const empty = cols => `<tr><td colspan="${cols}" style="text-align:center;color:var(--text3);padding:22px">Tidak ada dividen pada periode ini</td></tr>`;
   return `
+  ${vDivProyeksi()}
   <div class="filter-bar">
     <div class="fb-left">
       <span class="fb-label">${icon('calendar')} Periode</span>
@@ -1465,7 +1569,7 @@ function vDiv() {
   <div class="section-header"><span class="section-title">Dividen BEI <span class="fb-count">${bei.length} transaksi</span></span><button class="btn btn-success btn-sm" onclick="openModal('divBei')">+ Tambah</button></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Saham</th><th>Bruto</th><th>Pajak 10%</th><th>Bersih</th><th>Keterangan</th><th></th></tr></thead>
-    <tbody>${bei.length ? bei.map(({d,i})=>`<tr><td>${esc(d.tgl)}</td><td><b>${d.saham}</b></td><td>${Rp(d.bruto)}</td><td>${Rp(R(d.bruto*.1))}</td><td>${Rp(R(d.bruto*.9))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divBei',${i})">🗑</button></td></tr>`).join('') : empty(7)}</tbody>
+    <tbody>${bei.length ? bei.map(({d,i})=>`<tr><td>${esc(d.tgl)}</td><td><b>${esc(d.saham)}</b></td><td>${Rp(d.bruto)}</td><td>${Rp(R(d.bruto*.1))}</td><td>${Rp(R(d.bruto*.9))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divBei',${i})">🗑</button></td></tr>`).join('') : empty(7)}</tbody>
     <tfoot><tr class="tr-total"><td colspan="2">TOTAL</td><td>${Rp(R(tBei))}</td><td>${Rp(R(tBei*.1))}</td><td>${Rp(R(tBei*.9))}</td><td colspan="2"></td></tr></tfoot>
   </table></div>
   <div class="section-header" style="margin-top:16px"><span class="section-title">Dividen US <span class="fb-count">${etf.length} transaksi</span></span><button class="btn btn-success btn-sm" onclick="openModal('divEtf')">+ Tambah</button></div>
@@ -1944,7 +2048,1057 @@ function vSpt() {
     <tbody>${rows.map(r=>{const pl=r.nilai-r.modal;return`<tr><td><span class="badge badge-blue">${r.kat}</span></td><td>${esc(r.item)}</td><td>${Rp(R(r.modal))}</td><td>${Rp(R(r.nilai))}</td><td class="${Cls(pl)}">${Rp(R(pl))}</td></tr>`;}).join('')}</tbody>
     <tfoot><tr class="tr-total"><td colspan="2">TOTAL ALL</td><td>${Rp(R(tM))}</td><td>${Rp(R(tN))}</td><td class="${Cls(tN-tM)}">${Rp(R(tN-tM))}</td></tr></tfoot>
   </table></div>
+  ${htArr().length ? `<div class="section-title" style="margin:6px 0 12px">Daftar Utang</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Nama</th><th>Pemberi pinjaman</th><th>Jenis</th><th>Tahun pinjaman</th><th>Sisa pokok</th></tr></thead>
+    <tbody>${htArr().map(h=>`<tr><td>${esc(h.nama)}</td><td>${esc(h.pemberi||'–')}</td><td>${HT_JENIS[h.jenis]||'Lainnya'}</td><td>${h.tahunPinjam||'–'}</td><td>${Rp(R(htSisa(h)))}</td></tr>`).join('')}</tbody>
+    <tfoot><tr class="tr-total"><td colspan="4">TOTAL UTANG</td><td>${Rp(R(htTotalSisa()))}</td></tr>
+      <tr class="tr-total"><td colspan="4">HARTA BERSIH (nilai harta − utang)</td><td>${Rp(R(tN-htTotalSisa()))}</td></tr></tfoot>
+  </table></div>
+  <div class="bb-note" style="margin:-8px 0 16px">Untuk SPT, isi sisa pokok per 31 Desember. Tahun pinjaman bisa diisi lewat Ubah di tab Hutang.</div>` : ''}
   ${alokasiCard}`;
+}
+
+// ══ HUTANG ═════════════════════════════════════════════════
+// APP.data.hutang = [{id, nama, jenis, pemberi, tahunPinjam, bungaJenis, bunga (%/tahun), cicilan, tglBayar,
+//   mode ('cicilan' = setelah pelunasan sebagian cicilan turun, tenor tetap | 'tenor' = cicilan tetap, tenor lebih pendek),
+//   prepay:{nominal, bulan}, target, mulai (tgl mulai dicatat), awal (sisa pokok saat mulai dicatat), riwayat:[…]}]
+// riwayat: {id, tgl, jenis:'cicilan'|'pelunasan', bayar, pokok, bunga, penalti, cicilanLama?, modeLama?, cicilanBaru?, goal?:{nama, amt}}
+// Sisa pokok selalu dihitung dari awal − total pokok yang dibayar, jadi riwayat tidak menyimpan saldo.
+const HT_JENIS = {kpr:'KPR', kendaraan:'Kendaraan', kartu:'Kartu kredit / paylater', pribadi:'Pinjaman pribadi / keluarga', lain:'Lainnya'};
+const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const BLN3 = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+const htArr = () => (APP.data && APP.data.hutang) || [];
+const htFind = id => htArr().find(h => h.id === id);
+const htNewId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const htPokokDibayar = h => (h.riwayat || []).reduce((a, r) => a + (+r.pokok || 0), 0);
+const htSisa = h => Math.max(0, (+h.awal || 0) - htPokokDibayar(h));
+const htTotalSisa = () => htArr().reduce((a, h) => a + htSisa(h), 0);
+const htAktif = () => htArr().filter(h => htSisa(h) > 0.5);
+const ymNow = () => { const d = new Date(); return {y: d.getFullYear(), m: d.getMonth() + 1}; };
+const ymAdd = (y, m, k) => { const t = y * 12 + (m - 1) + k; return {y: Math.floor(t / 12), m: t % 12 + 1}; };
+const ymIdx = o => o.y * 12 + o.m;
+const ymTxt = o => o ? `${BLN3[o.m - 1]} ${o.y}` : '–';
+// lebar dasar grafik SVG: lebih sempit di HP supaya teks sumbu tetap terbaca
+const chartW = () => (window.innerWidth || 1000) < 640 ? 420 : 1000;
+function blnDur(n) {
+  if (!isFinite(n)) return '–';
+  const t = Math.floor(n / 12), b = n % 12;
+  return [t ? t + ' tahun' : '', b ? b + ' bulan' : ''].filter(Boolean).join(' ') || '0 bulan';
+}
+function htBayarBulanIni(h) {
+  const n = ymNow(), p = `${n.y}-${String(n.m).padStart(2, '0')}`;
+  return (h.riwayat || []).some(r => r.jenis === 'cicilan' && (r.tgl || '').slice(0, 7) === p);
+}
+// sisa tenor (bulan) dari sisa pokok, bunga, dan cicilan
+function htTenor(P, rate, A) {
+  const r = rate / 1200;
+  if (P <= 0.5) return 0;
+  if (!(A > 0)) return Infinity;
+  if (r === 0) return Math.ceil(P / A - 1e-9);
+  if (A <= P * r) return Infinity;
+  return Math.ceil(-Math.log(1 - P * r / A) / Math.log(1 + r) - 1e-9);
+}
+function htAnuitas(P, rate, n) {
+  const r = rate / 1200;
+  if (n <= 0) return P;
+  return r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+}
+// simulasi bulan per bulan. prepay = pelunasan sebagian setahun sekali di bulan 'bulan' (1–12).
+// path[0] = sisa sekarang, path[k] = sisa setelah pembayaran ke-k.
+function htSim(h, prepay, bulan, mode) {
+  let P = htSisa(h);
+  const rate = +h.bunga || 0, r = rate / 1200;
+  let A = +h.cicilan || 0, nRem = htTenor(P, rate, A);
+  const now = ymNow(), start = htBayarBulanIni(h) ? ymAdd(now.y, now.m, 1) : now;
+  const path = [P], pre = [], drop = [null];   // drop[k] = sisa sebelum pelunasan sebagian di bulan ke-k (untuk garis turun tegak)
+  if (P <= 0.5) return {n: 0, bunga: 0, end: null, path, pre, drop, start, macet: false};
+  if (!isFinite(nRem)) return {n: Infinity, bunga: Infinity, end: null, path, pre, drop, start, macet: true};
+  let bunga = 0, n = 0, cur = start;
+  for (let k = 0; k < 720 && P > 0.5; k++) {
+    if (k > 0) cur = ymAdd(cur.y, cur.m, 1);
+    const i = P * r;
+    bunga += i;
+    P -= Math.min(Math.max(A - i, 0), P);
+    n++; nRem--;
+    let before = null;
+    if (prepay > 0 && cur.m === bulan && P > 0.5) {
+      before = P;
+      const x = Math.min(prepay, P);
+      P -= x; pre.push({y: cur.y, m: cur.m, x});
+      if (mode === 'cicilan' && P > 0.5 && nRem > 0) A = htAnuitas(P, rate, nRem);
+    }
+    path.push(Math.max(P, 0)); drop.push(before);
+  }
+  return {n, bunga, end: P <= 0.5 ? cur : null, path, pre, drop, start, macet: false};
+}
+function htLunasInfo(h) {
+  const pp = h.prepay || {}, nominal = +pp.nominal || 0, bulan = +pp.bulan || 0;
+  const base = htSim(h, 0, 0, h.mode);
+  const plan = nominal > 0 && bulan ? htSim(h, nominal, bulan, h.mode) : null;
+  return {base, plan};
+}
+// pelunasan sebagian per tahun (kelipatan Rp 1 juta) supaya lunas paling lambat Desember tahun T
+function htButuh(h, T) {
+  const bulan = +(h.prepay || {}).bulan || 12, P = htSisa(h);
+  const ok = p => { const s = htSim(h, p * 1e6, bulan, h.mode); return s.end && ymIdx(s.end) <= T * 12 + 12; };
+  if (ok(0)) return 0;
+  let lo = 0, hi = Math.ceil(P / 1e6);
+  if (!ok(hi)) return null;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ok(mid)) hi = mid; else lo = mid; }
+  return hi * 1e6;
+}
+// jatah pelunasan berikutnya
+function htNextPrepay(h) {
+  const pp = h.prepay || {};
+  if (!(+pp.nominal > 0 && +pp.bulan)) return null;
+  const now = ymNow();
+  let nx = now.m <= +pp.bulan ? {y: now.y, m: +pp.bulan} : {y: now.y + 1, m: +pp.bulan};
+  if ((h.riwayat || []).some(r => r.jenis === 'pelunasan' && +(r.tgl || '').slice(0, 4) === nx.y)) nx = {y: nx.y + 1, m: nx.m};
+  const sisaBulan = ymIdx(nx) - ymIdx(now) + 1;
+  const need = Math.min(+pp.nominal, htSisa(h));
+  const g = (APP.data.goals || []).find(x => x.hutang === h.id);
+  const ada = g ? +g.terkumpul || 0 : 0;
+  const per = Math.max(0, Math.ceil((need - ada) / sisaBulan / 1000) * 1000);
+  return {nx, sisaBulan, need, g, ada, per};
+}
+
+function htChart(base, plan, P0) {
+  const nA = base.macet ? 0 : base.path.length - 1, nB = plan ? plan.path.length - 1 : 0;
+  const N = Math.max(nA, nB, 1), W = chartW(), H = W < 1000 ? 230 : 240, L = W < 1000 ? 46 : 64, Rr = 16, T = 16, B = 30;
+  const X = k => L + k * (W - L - Rr) / N, Y = v => T + (1 - v / (P0 || 1)) * (H - T - B);
+  const path = (arr, drop) => arr.map((v, k) => `${k ? 'L' : 'M'}${drop && drop[k] != null ? `${X(k).toFixed(1)},${Y(drop[k]).toFixed(1)} L` : ''}${X(k).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const st = base.start || ymNow();
+  let ticks = '';
+  for (let k = 1; k <= N; k++) { const d = ymAdd(st.y, st.m, k - 1); if (d.m === 1 && (N < (W < 1000 ? 48 : 100) || d.y % 2 === 0)) ticks += `<text class="ht-ax" x="${X(k).toFixed(1)}" y="${H - 8}" text-anchor="middle">${d.y}</text>`; }
+  const yl = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(P0 * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(P0 * f).toFixed(1)}" stroke="${f ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(P0 * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : (f ? F(P0 * f / 1e6, 0) + ' jt' : '0')}</text>`).join('');
+  const endA = !base.macet && base.end ? `<circle cx="${X(nA).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4.5" fill="#6b7280"/>` : '';
+  const endB = plan && plan.end ? `<circle cx="${X(nB).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="6" fill="#3B6D11"/><text x="${Math.min(X(nB) + 10, W - 110).toFixed(1)}" y="${(Y(0) - 10).toFixed(1)}" font-size="12" font-weight="600" fill="#2F5A0D">Lunas ${ymTxt(plan.end)}</text>` : '';
+  const desc = `Sisa pokok turun dari ${APP.privacy ? 'nilai sekarang' : Rp(R(P0))}${plan && plan.end ? `, lunas ${ymTxt(plan.end)} dengan pelunasan sebagian` : ''}${base.end ? `, lunas ${ymTxt(base.end)} dengan cicilan saja` : ''}`;
+  return `<svg class="ht-chart" role="img" aria-label="${esc(desc)}" viewBox="0 0 ${W} ${H}">${yl}
+    ${base.macet ? '' : `<path d="${path(base.path)}" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="7 5"/>`}
+    ${plan ? `<path d="${path(plan.path, plan.drop)}" fill="none" stroke="#3B6D11" stroke-width="3" stroke-linejoin="round"/>` : ''}
+    ${endA}${endB}${ticks}</svg>`;
+}
+
+function vHutang() {
+  const L = htArr();
+  const head = `<div class="section-header"><span class="section-title">🏠 Hutang</span><button class="btn btn-success btn-sm" onclick="htOpenEdit()">+ Tambah hutang</button></div>`;
+  if (!L.length) return head + `<div class="donut-container ht-empty">
+    <b>Belum ada hutang yang dicatat.</b>
+    <p>Catat KPR, cicilan kendaraan, kartu kredit atau paylater, dan pinjaman lain. Aplikasi menghitung sisa pokok, kapan lunas, dan berapa bunga yang bisa dihemat dengan pelunasan sebagian.</p>
+    <button class="btn btn-primary" onclick="htOpenEdit()">+ Tambah hutang</button></div>`;
+  const info = L.map(h => ({h, ...htLunasInfo(h)}));
+  const aktif = info.filter(x => htSisa(x.h) > 0.5);
+  const ends = aktif.map(x => (x.plan && x.plan.end) || x.base.end);
+  const lastEnd = aktif.length && ends.every(Boolean) ? ends.reduce((a, b) => ymIdx(b) > ymIdx(a) ? b : a) : null;
+  const hemat = aktif.reduce((a, x) => a + (x.plan && isFinite(x.base.bunga) && x.plan.end ? Math.max(0, x.base.bunga - x.plan.bunga) : 0), 0);
+  const cicilan = aktif.reduce((a, x) => a + (+x.h.cicilan || 0), 0);
+  return `${head}
+  <div class="metric-grid">
+    <div class="metric-card"><div class="metric-label">Total sisa hutang</div><div class="metric-value neg">${Rp(R(htTotalSisa()))}</div><div class="metric-sub">${aktif.length} hutang aktif</div></div>
+    <div class="metric-card"><div class="metric-label">Cicilan per bulan</div><div class="metric-value">${Rp(R(cicilan))}</div><div class="metric-sub">semua hutang aktif</div></div>
+    <div class="metric-card"><div class="metric-label">Perkiraan lunas semua</div><div class="metric-value ${lastEnd ? 'pos' : ''}">${aktif.length ? ymTxt(lastEnd) : 'Lunas'}</div><div class="metric-sub">${aktif.some(x => x.plan) ? 'dengan rencana pelunasan' : 'dengan cicilan saja'}</div></div>
+    ${hemat > 0 ? `<div class="metric-card"><div class="metric-label">Bunga yang dihemat</div><div class="metric-value pos">${Rp(R(hemat))}</div><div class="metric-sub">dibanding hanya bayar cicilan</div></div>` : ''}
+  </div>
+  ${info.map(x => htCard(x.h, x.base, x.plan)).join('')}`;
+}
+
+function htCard(h, base, plan) {
+  const sisa = htSisa(h), dibayar = htPokokDibayar(h), awal = +h.awal || 0;
+  const pct = awal > 0 ? Math.min(100, dibayar / awal * 100) : 0, lunas = sisa <= 0.5;
+  const rate = +h.bunga || 0, bungaBln = R(sisa * rate / 1200), pokokBln = Math.max(0, R((+h.cicilan || 0) - bungaBln));
+  const id = bbAttr(h.id), dis = APP.privacy ? 'disabled' : '';
+  const ico = h.jenis === 'kpr' ? '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' : h.jenis === 'kendaraan' ? '<path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>' : h.jenis === 'kartu' ? '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>' : '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>';
+  const sub = [HT_JENIS[h.jenis] || 'Hutang', h.pemberi ? esc(h.pemberi) : '', h.mulai ? 'dicatat sejak ' + esc(bbTgl(h.mulai)) : ''].filter(Boolean).join(' · ');
+  const det = lunas ? '' : `
+    <div class="ht-det">
+      <div><span>Sisa pokok</span><b>${Rp(R(sisa))}</b></div>
+      <div><span>Bunga</span><b>${F(rate, 2)}% / tahun · ${h.bungaJenis === 'fixed' ? 'fixed' : 'floating'}</b></div>
+      <div><span>Cicilan</span><b>${Rp(R(h.cicilan))} / bulan${h.tglBayar ? ' · tgl ' + esc(h.tglBayar) : ''}</b></div>
+      <div><span>Cicilan berikutnya dipakai untuk</span><b>pokok ${Rp(pokokBln)} · bunga ${Rp(bungaBln)}</b></div>
+      <div><span>Sisa tenor dengan cicilan ini</span><b>${base.macet ? '<span class="neg">cicilan belum menutup bunga</span>' : `${blnDur(base.n)} · lunas ${ymTxt(base.end)}`}</b></div>
+      <div><span>Setelah pelunasan sebagian, bank</span><b>${h.mode === 'tenor' ? 'memperpendek tenor' : 'menurunkan cicilan'}</b></div>
+    </div>`;
+  return `<section class="donut-container ht-card" aria-label="${esc(h.nama)}">
+    <div class="ht-head">
+      <span class="ht-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ico}</svg></span>
+      <div class="ht-title"><b>${esc(h.nama)}</b><span>${sub}</span></div>
+      <span class="ht-gap"></span>
+      <button class="btn btn-sm" onclick="htOpenEdit('${id}')">✏️ Ubah</button>
+      ${lunas ? '' : `<button class="btn btn-primary btn-sm" onclick="htOpenPay('${id}')" ${dis}>Catat pembayaran</button>`}
+    </div>
+    ${lunas ? `<div class="bb-done">🎉 Lunas! Total pokok ${Rp(R(awal))} sudah terbayar.</div>` : ''}
+    <div class="ht-prog-top"><span><b>${F(pct, 0)}% terbayar</b> · ${Rp(R(dibayar))} dari ${Rp(R(awal))}</span><span class="bb-muted">sisa ${Rp(R(sisa))}</span></div>
+    <div class="ht-prog" role="progressbar" aria-label="${esc(h.nama)} terbayar" aria-valuenow="${F(pct, 0)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div>
+    ${det}
+    ${lunas ? '' : htSimHtml(h, base, plan)}
+    ${lunas ? '' : htSiapHtml(h)}
+    ${htRiwayatHtml(h)}
+    <div class="ht-foot"><button class="link-btn bb-undo" onclick="htDelete('${id}')">Hapus hutang ini</button></div>
+  </section>`;
+}
+
+function htSimHtml(h, base, plan) {
+  const id = bbAttr(h.id), pp = h.prepay || {};
+  const opts = `<option value="">—</option>` + BULAN.map((b, i) => `<option value="${i + 1}" ${+pp.bulan === i + 1 ? 'selected' : ''}>${b}</option>`).join('');
+  const boxA = base.macet
+    ? `<div class="ht-box"><div class="metric-label">Cicilan saja</div><div class="ht-big neg">Tidak lunas</div><div class="metric-sub">cicilan lebih kecil dari bunga bulanan</div></div>`
+    : `<div class="ht-box"><div class="metric-label">Cicilan saja</div><div class="ht-big">${ymTxt(base.end)}</div><div class="metric-sub">${blnDur(base.n)} lagi · total bunga <b>${Rp(R(base.bunga))}</b></div></div>`;
+  const boxB = plan && plan.end
+    ? `<div class="ht-box on"><div class="metric-label">Cicilan + ${Rp(R(pp.nominal))} tiap ${BULAN[pp.bulan - 1]}</div><div class="ht-big">${ymTxt(plan.end)}</div><div class="metric-sub">${blnDur(plan.n)} lagi · total bunga <b>${Rp(R(plan.bunga))}</b></div></div>`
+    : `<div class="ht-box dash"><div class="metric-label">Dengan pelunasan sebagian</div><div class="metric-sub" style="margin-top:6px">Isi nominal per tahun dan bulan pembayarannya untuk melihat kapan lunas.</div></div>`;
+  let hasil = '';
+  if (plan && plan.end && !base.macet && base.end) {
+    const cepat = ymIdx(base.end) - ymIdx(plan.end), hemat = base.bunga - plan.bunga;
+    const lastPre = plan.pre[plan.pre.length - 1];
+    hasil = `<div class="ht-win"><b>${cepat > 0 ? `Lunas ${blnDur(cepat)} lebih cepat` : 'Waktu lunas sama'}</b>${hemat > 1000 ? ` dan <b>hemat bunga ${Rp(R(hemat))}</b>` : ''}.${lastPre && lastPre.x < +pp.nominal - 1 && ymIdx(lastPre) === ymIdx(plan.end) ? ` Pelunasan terakhir (${ymTxt(lastPre)}) cukup ${Rp(R(lastPre.x))} karena sisanya tinggal segitu.` : ''}</div>`;
+    if (h.mode !== 'tenor') {
+      const alt = htSim(h, +pp.nominal, +pp.bulan, 'tenor');
+      if (alt.end && ymIdx(alt.end) < ymIdx(plan.end)) hasil += `<div class="bb-note">Kalau bank mengizinkan memilih <b>memperpendek tenor</b> (cicilan tetap), rencana yang sama lunas ${ymTxt(alt.end)} dan bunganya ${Rp(R(alt.bunga))}.</div>`;
+    }
+  }
+  let tgt = '';
+  if (+h.target > 0) {
+    const need = htButuh(h, +h.target), bln = BULAN[(+pp.bulan || 12) - 1];
+    tgt = `<div class="bb-note">${need === null ? `Lunas paling lambat Desember ${esc(h.target)} tidak terkejar dengan pelunasan setahun sekali di bulan ${bln}.`
+      : need === 0 ? `Dengan cicilan saja sudah lunas sebelum akhir ${esc(h.target)}.`
+      : `Supaya lunas paling lambat Desember ${esc(h.target)}: pelunasan sebagian sekitar <b>${Rp(need)}</b> per tahun di bulan ${bln}.`}</div>`;
+  }
+  return `<div class="ht-sim">
+    <div class="ht-subhead">Kapan lunas?</div>
+    <div class="ht-inputs">
+      <div class="form-group"><label>Pelunasan sebagian per tahun</label><input type="number" min="0" step="1000000" value="${+pp.nominal || ''}" placeholder="mis. 50000000" onchange="htSetPlan('${id}','nominal',this.value)"></div>
+      <div class="form-group"><label>Dibayar setiap bulan</label><select onchange="htSetPlan('${id}','bulan',this.value)">${opts}</select></div>
+      <div class="form-group"><label>Target lunas (tahun, opsional)</label><input type="number" min="${ymNow().y}" step="1" value="${+h.target || ''}" placeholder="mis. ${ymNow().y + 3}" onchange="htSetPlan('${id}','target',this.value)"></div>
+    </div>
+    <div class="ht-boxes">${boxA}${boxB}</div>
+    ${hasil}${tgt}
+    <div class="ht-legend"><span><i style="background:#3B6D11"></i>Dengan pelunasan sebagian</span><span><i class="dash"></i>Cicilan saja</span></div>
+    ${htChart(base, plan, htSisa(h))}
+  </div>`;
+}
+
+function htSiapHtml(h) {
+  const s = htNextPrepay(h);
+  if (!s) return '';
+  const id = bbAttr(h.id), pct = s.need > 0 ? Math.min(100, s.ada / s.need * 100) : 0;
+  return `<div class="ht-siap">
+    <div class="ht-subhead-row"><span class="ht-subhead">Siapkan pelunasan ${ymTxt(s.nx)}</span><span class="ht-gap"></span>
+      ${s.g ? `<button class="btn btn-sm" onclick="setTab('dana')">Lihat di Dana &amp; Goals</button>` : `<button class="btn btn-sm" onclick="htMakeGoal('${id}')">Jadikan Goal di Dana &amp; Goals</button>`}</div>
+    <div class="ht-det">
+      <div><span>Target</span><b>${Rp(R(s.need))}</b></div>
+      <div><span>Waktu tersisa</span><b>${s.sisaBulan} bulan (s.d. ${ymTxt(s.nx)})</b></div>
+      <div><span>Perlu disisihkan</span><b class="ht-blue">${Rp(s.per)} / bulan</b></div>
+      <div><span>Terkumpul${s.g ? '' : ' (belum jadi Goal)'}</span><b>${Rp(R(s.ada))}</b></div>
+    </div>
+    <div class="ht-prog thin" role="progressbar" aria-label="Dana pelunasan terkumpul" aria-valuenow="${F(pct, 0)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%;background:var(--blue)"></span></div>
+  </div>`;
+}
+
+function htRiwayatHtml(h) {
+  const rw = h.riwayat || [];
+  if (!rw.length) return `<div class="bb-note">Belum ada pembayaran yang dicatat. Klik <b>Catat pembayaran</b> setiap bayar cicilan atau pelunasan sebagian, supaya sisa pokok selalu sesuai.</div>`;
+  let run = +h.awal || 0;
+  const rows = rw.map(r => { run -= (+r.pokok || 0); return {r, sisa: Math.max(0, run)}; }).reverse();
+  const id = bbAttr(h.id);
+  return `<div class="ht-subhead" style="margin-top:14px">Riwayat pembayaran</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tanggal</th><th>Jenis</th><th>Dibayar</th><th>Ke pokok</th><th>Ke bunga</th><th>Sisa pokok</th><th></th></tr></thead>
+    <tbody>${rows.map(({r, sisa}, k) => `<tr${r.jenis === 'pelunasan' ? ' class="ht-pl"' : ''}>
+      <td>${esc(bbTgl(r.tgl))}</td><td>${r.jenis === 'pelunasan' ? '<b>Pelunasan sebagian</b>' : 'Cicilan'}${r.goal ? `<div class="bb-small bb-muted">dari Goal ${esc(r.goal.nama)}</div>` : ''}${r.cicilanBaru ? `<div class="bb-small bb-muted">cicilan jadi ${Rp(R(r.cicilanBaru))}</div>` : ''}</td>
+      <td>${Rp(R(r.bayar))}</td><td>${Rp(R(r.pokok))}</td><td>${r.bunga ? Rp(R(r.bunga)) : '–'}${r.penalti ? `<div class="bb-small bb-muted">penalti ${Rp(R(r.penalti))}</div>` : ''}</td><td><b>${Rp(R(sisa))}</b></td>
+      <td>${k === 0 ? `<button class="link-btn bb-undo" onclick="htUndo('${id}')" ${APP.privacy ? 'disabled' : ''}>Batal</button>` : ''}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+// ── aksi hutang ──
+function htSetPlan(id, f, v) {
+  const h = htFind(id); if (!h) return;
+  if (f === 'target') h.target = +v > 0 ? Math.round(+v) : 0;
+  else { h.prepay = {...(h.prepay || {}), [f]: Math.max(0, Math.round(+v || 0))}; }
+  scheduleSave(); render();
+}
+function htMakeGoal(id) {
+  const h = htFind(id), s = h && htNextPrepay(h);
+  if (!s || s.g) return;
+  if (!APP.data.goals) APP.data.goals = [];
+  APP.data.goals.push({nama: `Pelunasan ${h.nama} ${ymTxt(s.nx)}`, target: R(s.need), deadline: String(s.nx.y), terkumpul: 0, hutang: h.id});
+  APP.flash = `🎯 Goal <b>${esc(`Pelunasan ${h.nama} ${ymTxt(s.nx)}`)}</b> dibuat di Dana &amp; Goals. Isi "Dana Terkumpul" setiap kali menyisihkan uang.`;
+  scheduleSave(); render();
+}
+function htDelete(id) {
+  const h = htFind(id); if (!h) return;
+  if (!confirm(`Hapus hutang "${h.nama}" beserta riwayat pembayarannya? Ini tidak bisa dibatalkan.`)) return;
+  APP.data.hutang = htArr().filter(x => x.id !== id);
+  (APP.data.goals || []).forEach(g => { if (g.hutang === id) delete g.hutang; });
+  APP.flash = '🗑 Hutang dihapus.';
+  scheduleSave(); render();
+}
+function htUndo(id) {
+  const h = htFind(id), rw = h && h.riwayat;
+  if (!rw || !rw.length || APP.privacy) return;
+  const r = rw[rw.length - 1];
+  if (!confirm(`Batalkan pembayaran ${r.jenis === 'pelunasan' ? 'pelunasan sebagian' : 'cicilan'} tanggal ${bbTgl(r.tgl)}?`)) return;
+  if (r.cicilanLama != null) h.cicilan = r.cicilanLama;
+  if (r.modeLama) h.mode = r.modeLama;
+  if (r.goal) { const g = (APP.data.goals || []).find(x => x.hutang === h.id) || (APP.data.goals || []).find(x => x.nama === r.goal.nama); if (g) g.terkumpul = (+g.terkumpul || 0) + r.goal.amt; }
+  rw.pop();
+  APP.flash = '↩︎ Pembayaran dibatalkan.';
+  scheduleSave(); render();
+}
+
+// ── form tambah / ubah hutang ──
+function htOpenEdit(id) { APP.htEdit = {id: id || null}; render(); }
+function htCloseEdit() { APP.htEdit = null; render(); }
+function vHtEdit() {
+  const E = APP.htEdit; if (!E) return '';
+  const h = E.id ? htFind(E.id) : null;
+  if (E.id && !h) return '';
+  const v = h || {jenis: 'kpr', bungaJenis: 'floating', mode: 'cicilan', mulai: bbToday(), prepay: {}};
+  const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(cur) === String(k) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const pp = v.prepay || {}, ada = h && (h.riwayat || []).length;
+  return `<div class="modal-overlay" onclick="if(event.target===this)htCloseEdit()">
+  <div class="modal-box ht-modal">
+    <div class="modal-title">${h ? 'Ubah hutang' : 'Tambah hutang'}</div>
+    <div class="form-grid">
+      <div class="form-group ht-full"><label>Nama</label><input id="hte_nama" type="text" value="${esc(v.nama || '')}" placeholder="mis. KPR Rumah"></div>
+      <div class="form-group"><label>Jenis</label>${sel('hte_jenis', Object.entries(HT_JENIS), v.jenis)}</div>
+      <div class="form-group"><label>Pemberi pinjaman (opsional)</label><input id="hte_pemberi" type="text" value="${esc(v.pemberi || '')}" placeholder="nama bank / pihak"></div>
+      <div class="form-group"><label>${ada ? 'Sisa pokok saat mulai dicatat' : 'Sisa pokok sekarang'}</label><input id="hte_awal" type="number" min="0" value="${v.awal || ''}" placeholder="mis. 129000000"></div>
+      <div class="form-group"><label>Mulai dicatat</label><input id="hte_mulai" type="date" value="${esc(v.mulai || bbToday())}"></div>
+      <div class="form-group"><label>Bunga (% per tahun)</label><input id="hte_bunga" type="number" min="0" step="0.01" value="${v.bunga != null ? v.bunga : ''}" placeholder="mis. 10.75"></div>
+      <div class="form-group"><label>Jenis bunga</label>${sel('hte_bj', [['floating', 'Floating'], ['fixed', 'Fixed']], v.bungaJenis)}</div>
+      <div class="form-group"><label>Cicilan per bulan</label><input id="hte_cicilan" type="number" min="0" value="${v.cicilan || ''}" placeholder="mis. 2168498"></div>
+      <div class="form-group"><label>Tanggal bayar tiap bulan</label><input id="hte_tgl" type="number" min="1" max="31" value="${v.tglBayar || ''}" placeholder="mis. 5"></div>
+      <div class="form-group ht-full"><label>Setelah pelunasan sebagian, bank biasanya</label>${sel('hte_mode', [['cicilan', 'Menurunkan cicilan (tenor tetap)'], ['tenor', 'Memperpendek tenor (cicilan tetap)']], v.mode)}</div>
+      <div class="form-group"><label>Rencana pelunasan sebagian per tahun (opsional)</label><input id="hte_pp" type="number" min="0" step="1000000" value="${pp.nominal || ''}" placeholder="mis. 50000000"></div>
+      <div class="form-group"><label>Bulan pelunasan</label>${sel('hte_ppb', [['', '—'], ...BULAN.map((b, i) => [i + 1, b])], pp.bulan || '')}</div>
+      <div class="form-group"><label>Tahun pinjaman dimulai (untuk SPT, opsional)</label><input id="hte_th" type="number" min="1980" max="2100" value="${v.tahunPinjam || ''}" placeholder="mis. 2022"></div>
+    </div>
+    ${ada ? `<div class="bb-note">Sisa pokok sekarang dihitung dari angka ini dikurangi pokok di riwayat pembayaran.</div>` : ''}
+    <div id="hte-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions"><button class="btn" onclick="htCloseEdit()">Batal</button><button class="btn btn-primary" onclick="htSaveEdit()">💾 Simpan</button></div>
+  </div></div>`;
+}
+function htSaveEdit() {
+  const E = APP.htEdit; if (!E) return;
+  const g = id => (document.getElementById(id) || {}).value || '';
+  const n = id => { const x = parseFloat(g(id)); return isFinite(x) ? x : 0; };
+  const err = t => { const el = document.getElementById('hte-err'); if (el) { el.textContent = t; el.style.display = 'block'; } };
+  const nama = g('hte_nama').trim(), awal = n('hte_awal'), bunga = n('hte_bunga'), cicilan = n('hte_cicilan'), tgl = Math.round(n('hte_tgl'));
+  if (!nama) return err('Isi nama hutang.');
+  if (!(awal > 0)) return err('Isi sisa pokok.');
+  if (bunga < 0 || bunga > 100) return err('Bunga harus antara 0 dan 100% per tahun.');
+  if (!(cicilan > 0)) return err('Isi cicilan per bulan.');
+  if (tgl && (tgl < 1 || tgl > 31)) return err('Tanggal bayar harus 1–31.');
+  const val = {nama, jenis: g('hte_jenis') || 'lain', pemberi: g('hte_pemberi').trim(), awal: R(awal), mulai: g('hte_mulai') || bbToday(),
+    bunga: +bunga.toFixed(4), bungaJenis: g('hte_bj') === 'fixed' ? 'fixed' : 'floating', cicilan: R(cicilan), tglBayar: tgl || 0,
+    mode: g('hte_mode') === 'tenor' ? 'tenor' : 'cicilan', tahunPinjam: Math.round(n('hte_th')) || 0};
+  const pp = {nominal: Math.max(0, R(n('hte_pp'))), bulan: Math.round(n('hte_ppb')) || 0};
+  if (!APP.data.hutang) APP.data.hutang = [];
+  if (E.id) { const h = htFind(E.id); if (h) Object.assign(h, val, {prepay: {...(h.prepay || {}), ...pp}}); }
+  else APP.data.hutang.push({id: htNewId('h'), ...val, prepay: pp, target: 0, riwayat: []});
+  APP.htEdit = null;
+  APP.flash = `✅ ${esc(nama)} disimpan.`;
+  scheduleSave(); render();
+}
+
+// ── form catat pembayaran ──
+function htOpenPay(id) { if (APP.privacy) return; APP.htPay = {id, jenis: 'cicilan'}; render(); htPayCalc(); }
+function htClosePay() { APP.htPay = null; render(); }
+function htPayJenis(j) { if (!APP.htPay) return; APP.htPay.jenis = j; render(); htPayCalc(); }
+function vHtPay() {
+  const P = APP.htPay; if (!P) return '';
+  const h = htFind(P.id); if (!h) return '';
+  const sisa = htSisa(h), rate = +h.bunga || 0, cic = P.jenis === 'cicilan';
+  const g = (APP.data.goals || []).find(x => x.hutang === h.id);
+  const ppDef = Math.min(+(h.prepay || {}).nominal || 0, sisa);
+  return `<div class="modal-overlay" onclick="if(event.target===this)htClosePay()">
+  <div class="modal-box ht-modal">
+    <div class="modal-title" style="margin-bottom:4px">Catat pembayaran</div>
+    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px">${esc(h.nama)} · sisa pokok ${Rp(R(sisa))}</div>
+    <div class="ht-seg" role="group" aria-label="Jenis pembayaran">
+      <button class="${cic ? 'on' : ''}" aria-pressed="${cic}" onclick="htPayJenis('cicilan')">Cicilan bulanan</button>
+      <button class="${cic ? '' : 'on'}" aria-pressed="${!cic}" onclick="htPayJenis('pelunasan')">Pelunasan sebagian</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tanggal</label><input id="htp_tgl" type="date" value="${bbToday()}"></div>
+      ${cic ? `
+      <div class="form-group"><label>Dibayar</label><input id="htp_bayar" type="number" min="0" value="${R(h.cicilan)}" oninput="htPayCalc()"></div>
+      <div class="form-group"><label>Ke bunga</label><input id="htp_bunga" type="number" min="0" value="${R(sisa * rate / 1200)}" oninput="htPayCalc()"></div>` : `
+      <div class="form-group"><label>Nominal ke pokok</label><input id="htp_nom" type="number" min="0" value="${ppDef || ''}" oninput="htPayCalc()"></div>
+      <div class="form-group"><label>Biaya penalti (kalau ada)</label><input id="htp_pen" type="number" min="0" value="0"></div>`}
+    </div>
+    ${cic ? `<div class="bb-note" style="margin-top:0">Porsi bunga dihitung dari sisa pokok × ${F(rate, 2)}% ÷ 12. Sesuaikan dengan rincian di aplikasi bank kalau berbeda.</div>` : `
+    <div class="ht-subhead" style="margin:4px 0 8px">Setelah pelunasan, bank:</div>
+    <label class="ht-opt"><input type="radio" name="htp_mode" value="cicilan" ${h.mode !== 'tenor' ? 'checked' : ''} onchange="htPayCalc()"><span><b>Menurunkan cicilan</b><br><span class="bb-muted">tenor tetap; isi cicilan baru sesuai info dari bank</span></span></label>
+    <label class="ht-opt"><input type="radio" name="htp_mode" value="tenor" ${h.mode === 'tenor' ? 'checked' : ''} onchange="htPayCalc()"><span><b>Memperpendek tenor</b><br><span class="bb-muted">cicilan tetap ${Rp(R(h.cicilan))}, lunas lebih cepat</span></span></label>
+    <div class="form-group" id="htp_cb_wrap"><label>Cicilan baru per bulan</label><input id="htp_cb" type="number" min="0" placeholder="isi dari info bank" oninput="htPayCalc()"></div>
+    ${g && +g.terkumpul > 0 ? `<label class="ht-chk"><input type="checkbox" id="htp_goal" checked><span>Ambil dari Goal <b>${esc(g.nama)}</b> (terkumpul ${Rp(R(g.terkumpul))})</span></label>` : ''}`}
+    <div class="ht-prev" id="htp-prev"></div>
+    <div id="htp-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions"><button class="btn" onclick="htClosePay()">Batal</button><button class="btn btn-primary" onclick="htPaySave()">Simpan pembayaran</button></div>
+  </div></div>`;
+}
+function htPayVals() {
+  const P = APP.htPay, h = P && htFind(P.id); if (!h) return null;
+  const n = id => { const el = document.getElementById(id); const x = el ? parseFloat(el.value) : NaN; return isFinite(x) ? x : 0; };
+  const sisa = htSisa(h), rate = +h.bunga || 0;
+  if (P.jenis === 'cicilan') {
+    const bayar = n('htp_bayar'), bunga = n('htp_bunga'), pokok = Math.min(Math.max(bayar - bunga, 0), sisa);
+    return {h, sisa, rate, bayar, bunga, pokok, sesudah: sisa - pokok};
+  }
+  const nom = Math.min(Math.max(n('htp_nom'), 0), sisa), pen = Math.max(n('htp_pen'), 0);
+  const modeEl = document.querySelector('input[name="htp_mode"]:checked'), mode = modeEl ? modeEl.value : h.mode || 'cicilan';
+  const sesudah = sisa - nom, tenor = htTenor(sisa, rate, +h.cicilan || 0);
+  const saran = mode === 'cicilan' && sesudah > 0.5 && isFinite(tenor) ? R(htAnuitas(sesudah, rate, tenor)) : 0;
+  const cb = n('htp_cb');
+  return {h, sisa, rate, nom, pen, mode, sesudah, saran, cb};
+}
+function htPayCalc() {
+  const v = htPayVals(), el = document.getElementById('htp-prev'); if (!v || !el) return;
+  if (APP.htPay.jenis === 'cicilan') {
+    el.innerHTML = `<div class="bbc-total"><span>Ke pokok <b>${Rp(R(v.pokok))}</b></span><span class="bb-muted">sisa pokok setelah ini ${Rp(R(v.sesudah))}</span></div>`;
+    return;
+  }
+  const wrap = document.getElementById('htp_cb_wrap'), cb = document.getElementById('htp_cb');
+  if (wrap) wrap.style.display = v.mode === 'cicilan' && v.sesudah > 0.5 ? '' : 'none';
+  if (cb && !cb.value && v.saran) cb.placeholder = `perkiraan ${F(v.saran)}`;
+  const h2 = {...v.h, awal: v.sesudah + htPokokDibayar(v.h), cicilan: v.mode === 'cicilan' ? (v.cb || v.saran || v.h.cicilan) : v.h.cicilan, mode: v.mode};
+  const s = v.sesudah > 0.5 ? htSim(h2, 0, 0, v.mode) : null;
+  el.innerHTML = `<div class="ht-prev-row"><span class="bb-muted">Sisa pokok</span><span>${Rp(R(v.sisa))} → <b>${Rp(R(v.sesudah))}</b></span></div>
+    ${v.sesudah <= 0.5 ? `<div class="ht-prev-row"><b class="pos">🎉 Hutang lunas dengan pembayaran ini</b></div>` : s && s.end ? `<div class="ht-prev-row"><span class="bb-muted">Lunas dengan cicilan saja</span><b>${ymTxt(s.end)}</b></div>` : ''}`;
+}
+function htPaySave() {
+  const v = htPayVals(); if (!v) return;
+  const err = t => { const el = document.getElementById('htp-err'); if (el) { el.textContent = t; el.style.display = 'block'; } };
+  const tgl = (document.getElementById('htp_tgl') || {}).value || bbToday(), h = v.h;
+  const e = {id: htNewId('p'), tgl, jenis: APP.htPay.jenis};
+  if (e.jenis === 'cicilan') {
+    if (!(v.bayar > 0)) return err('Isi jumlah yang dibayar.');
+    if (v.bunga > v.bayar) return err('Porsi bunga lebih besar dari yang dibayar.');
+    Object.assign(e, {bayar: R(v.bayar), pokok: R(v.pokok), bunga: R(v.bunga), penalti: 0});
+  } else {
+    if (!(v.nom > 0)) return err('Isi nominal pelunasan ke pokok.');
+    Object.assign(e, {bayar: R(v.nom + v.pen), pokok: R(v.nom), bunga: 0, penalti: R(v.pen), cicilanLama: +h.cicilan || 0, modeLama: h.mode || 'cicilan'});
+    h.mode = v.mode;
+    if (v.mode === 'cicilan' && v.sesudah > 0.5) { const baru = v.cb > 0 ? v.cb : v.saran; if (baru > 0) { h.cicilan = R(baru); e.cicilanBaru = R(baru); } }
+    const gc = document.getElementById('htp_goal'), g = (APP.data.goals || []).find(x => x.hutang === h.id);
+    if (gc && gc.checked && g) { const amt = Math.min(+g.terkumpul || 0, v.nom); if (amt > 0) { g.terkumpul = R((+g.terkumpul || 0) - amt); e.goal = {nama: g.nama, amt: R(amt)}; } }
+  }
+  if (!h.riwayat) h.riwayat = [];
+  h.riwayat.push(e);
+  APP.htPay = null;
+  APP.flash = htSisa(h) <= 0.5 ? `🎉 ${esc(h.nama)} lunas!` : `✅ Pembayaran ${esc(h.nama)} dicatat. Sisa pokok ${Rp(R(htSisa(h)))}.`;
+  scheduleSave(); render();
+}
+
+// ringkasan untuk Dashboard
+function vHtDash() {
+  const A = htAktif(); if (!A.length) return '';
+  return `<div class="donut-container ht-dash">
+    <div class="donut-title" style="display:flex;align-items:center;gap:8px">Hutang<span class="ht-gap"></span><button class="link-btn" onclick="setTab('hutang')">Buka Hutang →</button></div>
+    ${A.map(h => {
+      const sisa = htSisa(h), awal = +h.awal || 0, pct = awal > 0 ? Math.min(100, htPokokDibayar(h) / awal * 100) : 0, {base, plan} = htLunasInfo(h);
+      const end = plan && plan.end ? plan.end : base.end;
+      return `<div class="ht-dash-row">
+        <div><div class="metric-label">${esc(h.nama)}</div><div class="ht-dash-val">${Rp(R(sisa))}</div><div class="metric-sub">sisa pokok · cicilan ${Rp(R(h.cicilan))}/bulan</div></div>
+        <div><div class="ht-prog-top"><span>${F(pct, 0)}% terbayar</span></div><div class="ht-prog" aria-hidden="true"><span style="width:${pct.toFixed(1)}%"></span></div></div>
+        <div class="ht-dash-end">${end ? `Lunas <b>${ymTxt(end)}</b>${plan && plan.end ? ' sesuai rencana' : ''}` : '<span class="neg">Cicilan belum menutup bunga</span>'}${plan && plan.end && base.end && base.bunga > plan.bunga ? `<div class="metric-sub">hemat bunga ${Rp(R(base.bunga - plan.bunga))}</div>` : ''}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ══ JUAL & UNTUNG TEREALISASI ══════════════════════════════
+// APP.data.jual = [{id, tgl, k:'saham'|'etf', kode, q (lot / lembar), avg, harga, fee (%), bruto, feeRp, terima, modal, untung, kurs, keDana, rows:[baris asli]}]
+// Harga rata-rata dipakai seperti di aplikasi broker. Setelah dijual, baris kode itu digabung jadi satu baris sisa
+// (jualSisa = id penjualan) dengan harga rata-rata yang sama; baris asli disimpan supaya penjualan bisa dibatalkan.
+const jlArr = () => (APP.data && APP.data.jual) || [];
+const jlKode = x => (x.kode || '').toUpperCase();
+function jlPos(k, kode) {
+  const rs = (APP.data[k] || []).map((x, i) => ({x, i})).filter(o => jlKode(o.x) === kode);
+  const qty = o => k === 'saham' ? +o.x.lot || 0 : +o.x.unit || 0;
+  const q = rs.reduce((a, o) => a + qty(o), 0), cost = rs.reduce((a, o) => a + qty(o) * (+o.x.beli || 0), 0);
+  return {rs, q, avg: q > 0 ? cost / q : 0, now: rs.length ? +rs[rs.length - 1].x.now || 0 : 0};
+}
+function jlOpen(k, i) {
+  if (APP.privacy) return;
+  const x = (APP.data[k] || [])[i]; if (!x) return;
+  APP.jualForm = {k, kode: jlKode(x)};
+  render(); jlCalc();
+}
+function jlClose() { APP.jualForm = null; render(); }
+function jlNums() {
+  const J = APP.jualForm; if (!J) return null;
+  const n = id => { const el = document.getElementById(id); const x = el ? parseFloat(el.value) : NaN; return isFinite(x) ? x : 0; };
+  const saham = J.k === 'saham', kurs = APP.data.kurs || 17800, pos = jlPos(J.k, J.kode);
+  const q = n('jl_q'), harga = n('jl_h'), fee = n('jl_fee');
+  const lembar = saham ? q * 100 : q, kx = saham ? 1 : kurs;
+  const bruto = lembar * harga * kx, feeRp = bruto * fee / 100, terima = bruto - feeRp, modal = lembar * pos.avg * kx;
+  return {J, saham, kurs, pos, q, harga, fee, lembar, bruto, feeRp, terima, modal, untung: terima - modal};
+}
+function jlCalc() {
+  const v = jlNums(), el = document.getElementById('jl-prev'); if (!v || !el) return;
+  const hTxt = v.saham ? F(v.harga) : Usd(v.harga), aTxt = v.saham ? F(v.pos.avg, v.pos.avg % 1 ? 2 : 0) : Usd(v.pos.avg);
+  const sisa = v.pos.q - v.q;
+  el.innerHTML = `<div class="ht-prev-row"><span class="bb-muted">Nilai jual (${Q(F(v.lembar, v.saham ? 0 : 4))} lembar × ${hTxt}${v.saham ? '' : ' × kurs ' + F(v.kurs)})</span><span>${Rp(R(v.bruto))}</span></div>
+    <div class="ht-prev-row"><span class="bb-muted">Fee jual ${F(v.fee, 2)}%</span><span>−${Rp(R(v.feeRp))}</span></div>
+    <div class="ht-prev-row line"><b>Uang diterima</b><b>${Rp(R(v.terima))}</b></div>
+    <div class="ht-prev-row"><span class="bb-muted">Modal yang dijual (harga rata-rata ${aTxt})</span><span>${Rp(R(v.modal))}</span></div>
+    <div class="ht-prev-row line"><b>Untung / rugi terealisasi</b><b class="${Cls(v.untung)}">${v.untung >= 0 ? '+' : ''}${Rp(R(v.untung))}${v.modal > 0 ? ` (${v.untung >= 0 ? '+' : ''}${F(v.untung / v.modal * 100, 1)}%)` : ''}</b></div>
+    ${v.q > 0 && sisa > 1e-9 ? `<div class="bb-note">Sisa ${Q(F(sisa, v.saham ? 0 : 4))} ${v.saham ? 'lot' : 'lembar'} ${esc(v.J.kode)} tetap dengan harga rata-rata ${aTxt}.</div>` : ''}`;
+}
+function jlSemua() { const J = APP.jualForm; if (!J) return; const el = document.getElementById('jl_q'); if (el) el.value = jlPos(J.k, J.kode).q; jlCalc(); }
+function vJualForm() {
+  const J = APP.jualForm; if (!J) return '';
+  const pos = jlPos(J.k, J.kode), saham = J.k === 'saham';
+  if (!pos.rs.length) return '';
+  const feeDef = APP.data.jualFee && APP.data.jualFee[J.k] != null ? APP.data.jualFee[J.k] : (saham ? 0.25 : 0);
+  return `<div class="modal-overlay" onclick="if(event.target===this)jlClose()">
+  <div class="modal-box ht-modal">
+    <div class="modal-title" style="margin-bottom:4px">Jual ${esc(J.kode)}</div>
+    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px">${saham ? 'Saham BEI' : 'US'} · punya ${Q(F(pos.q, saham ? 0 : 4))} ${saham ? 'lot' : 'lembar'} · harga rata-rata ${saham ? F(pos.avg, pos.avg % 1 ? 2 : 0) : Usd(pos.avg)}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tanggal jual</label><input id="jl_tgl" type="date" value="${bbToday()}"></div>
+      <div class="form-group"><label>${saham ? 'Lot dijual' : 'Lembar dijual'}</label><input id="jl_q" type="number" min="0" step="${saham ? 1 : 0.0001}" placeholder="${saham ? 'mis. 5' : 'mis. 1.5'}" oninput="jlCalc()"></div>
+      <div class="form-group"><label>Harga jual ${saham ? 'per lembar' : '(USD)'}</label><input id="jl_h" type="number" min="0" step="${saham ? 1 : 0.01}" value="${pos.now || ''}" oninput="jlCalc()"></div>
+      <div class="form-group"><label>Fee jual (%)</label><input id="jl_fee" type="number" min="0" max="10" step="0.01" value="${feeDef}" oninput="jlCalc()"></div>
+    </div>
+    <button class="btn btn-sm" onclick="jlSemua()" style="margin-bottom:10px">Jual semua (${Q(F(pos.q, saham ? 0 : 4))})</button>
+    ${saham ? '<div class="bb-note" style="margin:0 0 10px">Fee jual BEI biasanya 0,15–0,3% dan sudah termasuk PPh final 0,1%.</div>' : `<div class="bb-note" style="margin:0 0 10px">Dihitung ke Rupiah dengan kurs ${F(APP.data.kurs)}, sama seperti modal di tab US.</div>`}
+    <div class="ht-prev" id="jl-prev"></div>
+    <label class="ht-chk"><input type="checkbox" id="jl_dana" checked><span>Tambahkan uang hasil jual ke dana <b>Beli Bulanan</b> berikutnya</span></label>
+    <div id="jl-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions"><button class="btn" onclick="jlClose()">Batal</button><button class="btn btn-primary" onclick="jlSave()">Simpan penjualan</button></div>
+  </div></div>`;
+}
+function jlSave() {
+  const v = jlNums(); if (!v) return;
+  const err = t => { const el = document.getElementById('jl-err'); if (el) { el.textContent = t; el.style.display = 'block'; } };
+  const {J, saham, pos} = v;
+  if (!(v.q > 0)) return err(saham ? 'Isi jumlah lot yang dijual.' : 'Isi jumlah lembar yang dijual.');
+  if (saham && Math.abs(v.q - Math.round(v.q)) > 1e-9) return err('Lot harus bilangan bulat.');
+  if (v.q > pos.q + 1e-9) return err(`Jumlah dijual lebih banyak dari yang dimiliki (${F(pos.q, saham ? 0 : 4)}).`);
+  if (!(v.harga > 0)) return err('Isi harga jual.');
+  if (v.fee < 0 || v.fee > 10) return err('Fee jual harus 0–10%.');
+  const id = 'j' + Date.now().toString(36);
+  const orig = pos.rs.map(o => JSON.parse(JSON.stringify(o.x)));
+  const first = pos.rs[0].i, idxs = new Set(pos.rs.map(o => o.i));
+  const sisa = saham ? Math.round(pos.q - v.q) : +(pos.q - v.q).toFixed(6);
+  const arr = APP.data[J.k].filter((x, i) => !idxs.has(i));
+  if (sisa > 1e-9) {
+    const base = {...orig[0]};
+    delete base.bb; delete base.bbi; delete base.jualSisa;
+    base.tgl = orig.map(x => x.tgl || '').filter(Boolean).sort()[0] || base.tgl || '';
+    base[saham ? 'lot' : 'unit'] = sisa;
+    base.beli = +pos.avg.toFixed(saham ? 2 : 4);
+    base.now = pos.now || base.now;
+    base.jualSisa = id;
+    arr.splice(Math.min(first, arr.length), 0, base);
+  }
+  APP.data[J.k] = arr;
+  const keDana = !!(document.getElementById('jl_dana') || {}).checked;
+  const s = {id, tgl: (document.getElementById('jl_tgl') || {}).value || bbToday(), k: J.k, kode: J.kode, q: v.q, avg: +pos.avg.toFixed(4), harga: v.harga, fee: v.fee,
+    bruto: R(v.bruto), feeRp: R(v.feeRp), terima: R(v.terima), modal: R(v.modal), untung: R(v.untung), kurs: saham ? 0 : v.kurs, keDana, pos: first, rows: orig};
+  APP.data.jual = [...jlArr(), s];
+  APP.data.jualFee = {...(APP.data.jualFee || {}), [J.k]: v.fee};
+  if (keDana) { const S = bbState(); S.dana = R((+S.dana || 0) + s.terima); }
+  APP.jualForm = null;
+  APP.flash = `✅ Penjualan ${esc(J.kode)} dicatat: ${s.untung >= 0 ? 'untung' : 'rugi'} ${Rp(Math.abs(s.untung))}.${keDana ? ` Dana Beli Bulanan bertambah ${Rp(s.terima)}.` : ''} Rekapnya ada di <button class="link-btn" onclick="setTab('jual')">Riwayat Jual</button>.`;
+  scheduleSave(); render();
+}
+function jlUndo(id) {
+  const L = jlArr(), idx = L.findIndex(x => x.id === id), s = L[idx];
+  if (!s || APP.privacy) return;
+  if (L.some((x, i) => i > idx && x.k === s.k && x.kode === s.kode)) { alert(`Ada penjualan ${s.kode} yang lebih baru. Batalkan yang terbaru dulu.`); return; }
+  if (!confirm(`Batalkan penjualan ${s.kode} tanggal ${bbTgl(s.tgl)}? ${s.k === 'saham' ? 'Lot' : 'Lembar'} yang dijual dikembalikan ke holding seperti sebelum dijual.`)) return;
+  const arr = APP.data[s.k] || [];
+  let pos = arr.findIndex(x => x.jualSisa === id);
+  const rest = arr.filter(x => x.jualSisa !== id);
+  if (pos < 0) pos = s.pos != null ? Math.min(s.pos, rest.length) : rest.length;
+  if (pos > rest.length) pos = rest.length;
+  rest.splice(pos, 0, ...s.rows.map(x => JSON.parse(JSON.stringify(x))));
+  APP.data[s.k] = rest;
+  if (s.keDana) { const S = bbState(); S.dana = Math.max(0, R((+S.dana || 0) - s.terima)); }
+  APP.data.jual = L.filter(x => x.id !== id);
+  APP.flash = `↩︎ Penjualan ${esc(s.kode)} dibatalkan.`;
+  scheduleSave(); render();
+}
+const jlTahun = () => [...new Set(jlArr().map(s => (s.tgl || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+function jlYtd() { const y = String(new Date().getFullYear()); return jlArr().filter(s => (s.tgl || '').slice(0, 4) === y); }
+function vJual() {
+  const L = jlArr(), th = jlTahun();
+  if (!APP.jualYear || (APP.jualYear !== 'all' && !th.includes(APP.jualYear))) APP.jualYear = th[0] || 'all';
+  const Y = APP.jualYear, vis = L.filter(s => Y === 'all' || (s.tgl || '').slice(0, 4) === Y).slice().sort((a, b) => (b.tgl || '').localeCompare(a.tgl || ''));
+  const up = vis.filter(s => s.untung > 0), dn = vis.filter(s => s.untung < 0);
+  const sUp = up.reduce((a, s) => a + s.untung, 0), sDn = dn.reduce((a, s) => a + s.untung, 0);
+  const lastId = {}; L.forEach(s => { lastId[s.k + ':' + s.kode] = s.id; });
+  const lbl = Y === 'all' ? 'semua tahun' : Y;
+  const qTxt = s => s.k === 'saham' ? `${Q(F(s.q))} lot` : `${Q(F(s.q, 4))} lembar`;
+  const pTxt = (s, v) => s.k === 'saham' ? F(v, v % 1 ? 2 : 0) : Usd(v);
+  return `
+  <div class="section-header"><span class="section-title">🧾 Riwayat Jual</span>
+    ${th.length ? `<div class="fb-presets">${th.map(y => `<button class="fb-p${Y === y ? ' active' : ''}" onclick="APP.jualYear='${y}';render()">${y}</button>`).join('')}<button class="fb-p${Y === 'all' ? ' active' : ''}" onclick="APP.jualYear='all';render()">Semua</button></div>` : ''}
+  </div>
+  ${L.length ? `
+  <div class="metric-grid">
+    <div class="metric-card"><div class="metric-label">Untung · ${lbl}</div><div class="metric-value pos">${sUp > 0 ? '+' : ''}${Rp(R(sUp))}</div><div class="metric-sub">${up.length} penjualan</div></div>
+    <div class="metric-card"><div class="metric-label">Rugi · ${lbl}</div><div class="metric-value ${sDn < 0 ? 'neg' : ''}">${Rp(R(sDn))}</div><div class="metric-sub">${dn.length} penjualan</div></div>
+    <div class="metric-card"><div class="metric-label">Bersih · ${lbl}</div><div class="metric-value ${Cls(sUp + sDn)}">${sUp + sDn > 0 ? '+' : ''}${Rp(R(sUp + sDn))}</div><div class="metric-sub">ikut dihitung di Perkembangan</div></div>
+    <div class="metric-card"><div class="metric-label">Uang diterima</div><div class="metric-value">${Rp(R(vis.reduce((a, s) => a + s.terima, 0)))}</div><div class="metric-sub">setelah fee</div></div>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tanggal</th><th>Kode</th><th>Jumlah</th><th>Harga rata-rata</th><th>Harga jual</th><th>Uang diterima</th><th>Untung / rugi</th><th></th></tr></thead>
+    <tbody>${vis.length ? vis.map(s => `<tr>
+      <td>${esc(bbTgl(s.tgl))}</td><td><b>${esc(s.kode)}</b> <span class="badge ${s.k === 'saham' ? 'badge-blue' : 'badge-green'}" style="font-size:10px">${s.k === 'saham' ? 'BEI' : 'US'}</span></td>
+      <td>${qTxt(s)}</td><td>${pTxt(s, s.avg)}</td><td>${pTxt(s, s.harga)}</td><td>${Rp(s.terima)}</td>
+      <td class="${Cls(s.untung)}"><b>${s.untung > 0 ? '+' : ''}${Rp(s.untung)}</b>${s.modal > 0 ? ` · ${s.untung >= 0 ? '+' : ''}${F(s.untung / s.modal * 100, 1)}%` : ''}</td>
+      <td>${lastId[s.k + ':' + s.kode] === s.id ? `<button class="link-btn bb-undo" onclick="jlUndo('${bbAttr(s.id)}')" ${APP.privacy ? 'disabled' : ''}>Batal</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="8" class="pos-empty">Tidak ada penjualan di ${lbl}.</td></tr>`}</tbody>
+  </table></div>
+  <div class="bb-note">Untung/rugi = uang diterima setelah fee − modal (harga rata-rata). Untuk US dihitung ke Rupiah dengan kurs saat jual. Penjualan bisa dibatalkan selama belum ada penjualan yang lebih baru untuk kode yang sama.</div>`
+  : `<div class="donut-container ht-empty"><b>Belum ada penjualan.</b><p>Klik tombol <b>Jual</b> di baris tabel Saham BEI atau US. Untung atau rugi yang terealisasi tercatat di sini dan ikut dihitung di Perkembangan.</p></div>`}`;
+}
+
+// ══ PERKEMBANGAN ═══════════════════════════════════════════
+// APP.data.snapshot = [{bln:'YYYY-MM', nilai, modal, tgl, manual?}] — nilai & modal (harga beli) semua aset investasi.
+// Bulan berjalan diperbarui otomatis; bulan yang sudah lewat jadi catatan akhir bulan.
+// Aliran uang dari kantong per bulan = perubahan modal − dividen − untung jual
+// (dividen dan untung jual adalah hasil investasi, bukan setoran baru, walaupun dibelikan aset lagi).
+// Return bulanan memakai metode Modified Dietz, lalu dirangkai (time-weighted).
+const blnKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+const blnTxt = k => { const [y, m] = String(k).split('-'); return `${BLN3[+m - 1] || '?'} ${y}`; };
+function kbNow() {
+  const nilai = tSaham() + tEtf() + tEmas() + tBtc() + tRdana() + tObligasi();
+  const modal = sumBy(cSaham(), x => x.m) + sumBy(cEtf(), x => x.mi) + sumBy(cEmas(), x => x.m) + sumBy(cBtc(), x => x.m)
+    + sumBy(APP.data.rdana || [], x => +x.masuk || 0) + sumBy(APP.data.obligasi || [], getModalBeli);
+  return {nilai: R(nilai), modal: R(modal)};
+}
+// dipanggil setelah setiap render: simpan nilai bulan berjalan kalau berubah
+function snapUpdate() {
+  if (!APP.data || !APP.user) return;
+  const {nilai, modal} = kbNow();
+  if (!(nilai > 0 || modal > 0)) return;
+  const k = blnKey(new Date());
+  const S = APP.data.snapshot || [];
+  const ex = S.find(s => s.bln === k);
+  if (ex && (ex.manual || (Math.abs(ex.nilai - nilai) < 1 && Math.abs(ex.modal - modal) < 1))) return;
+  if (!APP.data.snapshot) APP.data.snapshot = S;
+  if (ex) Object.assign(ex, {nilai, modal, tgl: bbToday()});
+  else { S.push({bln: k, nilai, modal, tgl: bbToday()}); S.sort((a, b) => a.bln < b.bln ? -1 : 1); }
+  if (S.length > 240) S.splice(0, S.length - 240);
+  scheduleSave();
+}
+function kbSeries() {
+  const cur = blnKey(new Date());
+  const S = (APP.data.snapshot || []).filter(s => /^\d{4}-\d{2}$/.test(s.bln) && s.bln <= cur).map(s => ({...s}));
+  const live = kbNow(), ex = S.find(s => s.bln === cur);
+  if (!ex) { if (live.nilai > 0 || live.modal > 0) S.push({bln: cur, ...live, live: true}); }
+  else if (!ex.manual) Object.assign(ex, live, {live: true});
+  S.sort((a, b) => a.bln < b.bln ? -1 : 1);
+  const kurs = APP.data.kurs || 17800, divM = {}, jlM = {};
+  (APP.data.divBei || []).forEach(d => { const k = (d.tgl || '').slice(0, 7); divM[k] = (divM[k] || 0) + (+d.bruto || 0) * 0.9; });
+  (APP.data.divEtf || []).forEach(d => { const k = (d.tgl || '').slice(0, 7); divM[k] = (divM[k] || 0) + (+d.bruto || 0) * kurs * 0.7; });
+  jlArr().forEach(s => { const k = (s.tgl || '').slice(0, 7); jlM[k] = (jlM[k] || 0) + (+s.untung || 0); });
+  let setor = 0;
+  return S.map((s, i) => {
+    const div = divM[s.bln] || 0, jl = jlM[s.bln] || 0;
+    if (i === 0) { setor = s.modal; return {...s, div, jl, flow: 0, setor, ret: null}; }
+    const p = S[i - 1], flow = (s.modal - p.modal) - div - jl;
+    setor += flow;
+    const den = p.nilai + flow / 2;
+    return {...s, div, jl, flow, setor, ret: den > 0 ? (s.nilai - p.nilai - flow) / den : null};
+  });
+}
+function kbWindow(ser, per) {
+  if (ser.length < 2 || per === 'all') return ser;
+  const [ly, lm] = ser[ser.length - 1].bln.split('-').map(Number);
+  let cut;
+  if (per === 'ytd') cut = `${ly - 1}-12`;
+  else { const k = ymAdd(ly, lm, -(+per || 12)); cut = `${k.y}-${String(k.m).padStart(2, '0')}`; }
+  let bi = 0; ser.forEach((s, i) => { if (s.bln <= cut) bi = i; });
+  return ser.slice(bi);
+}
+const kbTwr = win => win.slice(1).reduce((a, s) => a * (1 + (s.ret || 0)), 1) - 1;
+// harga penutupan bulanan IHSG, S&P 500, dan kurs USD/IDR lewat Worker Yahoo (disimpan di memori 6 jam)
+async function kbFetchIdx() {
+  if (APP.idxLoading) return;
+  APP.idxLoading = true;
+  const get = async sym => {
+    const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1mo&range=10y`;
+    try {
+      const res = await fetch(`${CF_WORKER}/?url=${encodeURIComponent(yUrl)}`, {signal: AbortSignal.timeout(12000)});
+      if (!res.ok) return null;
+      const d = await res.json(), r = d && d.chart && d.chart.result && d.chart.result[0];
+      const ts = (r && r.timestamp) || [], q = r && r.indicators;
+      const cl = (q && q.adjclose && q.adjclose[0] && q.adjclose[0].adjclose) || (q && q.quote && q.quote[0] && q.quote[0].close) || [];
+      const m = {};
+      ts.forEach((t, i) => { if (cl[i] > 0) m[blnKey(new Date((t + 43200) * 1000))] = cl[i]; });
+      return Object.keys(m).length ? m : null;
+    } catch (e) { return null; }
+  };
+  const [ihsg, spx, usd] = await Promise.all([get('^JKSE'), get('^GSPC'), get('IDR=X')]);
+  APP.idx = {ihsg, spx, usd, t: Date.now(), ok: !!(ihsg || spx)};
+  APP.idxLoading = false;
+  if (APP.user && (APP.tab === 'kembang' || APP.tab === 'dash')) render();
+}
+function kbIdxLine(win, which) {
+  const I = APP.idx; if (!I || !I.ok) return null;
+  const val = b => {
+    if (which === 'ihsg') return I.ihsg && I.ihsg[b];
+    const s = I.spx && I.spx[b], u = I.usd && I.usd[b];
+    return s && u ? s * u : null;
+  };
+  const v0 = val(win[0].bln); if (!v0) return null;
+  const out = win.map(s => { const v = val(s.bln); return v ? v / v0 * 100 : null; });
+  return out.every(v => v != null) ? out : null;
+}
+function kbSvgLines(series, opt) {
+  // series: [{vals:[…], color, w, dash}] — semua sepanjang win
+  const W = chartW(), H = W < 1000 ? 230 : (opt.h || 240), L = W < 1000 ? 46 : 64, Rr = 18, T = 16, B = 30, n = opt.labels.length;
+  const all = series.flatMap(s => s.vals.filter(v => v != null));
+  let lo = Math.min(...all), hi = Math.max(...all);
+  if (!(hi > lo)) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+  const X = i => L + (n > 1 ? i * (W - L - Rr) / (n - 1) : (W - L - Rr) / 2), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const grid = [0, 1, 2, 3].map(j => { const v = lo + (hi - lo) * j / 3; return `<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W - Rr}" y2="${Y(v).toFixed(1)}" stroke="${j ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${APP.privacy && opt.money ? '•••' : opt.fmt(v)}</text>`; }).join('');
+  const step = Math.max(1, Math.ceil(n / (W < 1000 ? 4 : 8)));
+  const xl = opt.labels.map((l, i) => (i % step === 0 || i === n - 1) && !(i !== n - 1 && n - 1 - i < step / 2) ? `<text class="ht-ax" x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 && n > 1 ? 'start' : i === n - 1 && n > 1 ? 'end' : 'middle'}">${l}</text>` : '').join('');
+  const lines = series.map(s => {
+    const d = s.vals.map((v, i) => v == null ? '' : `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    return `${s.area ? `<path d="${d} L${X(n - 1).toFixed(1)},${(H - B).toFixed(1)} L${X(0).toFixed(1)},${(H - B).toFixed(1)} Z" fill="${s.color}" fill-opacity=".08"/>` : ''}<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2.5}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} stroke-linejoin="round"/>${n ? `<circle cx="${X(n - 1).toFixed(1)}" cy="${Y(s.vals[n - 1]).toFixed(1)}" r="4" fill="${s.color}"/>` : ''}`;
+  }).join('');
+  return `<svg class="ht-chart" role="img" aria-label="${esc(opt.label)}" viewBox="0 0 ${W} ${H}">${grid}${lines}${xl}</svg>`;
+}
+const jtFmt = v => (Math.abs(v) >= 1e9 ? F(v / 1e9, 1) + ' M' : F(v / 1e6, Math.abs(v) < 1e7 ? 1 : 0) + ' jt');
+const pctS = v => v == null ? '–' : (v >= 0 ? '+' : '') + F(v * 100, 1) + '%';
+
+function vKembang() {
+  const ser = kbSeries();
+  const per = APP.kbPer || '12';
+  if (!APP.idx && !APP.idxLoading) setTimeout(kbFetchIdx, 0);
+  const head = `<div class="section-header"><span class="section-title">📈 Perkembangan</span>
+    <div class="fb-presets">${[['6', '6 bulan'], ['12', '1 tahun'], ['ytd', 'YTD'], ['all', 'Semua']].map(([k, l]) => `<button class="fb-p${per === k ? ' active' : ''}" onclick="APP.kbPer='${k}';render()">${l}</button>`).join('')}</div></div>`;
+  const tabel = kbTabel(ser);
+  if (ser.length < 2) return `${head}
+    <div class="donut-container ht-empty"><b>Grafik mulai terisi bulan depan.</b>
+    <p>Setiap bulan aplikasi menyimpan nilai dan modal portofolio secara otomatis. Bulan ini (${ser[0] ? blnTxt(ser[0].bln) : '–'}) sudah tercatat. Kalau punya catatan bulan-bulan sebelumnya, isi lewat <b>Tambah bulan</b> di bawah supaya grafiknya langsung terlihat.</p></div>
+    ${tabel}`;
+  const win = kbWindow(ser, per), last = win[win.length - 1], first = win[0];
+  const twr = kbTwr(win), untung = last.nilai - last.setor;
+  const ih = kbIdxLine(win, 'ihsg'), sp = kbIdxLine(win, 'spx');
+  const port = []; win.reduce((a, s, i) => { const v = i ? a * (1 + (s.ret || 0)) : 100; port.push(v); return v; }, 100);
+  const rI = ih ? ih[ih.length - 1] / 100 - 1 : null, rS = sp ? sp[sp.length - 1] / 100 - 1 : null;
+  const poin = r => r == null ? '' : `<b class="${Cls(twr - r)}">${twr - r >= 0 ? '+' : ''}${F((twr - r) * 100, 1)} poin</b>`;
+  const labels = win.map(s => blnTxt(s.bln).replace(' 20', " '"));
+  const idxNote = APP.idxLoading ? 'Mengambil data IHSG dan S&amp;P 500…' : APP.idx && !APP.idx.ok ? `Data indeks belum bisa diambil. <button class="link-btn" onclick="APP.idx=null;render()">Coba lagi</button>` : (!ih && !sp ? 'Data indeks untuk periode ini belum tersedia.' : '');
+  return `${head}
+  <div class="metric-grid">
+    <div class="metric-card"><div class="metric-label">Nilai sekarang</div><div class="metric-value">${Rp(R(last.nilai))}</div><div class="metric-sub">semua aset investasi</div></div>
+    <div class="metric-card"><div class="metric-label">Modal disetor</div><div class="metric-value">${Rp(R(last.setor))}</div><div class="metric-sub">uang dari kantong sejak ${blnTxt(ser[0].bln)}</div></div>
+    <div class="metric-card"><div class="metric-label">Untung total</div><div class="metric-value ${Cls(untung)}">${untung > 0 ? '+' : ''}${Rp(R(untung))}</div><div class="metric-sub">harga + dividen + untung jual</div></div>
+    <div class="metric-card"><div class="metric-label">Return ${per === 'all' ? 'sejak awal' : per === 'ytd' ? 'YTD' : per === '6' ? '6 bulan' : '1 tahun'}</div><div class="metric-value ${Cls(twr)}">${pctS(twr)}</div><div class="metric-sub">setoran baru tidak ikut menaikkan angka ini</div></div>
+    <div class="metric-card"><div class="metric-label">Dibanding indeks</div><div class="kb-vs">${rI != null ? `<div>IHSG ${pctS(rI)} · ${poin(rI)}</div>` : ''}${rS != null ? `<div>S&amp;P 500 ${pctS(rS)} · ${poin(rS)}</div>` : ''}${rI == null && rS == null ? `<div class="metric-sub">${idxNote || '–'}</div>` : ''}</div></div>
+  </div>
+  <div class="donut-container kb-card">
+    <div class="kb-head"><b>Nilai portofolio vs modal disetor</b><span class="ht-gap"></span>
+      <span class="kb-key"><i style="background:#185FA5"></i>Nilai</span><span class="kb-key"><i class="dash"></i>Modal disetor</span></div>
+    ${kbSvgLines([{vals: win.map(s => s.setor), color: '#6b7280', w: 2, dash: '6 5'}, {vals: win.map(s => s.nilai), color: '#185FA5', w: 3, area: true}],
+      {labels, money: true, fmt: jtFmt, label: `Nilai portofolio ${blnTxt(first.bln)} sampai ${blnTxt(last.bln)}: dari ${APP.privacy ? '' : Rp(R(first.nilai))} ke ${APP.privacy ? '' : Rp(R(last.nilai))}`})}
+    <div class="bb-note">Jarak antara dua garis = untung total. ${last.live ? `Titik terakhir (${blnTxt(last.bln)}) masih berjalan dan ikut berubah saat harga di-update.` : ''}</div>
+  </div>
+  <div class="donut-container kb-card">
+    <div class="kb-head"><b>Dibanding indeks</b><span class="bb-muted bb-small">semua mulai dari 100 di ${blnTxt(first.bln)}</span><span class="ht-gap"></span>
+      <span class="kb-key"><i style="background:#185FA5"></i>Portofolio ${pctS(twr)}</span>
+      ${ih ? `<span class="kb-key"><i style="background:#C2410C"></i>IHSG ${pctS(rI)}</span>` : ''}
+      ${sp ? `<span class="kb-key"><i class="dash dark"></i>S&amp;P 500 (Rupiah) ${pctS(rS)}</span>` : ''}</div>
+    ${kbSvgLines([...(sp ? [{vals: sp, color: '#374151', w: 2, dash: '7 4'}] : []), ...(ih ? [{vals: ih, color: '#C2410C', w: 2.5}] : []), {vals: port, color: '#185FA5', w: 3}],
+      {labels, h: 220, fmt: v => F(v, 0), label: `Indeks 100 di ${blnTxt(first.bln)}: portofolio ${pctS(twr)}${rI != null ? ', IHSG ' + pctS(rI) : ''}${rS != null ? ', S&P 500 ' + pctS(rS) : ''}`})}
+    <div class="bb-note">${idxNote ? idxNote + ' ' : ''}IHSG (^JKSE) dan S&amp;P 500 (^GSPC, dikonversi ke Rupiah) diambil lewat Worker Yahoo. Return portofolio dihitung time-weighted, jadi setoran bulanan tidak membuatnya terlihat lebih besar.</div>
+  </div>
+  ${tabel}`;
+}
+function kbTabel(ser) {
+  const rows = ser.slice().reverse();
+  return `<div class="section-header" style="margin-top:4px"><span class="section-title" style="font-size:14px">Per bulan</span><button class="btn btn-sm" onclick="kbOpenEdit()">+ Tambah bulan</button></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Bulan</th><th>Setoran bersih</th><th>Dividen</th><th>Untung jual</th><th>Nilai akhir</th><th>Modal (harga beli)</th><th>Return bulan</th><th></th></tr></thead>
+    <tbody>${rows.map(s => `<tr>
+      <td><b>${blnTxt(s.bln)}</b>${s.live ? ' <span class="bb-badge">berjalan</span>' : s.manual ? ' <span class="bb-badge">manual</span>' : ''}</td>
+      <td>${s.ret == null && !s.flow ? '–' : `${s.flow > 0 ? '+' : ''}${Rp(R(s.flow))}`}</td><td>${s.div ? Rp(R(s.div)) : '–'}</td><td class="${Cls(s.jl)}">${s.jl ? Rp(R(s.jl)) : '–'}</td>
+      <td>${Rp(R(s.nilai))}</td><td>${Rp(R(s.modal))}</td><td class="${Cls(s.ret)}">${s.ret == null ? '–' : pctS(s.ret)}</td>
+      <td>${s.live ? '' : `<div class="row-actions"><button class="btn btn-icon-edit" title="Ubah" onclick="kbOpenEdit('${s.bln}')">✏️</button><button class="btn btn-icon" title="Hapus" onclick="kbDel('${s.bln}')">🗑</button></div>`}</td></tr>`).join('')}</tbody>
+  </table></div>
+  <div class="bb-note">Setoran bersih = perubahan modal − dividen − untung jual, jadi pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru. Dividen dihitung bersih setelah pajak (BEI 10%, US 30%, sama seperti di tab Dividen).</div>`;
+}
+function kbOpenEdit(bln) { APP.kbEdit = {bln: bln || null}; render(); }
+function kbCloseEdit() { APP.kbEdit = null; render(); }
+function vKbEdit() {
+  const E = APP.kbEdit; if (!E) return '';
+  const s = E.bln ? (APP.data.snapshot || []).find(x => x.bln === E.bln) || {} : {};
+  return `<div class="modal-overlay" onclick="if(event.target===this)kbCloseEdit()">
+  <div class="modal-box ht-modal" style="max-width:440px">
+    <div class="modal-title">${E.bln ? 'Ubah ' + blnTxt(E.bln) : 'Tambah bulan'}</div>
+    <div class="form-grid">
+      <div class="form-group ht-full"><label>Bulan</label><input id="kbe_bln" type="month" value="${esc(E.bln || '')}" placeholder="YYYY-MM" ${E.bln ? 'disabled' : ''}></div>
+      <div class="form-group"><label>Nilai investasi akhir bulan</label><input id="kbe_nilai" type="number" min="0" value="${s.nilai || ''}"></div>
+      <div class="form-group"><label>Modal (harga beli) akhir bulan</label><input id="kbe_modal" type="number" min="0" value="${s.modal || ''}"></div>
+    </div>
+    <div class="bb-note" style="margin-top:0">Isi dari catatanmu sendiri, misalnya rekap akhir bulan. Bulan yang diisi manual tidak ditimpa otomatis.</div>
+    <div id="kbe-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions"><button class="btn" onclick="kbCloseEdit()">Batal</button><button class="btn btn-primary" onclick="kbSaveEdit()">💾 Simpan</button></div>
+  </div></div>`;
+}
+function kbSaveEdit() {
+  const E = APP.kbEdit; if (!E) return;
+  const err = t => { const el = document.getElementById('kbe-err'); if (el) { el.textContent = t; el.style.display = 'block'; } };
+  const bln = E.bln || ((document.getElementById('kbe_bln') || {}).value || '').trim();
+  const nilai = parseFloat((document.getElementById('kbe_nilai') || {}).value), modal = parseFloat((document.getElementById('kbe_modal') || {}).value);
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(bln)) return err('Isi bulan dengan format TTTT-BB, misalnya 2026-06.');
+  if (bln > blnKey(new Date())) return err('Bulan tidak boleh di masa depan.');
+  if (!(nilai >= 0) || !(modal >= 0) || !(nilai > 0 || modal > 0)) return err('Isi nilai dan modal.');
+  if (!APP.data.snapshot) APP.data.snapshot = [];
+  const S = APP.data.snapshot, ex = S.find(x => x.bln === bln);
+  const row = {bln, nilai: R(nilai), modal: R(modal), tgl: bbToday(), manual: true};
+  if (ex) Object.assign(ex, row); else S.push(row);
+  S.sort((a, b) => a.bln < b.bln ? -1 : 1);
+  APP.kbEdit = null; APP.flash = `✅ ${blnTxt(bln)} disimpan.`;
+  scheduleSave(); render();
+}
+function kbDel(bln) {
+  if (!confirm(`Hapus catatan ${blnTxt(bln)}?`)) return;
+  APP.data.snapshot = (APP.data.snapshot || []).filter(x => x.bln !== bln);
+  scheduleSave(); render();
+}
+// kartu kecil di Dashboard
+function vKbDash() {
+  const ser = kbSeries();
+  if (ser.length < 2) return '';
+  const win = kbWindow(ser, '12'), last = win[win.length - 1], twr = kbTwr(win), untung = last.nilai - last.setor;
+  const ih = kbIdxLine(win, 'ihsg'), sp = kbIdxLine(win, 'spx');
+  const W = 300, H = 70, n = win.length, all = win.flatMap(s => [s.nilai, s.setor]), lo = Math.min(...all), hi = Math.max(...all) || 1;
+  const X = i => 4 + i * (W - 8) / Math.max(1, n - 1), Y = v => 4 + (hi - v) / ((hi - lo) || 1) * (H - 8);
+  const d = f => win.map((s, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(f(s)).toFixed(1)}`).join(' ');
+  return `<div class="donut-container">
+    <div class="donut-title" style="display:flex;align-items:center;gap:8px">Perkembangan ${n - 1} bulan<span class="ht-gap"></span><button class="link-btn" onclick="setTab('kembang')">Lihat Perkembangan →</button></div>
+    <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="metric-value ${Cls(untung)}">${untung > 0 ? '+' : ''}${Rp(R(untung))}</span><span class="metric-sub">nilai − modal disetor</span></div>
+    <svg viewBox="0 0 ${W} ${H}" class="kb-spark" role="img" aria-label="Grafik nilai portofolio ${n - 1} bulan terakhir"><path d="${d(s => s.setor)}" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4 3"/><path d="${d(s => s.nilai)}" fill="none" stroke="#185FA5" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <div class="kb-vs-row"><span>Portofolio <b class="${Cls(twr)}">${pctS(twr)}</b></span>${ih ? `<span>IHSG <b>${pctS(ih[ih.length - 1] / 100 - 1)}</b></span>` : ''}${sp ? `<span>S&amp;P 500 <b>${pctS(sp[sp.length - 1] / 100 - 1)}</b></span>` : ''}</div>
+  </div>`;
+}
+// contoh riwayat 12 bulan untuk Mode Demo
+function demoSnapshot() {
+  const now = kbNow(), t = ymNow(), out = [];
+  for (let k = 12; k >= 1; k--) {
+    const d = ymAdd(t.y, t.m, -k), f = k / 12;
+    const modal = now.modal - k * 2400000;
+    const g = 1 + 0.015 + 0.05 * (1 - f) + 0.012 * Math.sin(k * 1.7);
+    out.push({bln: `${d.y}-${String(d.m).padStart(2, '0')}`, nilai: R(modal * g), modal: R(modal), tgl: ''});
+  }
+  return out;
+}
+
+// ══ PROYEKSI DIVIDEN & YIELD ON COST ═══════════════════════
+// Perkiraan 12 bulan ke depan = dividen 12 bulan terakhir untuk kode yang masih dipegang, di bulan yang sama.
+// Kalau saat mencatat dividen diisi jumlah lembar/unit saat itu, nilainya disesuaikan ke jumlah yang dipegang sekarang.
+function divProyeksi() {
+  const kurs = APP.data.kurs || 17800, today = bbToday();
+  const from = ymd(new Date(Date.now() - 365 * 864e5));
+  const pos = {bei: {}, us: {}};
+  cSaham().forEach(s => { const k = jlKode(s), o = pos.bei[k] || (pos.bei[k] = {lb: 0, md: 0, nv: 0}); o.lb += (+s.lot || 0) * 100; o.md += s.m; o.nv += s.v; });
+  cEtf().forEach(e => { const k = jlKode(e), o = pos.us[k] || (pos.us[k] = {lb: 0, md: 0, nv: 0}); o.lb += +e.unit || 0; o.md += e.mi; o.nv += e.vi; });
+  const bulan = Array.from({length: 12}, () => ({bei: 0, us: 0})), per = {};
+  const add = (src, kode, rp, tgl, then) => {
+    const k = (kode || '').toUpperCase(), p = pos[src][k];
+    if (!p || !(p.lb > 0) || !(rp > 0)) return;
+    const v = rp * (then > 0 ? p.lb / then : 1), m = +tgl.slice(5, 7) - 1;
+    if (!(m >= 0 && m < 12)) return;
+    bulan[m][src] += v;
+    const o = per[src + ':' + k] || (per[src + ':' + k] = {src, k, rp: 0, ...p});
+    o.rp += v;
+  };
+  (APP.data.divBei || []).forEach(d => { if (d.tgl && d.tgl > from && d.tgl <= today) add('bei', d.saham, +d.bruto || 0, d.tgl, +d.lembar || 0); });
+  (APP.data.divEtf || []).forEach(d => { if (d.tgl && d.tgl > from && d.tgl <= today) add('us', d.kode, (+d.bruto || 0) * kurs, d.tgl, +d.unit || 0); });
+  const rows = Object.values(per).map(o => ({...o, yoc: o.md > 0 ? o.rp / o.md : 0, yk: o.nv > 0 ? o.rp / o.nv : 0,
+    dps: o.src === 'bei' ? o.rp / o.lb : o.rp / kurs / o.lb, mps: o.src === 'bei' ? o.md / o.lb : o.md / kurs / o.lb})).sort((a, b) => b.yoc - a.yoc);
+  const tot = rows.reduce((a, o) => a + o.rp, 0), md = rows.reduce((a, o) => a + o.md, 0);
+  const now = ymNow(), months = Array.from({length: 12}, (_, j) => ymAdd(now.y, now.m, j + 1)).map(d => ({...d, ...bulan[d.m - 1]}));
+  return {rows, tot, bei: rows.filter(o => o.src === 'bei').reduce((a, o) => a + o.rp, 0), us: rows.filter(o => o.src === 'us').reduce((a, o) => a + o.rp, 0), yoc: md > 0 ? tot / md : 0, months};
+}
+function vDivProyeksi() {
+  const P = divProyeksi();
+  if (!P.rows.length) return `<div class="donut-container dv-card"><div class="donut-title">Perkiraan dividen 12 bulan ke depan</div>
+    <div class="bb-note" style="margin:0">Belum ada dividen dalam 12 bulan terakhir untuk aset yang masih dipegang. Perkiraan muncul setelah dividen dicatat di tabel di bawah.</div></div>`;
+  const big = P.months.reduce((a, m) => (m.bei + m.us > a.bei + a.us ? m : a), P.months[0]);
+  const W = chartW(), H = W < 1000 ? 210 : 200, L = W < 1000 ? 44 : 64, Rr = 10, T = 18, B = 28, max = Math.max(...P.months.map(m => m.bei + m.us), 1);
+  const slot = (W - L - Rr) / 12, bw = Math.min(26, slot * .32), Y = v => T + (1 - v / max) * (H - T - B);
+  const bars = P.months.map((m, i) => {
+    const cx = L + slot * (i + .5);
+    return `${m.bei > 0 ? `<rect x="${(cx - bw - 1).toFixed(1)}" y="${Y(m.bei).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(m.bei)).toFixed(1)}" rx="3" fill="#185FA5"/>` : ''}
+      ${m.us > 0 ? `<rect x="${(cx + 1).toFixed(1)}" y="${Y(m.us).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(m.us)).toFixed(1)}" rx="3" fill="#F59E0B"/>` : ''}
+      <text class="ht-ax" x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${W < 1000 ? BLN3[m.m - 1].slice(0, 1) : BLN3[m.m - 1] + (m.m === 1 ? ` '${String(m.y).slice(2)}` : '')}</text>`;
+  }).join('');
+  const grid = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(max * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(max * f).toFixed(1)}" stroke="${f ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(max * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : f ? (max * f >= 1e6 ? F(max * f / 1e6, 1) + ' jt' : F(max * f / 1e3, 0) + ' rb') : '0'}</text>`).join('');
+  const pctF = v => F(v * 100, 1) + '%';
+  return `<div class="donut-container dv-card">
+    <div class="donut-title">Perkiraan dividen 12 bulan ke depan</div>
+    <div class="metric-grid">
+      <div class="metric-card"><div class="metric-label">Perkiraan 12 bulan</div><div class="metric-value pos">${Rp(R(P.tot))}</div><div class="metric-sub">BEI ${Rp(R(P.bei))} · US ${Rp(R(P.us))}</div></div>
+      <div class="metric-card"><div class="metric-label">Rata-rata per bulan</div><div class="metric-value">${Rp(R(P.tot / 12))}</div><div class="metric-sub">kalau dibagi rata</div></div>
+      <div class="metric-card"><div class="metric-label">Yield on cost</div><div class="metric-value">${pctF(P.yoc)}</div><div class="metric-sub">dividen setahun ÷ modal aset yang membagi dividen</div></div>
+      <div class="metric-card"><div class="metric-label">Bulan terbesar</div><div class="metric-value">${BULAN[big.m - 1]}</div><div class="metric-sub">±${Rp(R(big.bei + big.us))}</div></div>
+    </div>
+    <div class="kb-head"><span class="kb-key"><i style="background:#185FA5"></i>BEI</span><span class="kb-key"><i style="background:#F59E0B"></i>US</span></div>
+    <svg class="ht-chart" role="img" aria-label="Perkiraan dividen per bulan, terbesar di ${BULAN[big.m - 1]}" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
+    <div class="table-wrap" style="margin-top:12px"><table>
+      <thead><tr><th>Kode</th><th>Dipegang</th><th>Modal / lembar</th><th>Dividen / lembar (12 bln)</th><th>Perkiraan setahun</th><th>Yield on cost</th><th>Yield di harga kini</th></tr></thead>
+      <tbody>${P.rows.map(o => `<tr><td><b>${esc(o.k)}</b> <span class="badge ${o.src === 'bei' ? 'badge-blue' : 'badge-green'}" style="font-size:10px">${o.src === 'bei' ? 'BEI' : 'US'}</span></td>
+        <td>${o.src === 'bei' ? Q(F(o.lb)) + ' lembar' : Q(F(o.lb, 4)) + ' lembar'}</td><td>${o.src === 'bei' ? Rp(R(o.mps)) : Usd(o.mps)}</td><td>${o.src === 'bei' ? Rp(R(o.dps)) : Usd(o.dps)}</td>
+        <td>${Rp(R(o.rp))}</td><td><b class="${o.yoc >= .05 ? 'pos' : ''}">${pctF(o.yoc)}</b></td><td>${pctF(o.yk)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    <div class="bb-note">Perkiraan memakai dividen bruto 12 bulan terakhir di bulan yang sama; kalau saat mencatat dividen kamu isi jumlah lembar saat itu, nilainya disesuaikan ke jumlah yang dipegang sekarang. Ini perkiraan, bukan kepastian. Dividen tetap tidak ikut dihitung ke total portofolio.</div>
+  </div>`;
+}
+
+// ══ PERINGATAN KONSENTRASI ═════════════════════════════════
+// Hanya saham BEI. ETF US tidak dihitung karena isinya sudah tersebar (keputusan Indra).
+const SEKTOR_LABEL = {bank: 'Perbankan', energi: 'Energi', tambang: 'Tambang', consumer: 'Konsumer', retail: 'Ritel', property: 'Properti', telecom: 'Telekomunikasi', infrastr: 'Infrastruktur', tech: 'Teknologi', agri: 'Agrikultur', media: 'Media', health: 'Kesehatan'};
+function batasCfg() {
+  const b = (APP.data && APP.data.batas) || {};
+  return {saham: +b.saham > 0 ? +b.saham : 15, sektor: +b.sektor > 0 ? +b.sektor : 35, lewatiBb: !!b.lewatiBb};
+}
+const totInvest = () => tSaham() + tEtf() + tEmas() + tBtc() + tRdana() + tObligasi();
+function konsenKode(kode) {
+  const tot = totInvest(); if (!(tot > 0)) return 0;
+  return cSaham().filter(s => jlKode(s) === kode).reduce((a, s) => a + s.v, 0) / tot * 100;
+}
+function konsenList() {
+  const B = batasCfg(), tot = totInvest(), sh = cSaham(), sT = tSaham(), out = [];
+  if (!(tot > 0)) return out;
+  const byK = {}; sh.forEach(s => { const k = jlKode(s); byK[k] = (byK[k] || 0) + s.v; });
+  Object.entries(byK).forEach(([k, v]) => { const p = v / tot * 100; if (p > B.saham) out.push({t: 'saham', k, p}); });
+  const bySek = {}, kodes = {};
+  sh.forEach(s => { const key = getSektorKey(s.sektor, s.kode); if (!SEKTOR_LABEL[key]) return; bySek[key] = (bySek[key] || 0) + s.v; (kodes[key] = kodes[key] || new Set()).add(jlKode(s)); });
+  if (sT > 0) Object.entries(bySek).forEach(([key, v]) => { const p = v / sT * 100; if (p > B.sektor && kodes[key].size > 0) out.push({t: 'sektor', key, p, kode: [...kodes[key]]}); });
+  return out.sort((a, b) => b.p - a.p);
+}
+function vKonsenDash() {
+  const L = konsenList(); if (!L.length) return '';
+  const B = batasCfg();
+  const warn = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#92560A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Peringatan"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>`;
+  return `<div class="donut-container kn-card">
+    <div class="donut-title" style="display:flex;align-items:center;gap:8px">Perlu perhatian<span class="ht-gap"></span><span class="bb-muted bb-small">${L.length} peringatan</span></div>
+    ${L.map(x => `<div class="kn-row">${warn}<div>${x.t === 'saham'
+      ? `<b>${esc(x.k)} ${F(x.p, 1)}%</b> dari total investasi<div class="metric-sub">Di atas batas ${F(B.saham)}% per saham.${B.lewatiBb ? ' Beli Bulanan melewatinya otomatis sampai porsinya turun.' : ''}</div>`
+      : `<b>Sektor ${SEKTOR_LABEL[x.key]} ${F(x.p, 1)}%</b> dari saham BEI<div class="metric-sub">Di atas batas ${F(B.sektor)}% per sektor · ${esc(x.kode.join(', '))}</div>`}</div></div>`).join('')}
+    <div class="kn-foot">Batas: per saham ${F(B.saham)}% · per sektor ${F(B.sektor)}% · ETF US tidak dihitung<span class="ht-gap"></span><button class="link-btn" onclick="setTab('setting')">Atur batas</button></div>
+  </div>`;
+}
+function setBatas(f, v) {
+  const b = {...(APP.data.batas || {})};
+  if (f === 'lewatiBb') b.lewatiBb = !!v;
+  else { const x = parseFloat(v); b[f] = x > 0 && x <= 100 ? x : 0; }
+  APP.data.batas = b;
+  scheduleSave(); render();
+}
+function vSetBatas() {
+  const B = batasCfg();
+  return `<div class="set-card">
+    <div class="set-title">Batas peringatan konsentrasi</div>
+    <div style="font-size:12.5px;color:var(--text2);margin:-4px 0 12px;line-height:1.5">Dipakai untuk kartu <b>Perlu perhatian</b> di Dashboard. Hanya saham BEI; ETF US tidak dihitung.</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Maksimal per saham (% total investasi)</label><input type="number" min="1" max="100" step="0.5" value="${B.saham}" onchange="setBatas('saham',this.value)"></div>
+      <div class="form-group"><label>Maksimal per sektor (% saham BEI)</label><input type="number" min="1" max="100" step="0.5" value="${B.sektor}" onchange="setBatas('sektor',this.value)"></div>
+    </div>
+    <label class="set-check"><input type="checkbox" ${B.lewatiBb ? 'checked' : ''} onchange="setBatas('lewatiBb',this.checked)"> Di Beli Bulanan, lewati otomatis saham yang porsinya di atas batas</label>
+  </div>`;
+}
+
+// ══ BACKUP & PULIHKAN ══════════════════════════════════════
+const BK_KEYS = ['saham', 'etf', 'emas', 'btc', 'rdana', 'obligasi', 'dana', 'goals', 'divBei', 'divEtf'];
+function bkUnduhFile(tag) {
+  const payload = {app: 'porto-tracker', versi: 1, dibuat: new Date().toISOString(), data: APP.data};
+  const blob = new Blob([JSON.stringify(payload, null, 1)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `porto-backup-${bbToday()}${tag ? '-' + tag : ''}.json`;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function bkUnduh() {
+  if (!APP.demo) APP.data.backupTerakhir = bbToday();
+  bkUnduhFile('');
+  APP.flash = '✅ Backup diunduh. Simpan filenya di tempat pribadi dan jangan dibagikan.';
+  scheduleSave(); render();
+}
+const bkHari = () => { const t = APP.data && APP.data.backupTerakhir; if (!t) return null; const d = new Date(t + 'T00:00:00'); return isNaN(d) ? null : Math.floor((Date.now() - d) / 864e5); };
+function bkValid(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return false;
+  return BK_KEYS.some(k => Array.isArray(d[k])) && BK_KEYS.every(k => d[k] == null || Array.isArray(d[k]));
+}
+function bkPilih() { const el = document.getElementById('bk-file'); if (el) el.click(); }
+function bkBaca(inp) {
+  const f = inp.files && inp.files[0];
+  inp.value = '';
+  if (!f) return;
+  if (f.size > 5e6) { APP.flash = '⚠️ File terlalu besar untuk backup Porto Tracker.'; render(); return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const j = JSON.parse(rd.result), d = j && j.app === 'porto-tracker' && j.data ? j.data : j;
+      if (!bkValid(d)) throw new Error('bukan backup');
+      APP.restore = {nama: f.name, dibuat: j && j.dibuat ? String(j.dibuat) : '', data: d};
+    } catch (e) { APP.flash = '⚠️ File ini bukan backup Porto Tracker yang valid.'; }
+    render();
+  };
+  rd.readAsText(f);
+}
+function vRestore() {
+  const X = APP.restore; if (!X) return '';
+  const d = X.data, n = k => Array.isArray(d[k]) ? d[k].length : 0;
+  const pills = [['saham', 'saham BEI'], ['etf', 'US'], ['emas', 'emas'], ['btc', 'crypto'], ['rdana', 'reksadana'], ['obligasi', 'obligasi'], ['dana', 'dana darurat'], ['goals', 'goals'], ['hutang', 'hutang'], ['jual', 'penjualan'], ['riwayatBeli', 'riwayat beli']]
+    .map(([k, l]) => n(k) ? `<span class="bk-pill">${n(k)} ${l}</span>` : '').join('') + (n('divBei') + n('divEtf') ? `<span class="bk-pill">${n('divBei') + n('divEtf')} dividen</span>` : '');
+  const dibuat = X.dibuat && !isNaN(new Date(X.dibuat)) ? new Date(X.dibuat).toLocaleString('id-ID', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
+  return `<div class="modal-overlay" onclick="if(event.target===this){APP.restore=null;render()}">
+  <div class="modal-box ht-modal">
+    <div class="modal-title" style="margin-bottom:4px">Pulihkan dari backup</div>
+    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px"><b>${esc(X.nama)}</b>${dibuat ? ' · dibuat ' + esc(dibuat) : ''}</div>
+    <div class="bk-pills">${pills || '<span class="bk-pill">file kosong</span>'}</div>
+    <div class="alert alert-red" style="margin-top:12px;line-height:1.5">Semua data sekarang akan <b>diganti</b> dengan isi file ini. Sebelum diganti, aplikasi otomatis mengunduh backup data sekarang, jadi masih bisa dikembalikan.${APP.demo ? ' (Mode Demo: hasilnya tidak disimpan.)' : ''}</div>
+    <div class="modal-actions"><button class="btn" onclick="APP.restore=null;render()">Batal</button><button class="btn bk-danger" onclick="bkTerapkan()">Ganti dengan backup ini</button></div>
+  </div></div>`;
+}
+function bkTerapkan() {
+  const X = APP.restore; if (!X) return;
+  bkUnduhFile('sebelum-pulihkan');
+  const clean = JSON.parse(JSON.stringify(X.data));
+  APP.data = {...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...clean};
+  APP.restore = null;
+  APP.flash = '✅ Data dipulihkan dari backup. Data sebelumnya sudah diunduh sebagai file cadangan.';
+  scheduleSave(); render();
+}
+function vSetBackup() {
+  const h = bkHari(), ingat = !APP.data || APP.data.backupIngat !== false;
+  const status = APP.demo ? 'Di Mode Demo, backup berisi data contoh.' : h == null ? 'Belum pernah backup.' : `Backup terakhir ${esc(bbTgl(APP.data.backupTerakhir))}${h > 0 ? `, ${h} hari lalu` : ', hari ini'}.`;
+  return `<div class="set-card">
+    <div class="set-title">Backup &amp; pulihkan</div>
+    <div class="${!APP.demo && (h == null || h > 30) ? 'bk-warn' : 'bk-ok'}">${status}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+      <button class="btn btn-primary btn-sm" onclick="bkUnduh()">⬇️ Unduh backup (.json)</button>
+      <button class="btn btn-sm" onclick="bkPilih()">⬆️ Pulihkan dari file…</button>
+      <input id="bk-file" type="file" accept=".json,application/json" hidden onchange="bkBaca(this)">
+    </div>
+    ${APP.demo ? '' : `<label class="set-check"><input type="checkbox" ${ingat ? 'checked' : ''} onchange="APP.data.backupIngat=this.checked;scheduleSave()"> Ingatkan di Dashboard kalau belum backup selama 30 hari</label>`}
+    <div style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5">File backup berisi seluruh data portofolio dalam bentuk teks. Simpan di tempat pribadi (misalnya Google Drive milikmu) dan jangan dibagikan.</div>
+  </div>`;
+}
+function vBackupBanner() {
+  if (APP.demo || !APP.data || APP.data.backupIngat === false) return '';
+  if (!(totInvest() > 0)) return '';
+  const h = bkHari();
+  if (h != null && h <= 30) return '';
+  return `<div class="bk-banner" role="status"><span><b>${h == null ? 'Data belum pernah di-backup.' : `Backup terakhir ${h} hari lalu.`}</b> Unduh salinan data supaya aman kalau ada yang terhapus tidak sengaja.</span><span class="ht-gap"></span><button class="btn btn-sm" onclick="bkUnduh()">Unduh backup</button></div>`;
 }
 
 // ── COMPOUNDING CALCULATOR ─────────────────────────────────
@@ -2135,8 +3289,8 @@ const MODAL_DEF = {
   btc:    {t:'Tambah Crypto', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'jenis',l:'Jenis Crypto',type:'text',ph:'BTC / ETH / USDT / dll'},{id:'jumlah',l:'Jumlah',type:'number',step:'0.00000001'},{id:'beli',l:'Harga Beli (Rp)',type:'number'},{id:'now',l:'Harga Kini (Rp)',type:'number'},{id:'ket',l:'Keterangan',type:'text'}]},
   rdana:  {t:'Tambah Reksadana', f:[{id:'item',l:'Nama Reksadana',type:'text',ph:'RDPU Majoris / RDPU TRIM...'},{id:'masuk',l:'Modal Masuk',type:'number'},{id:'now',l:'Nilai Sekarang',type:'number'}]},
   obligasi:{t:'Tambah Obligasi/SBN', f:[{id:'tgl',l:'Tanggal Beli',type:'date'},{id:'nama',l:'Nama/Seri',type:'text',ph:'FR0100 / ORI025 / SBR013'},{id:'jenis',l:'Jenis',type:'text',ph:'FR / ORI / SBR / SR / SUN'},{id:'unit',l:'Jumlah Unit (1 unit = Rp 1 juta)',type:'number',ph:'10'},{id:'hargaPct',l:'Harga Beli (%)',type:'number',step:'0.01',ph:'98.30 atau 100'},{id:'kupon',l:'Kupon/Tahun (%)',type:'number',step:'0.01',ph:'6.5'},{id:'jatuhTempo',l:'Jatuh Tempo',type:'date'}]},
-  divBei: {t:'Tambah Dividen BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'saham',l:'Kode Saham',type:'text'},{id:'bruto',l:'Dividen Bruto (Rp)',type:'number'},{id:'ket',l:'Keterangan',type:'text'}]},
-  divEtf: {t:'Tambah Dividen US', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode ETF',type:'text'},{id:'bruto',l:'Bruto (USD)',type:'number',step:'0.01'},{id:'ket',l:'Keterangan',type:'text'}]},
+  divBei: {t:'Tambah Dividen BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'saham',l:'Kode Saham',type:'text'},{id:'bruto',l:'Dividen Bruto (Rp)',type:'number'},{id:'lembar',l:'Jumlah lembar saat itu (opsional)',type:'number',ph:'untuk perkiraan dividen'},{id:'ket',l:'Keterangan',type:'text'}]},
+  divEtf: {t:'Tambah Dividen US', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode ETF',type:'text'},{id:'bruto',l:'Bruto (USD)',type:'number',step:'0.01'},{id:'unit',l:'Jumlah unit saat itu (opsional)',type:'number',step:'0.0001',ph:'untuk perkiraan dividen'},{id:'ket',l:'Keterangan',type:'text'}]},
   dana:   {t:'Tambah Dana Darurat', f:[{id:'item',l:'Nama Instrumen',type:'text',ph:'RDPU Majoris...'},{id:'jenis',l:'Jenis',type:'select',opts:DANA_JENIS_OPTS},{id:'masuk',l:'Modal Masuk',type:'number'},{id:'now',l:'Nilai Sekarang',type:'number'}]},
   goals:  {t:'Tambah Goal', f:[{id:'nama',l:'Nama Tujuan',type:'text'},{id:'target',l:'Target Dana',type:'number'},{id:'deadline',l:'Deadline (Tahun)',type:'text',ph:'2028'},{id:'terkumpul',l:'Dana Terkumpul',type:'number'}]},
 };
@@ -2597,6 +3751,19 @@ const EXPORT_SECTIONS = [
       ...r.map(x=>[x.nama,x.target||0,x.terkumpul||0,Math.max(0,(x.target||0)-(x.terkumpul||0)),pct2(x.terkumpul||0,x.target),x.deadline||'']),
       ['TOTAL',sumBy(r,x=>x.target),sumBy(r,x=>x.terkumpul),sumBy(r,x=>Math.max(0,(x.target||0)-(x.terkumpul||0))),pct2(sumBy(r,x=>x.terkumpul),sumBy(r,x=>x.target))]];
   }},
+  {id:'hutang', l:'Hutang', g:'Perencanaan', n:()=>htArr().length, rows:()=>{
+    const L = htArr(), out = [['Nama','Jenis','Pemberi','Bunga %','Cicilan','Sisa pokok','Lunas (cicilan saja)','Lunas (dengan rencana)']];
+    L.forEach(h => { const {base, plan} = htLunasInfo(h); out.push([h.nama, HT_JENIS[h.jenis]||'', h.pemberi||'', h.bunga, R(h.cicilan), R(htSisa(h)), base.end ? ymTxt(base.end) : '', plan && plan.end ? ymTxt(plan.end) : '']); });
+    out.push(['TOTAL','','','',R(sumBy(htAktif(),h=>+h.cicilan||0)),R(htTotalSisa())], [], ['Riwayat pembayaran'], ['Hutang','Tanggal','Jenis','Dibayar','Ke pokok','Ke bunga','Penalti']);
+    L.forEach(h => (h.riwayat||[]).forEach(r => out.push([h.nama, r.tgl, r.jenis==='pelunasan'?'Pelunasan sebagian':'Cicilan', R(r.bayar), R(r.pokok), R(r.bunga), R(r.penalti)])));
+    return out;
+  }},
+  {id:'jual', l:'Riwayat Jual', g:'Laporan', n:()=>jlArr().length, rows:()=>{
+    const L = jlArr();
+    return [['Tanggal','Kelas','Kode','Jumlah','Satuan','Harga rata-rata','Harga jual','Fee %','Uang diterima','Modal','Untung/Rugi','% Untung/Rugi'],
+      ...L.map(x=>[x.tgl, x.k==='saham'?'Saham BEI':'US', x.kode, x.q, x.k==='saham'?'lot':'lembar', x.avg, x.harga, x.fee, x.terima, x.modal, x.untung, pct2(x.untung,x.modal)]),
+      ['TOTAL','','','','','','','',sumBy(L,x=>x.terima),sumBy(L,x=>x.modal),sumBy(L,x=>x.untung),pct2(sumBy(L,x=>x.untung),sumBy(L,x=>x.modal))]];
+  }},
   {id:'ringkasan', l:'Ringkasan Portofolio', g:'Ringkasan', n:()=>null, rows:()=>{
     const ob = APP.data.obligasi||[];
     const kelas = [
@@ -2614,6 +3781,7 @@ const EXPORT_SECTIONS = [
       ['TOTAL INVESTASI',R(tM),R(tV),R(tV-tM),pct2(tV-tM,tM),tV?'100%':''],
       ['Dana Darurat',R(dM),R(dV),R(dV-dM),pct2(dV-dM,dM),''],
       ['GRAND TOTAL',R(tM+dM),R(tV+dV),R(tV+dV-tM-dM),pct2(tV+dV-tM-dM,tM+dM),''],
+      ...(htTotalSisa() > 0 ? [['Hutang','',R(-htTotalSisa())],['KEKAYAAN BERSIH','',R(tV+dV-htTotalSisa())]] : []),
       [],
       ['Dividen BEI (YTD)','',R(tDivBei())],
       ['Dividen US (YTD, IDR)','',R(tDivEtf())]];
@@ -2707,6 +3875,9 @@ const ICONS = {
   dana:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   compound:'<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
   spt:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+  hutang:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  kembang:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/>',
+  jual:'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
   chevLeft:'<path d="m15 18-6-6 6-6"/>',
   export:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
@@ -2738,12 +3909,15 @@ const NAV = [
   ]},
   {g:'Perencanaan', items:[
     {id:'dana',     l:'Dana & Goals', c:'#DB2777'},
+    {id:'hutang',   l:'Hutang',       c:'#B91C1C'},
   ]},
   {g:'Kalkulator Aset', items:[
     {id:'beli',     l:'Beli Bulanan', c:'#0D9488'},
     {id:'compound', l:'Compounding',  c:'#EA580C'},
   ]},
   {g:'Laporan', items:[
+    {id:'kembang',  l:'Perkembangan', c:'#2563EB'},
+    {id:'jual',     l:'Riwayat Jual', c:'#15803D'},
     {id:'spt',      l:'Rekap Harta',  c:'#475569'},
   ]},
 ];
@@ -2876,9 +4050,11 @@ function bbCalc(danaOv) {
       else { unit = 1000; free = true; }   // beli per Rp 1.000
       // aturan saham Mahal (harga kini di atas rentang wajar)
       const mahal = it.wajar === 'mahal';
-      const autoSkip = mahal && S.mahal === 'lewati' && !S.paksa[it.key] && !S.skip[it.key];
+      // saham yang porsinya sudah di atas batas konsentrasi (kalau opsinya dinyalakan di Pengaturan)
+      const konsen = c.k === 'saham' && batasCfg().lewatiBb && konsenKode(it.n) > batasCfg().saham;
+      const autoSkip = ((mahal && S.mahal === 'lewati') || konsen) && !S.paksa[it.key] && !S.skip[it.key];
       const half = mahal && S.mahal === 'kurangi';
-      return {...it, fee, unit, free, dec, mahal, autoSkip, half, on: !c.skip && !S.skip[it.key] && !autoSkip};
+      return {...it, fee, unit, free, dec, mahal, konsen, autoSkip, half, on: !c.skip && !S.skip[it.key] && !autoSkip};
     });
     // porsi di dalam kelas (default rata)
     const n = c.items.length;
@@ -2993,12 +4169,12 @@ function vBeli() {
   const itemTog = it => {
     if (it.placeholder) return '';
     if (S.skip[it.key]) return tog(it.key, false, it.n);
-    if (it.autoSkip) return `<button class="bb-tg off" onclick="bbPaksa('${bbAttr(it.key)}',true)" title="Harga di atas rentang wajar, dilewati otomatis. Klik untuk tetap beli.">Skip</button>`;
-    if (it.mahal && S.mahal === 'lewati' && S.paksa[it.key]) return `<button class="bb-tg on" onclick="bbPaksa('${bbAttr(it.key)}',false)" title="Tetap dibeli walau Mahal. Klik untuk kembali dilewati otomatis.">Aktif</button>`;
+    if (it.autoSkip) return `<button class="bb-tg off" onclick="bbPaksa('${bbAttr(it.key)}',true)" title="${it.konsen && !(it.mahal && S.mahal === 'lewati') ? 'Porsinya sudah di atas batas konsentrasi' : 'Harga di atas rentang wajar'}, dilewati otomatis. Klik untuk tetap beli.">Skip</button>`;
+    if (((it.mahal && S.mahal === 'lewati') || it.konsen) && S.paksa[it.key]) return `<button class="bb-tg on" onclick="bbPaksa('${bbAttr(it.key)}',false)" title="Tetap dibeli walau Mahal. Klik untuk kembali dilewati otomatis.">Aktif</button>`;
     return tog(it.key, true, it.n);
   };
-  const mahalNote = it => !it.mahal || S.skip[it.key] ? ''
-    : it.autoSkip ? ` <span class="bb-mnote">dilewati otomatis</span>`
+  const mahalNote = it => (!it.mahal && !it.konsen) || S.skip[it.key] ? ''
+    : it.autoSkip ? ` <span class="bb-mnote">${it.konsen && !(it.mahal && S.mahal === 'lewati') ? 'porsi di atas batas, dilewati' : 'dilewati otomatis'}</span>`
     : it.half ? ` <span class="bb-mnote">porsi ×½</span>`
     : (S.mahal === 'lewati' && S.paksa[it.key]) ? ` <span class="bb-mnote">tetap dibeli</span>` : '';
 
@@ -3039,7 +4215,7 @@ function vBeli() {
   // ── hasil
   const statusText = (c, it) => {
     if (c.skip) return `<span class="bb-badge warn">Kelas di-skip</span>`;
-    if (it.autoSkip) return `<span class="bb-badge bad">Mahal, dilewati</span>`;
+    if (it.autoSkip) return `<span class="bb-badge bad">${it.konsen && !(it.mahal && S.mahal === 'lewati') ? 'Porsi besar, dilewati' : 'Mahal, dilewati'}</span>`;
     if (!it.on) return `<span class="bb-badge warn">Di-skip</span>`;
     if (c.alloc <= 0) return mode1(c);
     if (!it.units) return `<span class="bb-badge warn">${it.alloc>0?'Belum cukup untuk 1 '+(it.kind==='lot'?'lot':it.kind==='gram'?'gram':it.kind==='sbn'?'unit':'lembar'):'Sudah sesuai porsi'}</span>`;
@@ -3141,7 +4317,7 @@ function vBeli() {
 // nama kelas/kode yang di-skip (untuk ringkasan)
 function bbSkipList(R0) {
   const sk = [];
-  R0.K.forEach(c => { if (c.t <= 0) return; if (c.skip) sk.push(c.l); else c.items.filter(it => !it.on && !it.placeholder).forEach(it => sk.push(it.n + (it.autoSkip ? ' (Mahal)' : ''))); });
+  R0.K.forEach(c => { if (c.t <= 0) return; if (c.skip) sk.push(c.l); else c.items.filter(it => !it.on && !it.placeholder).forEach(it => sk.push(it.n + (it.autoSkip ? (it.konsen && !it.mahal ? ' (porsi besar)' : ' (Mahal)') : ''))); });
   return sk;
 }
 function bbSummary(R0) {
@@ -3368,7 +4544,8 @@ function bbConfirmSave() {
 function bbUndo(id) {
   const H = APP.data.riwayatBeli || [], e = H.find(x => x.id === id);
   if (!e) return;
-  if (!confirm('Batalkan pencatatan ini? Baris holding yang ditambahkan dari pencatatan ini akan dihapus, dan tambahan modal reksadananya dikurangi lagi.')) return;
+  const terjual = jlArr().some(j => (j.rows || []).some(r => r.bb === id));
+  if (!confirm('Batalkan pencatatan ini? Baris holding yang ditambahkan dari pencatatan ini akan dihapus, dan tambahan modal reksadananya dikurangi lagi.' + (terjual ? '\n\nSebagian aset dari pembelian ini sudah dijual dan digabung; baris gabungan itu tidak ikut dihapus.' : ''))) return;
   ['saham','etf','emas','btc','obligasi','rdana'].forEach(a => { if (APP.data[a]) APP.data[a] = APP.data[a].filter(x => x.bb !== id); });
   bbRdKurangi(e.rd);
   APP.data.riwayatBeli = H.filter(x => x.id !== id);
@@ -3650,6 +4827,8 @@ function vSetting() {
   if (APP.demo) {
     return `<div class="section-title" style="margin-bottom:14px">⚙️ Pengaturan</div>
     ${vSetTampilan()}
+    ${vSetBackup()}
+    ${vSetBatas()}
     <div class="set-card"><div style="font-size:13px;color:var(--text2)">Pengaturan akun tidak tersedia di <b>Mode Demo</b>. Login dengan akun sendiri untuk mengganti password.</div></div>`;
   }
   const u = APP.user, hasPw = userHasPassword(), hasG = userHasGoogle();
@@ -3664,6 +4843,8 @@ function vSetting() {
     ${dibuat ? `<div class="set-row"><span>Terdaftar sejak</span><b>${dibuat}</b></div>` : ''}
   </div>
   ${vSetTampilan()}
+  ${vSetBackup()}
+  ${vSetBatas()}
   <div class="set-card">
     <div class="set-title">Ganti Password</div>
     ${hasPw ? `
@@ -3693,7 +4874,7 @@ function sbItem(t) {
   return `<button class="sb-item${isActive?' active':''}${t.cls?' '+t.cls:''}" data-tab="${t.id}" style="--c:${t.c};--t:${hexA(t.c,.12)};--t2:${hexA(t.c,.35)}" onclick="${click}"${APP.sidebarCollapsed?'':` title="${t.l}"`}><span class="sb-ico">${icon(t.id)}</span><span class="sb-label">${t.l}</span></button>`;
 }
 
-const VIEWS = {dash:vDash, saham:vSaham, etf:vEtf, emas:vEmas, btc:vBtc, rdana:vRdana, obligasi:vObligasi, div:vDiv, dana:vDana, compound:vCompound, spt:vSpt, setting:vSetting, beli:vBeli};
+const VIEWS = {dash:vDash, saham:vSaham, etf:vEtf, emas:vEmas, btc:vBtc, rdana:vRdana, obligasi:vObligasi, div:vDiv, dana:vDana, compound:vCompound, spt:vSpt, setting:vSetting, beli:vBeli, hutang:vHutang, kembang:vKembang, jual:vJual};
 
 // ── SIDEBAR STATE ─────────────────────────────────────────
 // Posisi buka/tutup sidebar diingat per browser (bukan disimpan ke Firestore)
@@ -3716,6 +4897,7 @@ function startDemo() {
   APP.demo = true;
   APP.user = {email:'demo', uid:'demo'};
   APP.data = getDemoData();
+  APP.data.snapshot = demoSnapshot();
   APP.tab = 'dash';
   APP.sidebarOpen = false;
   APP.animEnter = true;
@@ -3731,6 +4913,15 @@ function exitDemo() {
   render();
 }
 
+// contoh KPR untuk Mode Demo (angka fiktif): 3 cicilan sudah dicatat
+function demoHutang(ago, Y) {
+  const h = {id:'hdemo1', nama:'KPR Rumah', jenis:'kpr', pemberi:'Bank Contoh', tahunPinjam:Y-4, bungaJenis:'floating', bunga:9.5, cicilan:1850000, tglBayar:5,
+    mode:'tenor', prepay:{nominal:20000000, bulan:7}, target:0, mulai:ago(95), awal:96000000, riwayat:[]};
+  let P = h.awal;
+  [88, 58, 28].forEach((d, i) => { const b = Math.round(P * h.bunga / 1200), pk = h.cicilan - b; P -= pk;
+    h.riwayat.push({id:'pdemo'+i, tgl:ago(d), jenis:'cicilan', bayar:h.cicilan, pokok:pk, bunga:b, penalti:0}); });
+  return h;
+}
 function getDemoData() {
   const today = new Date();
   const Y = today.getFullYear(), M = today.getMonth() + 1;
@@ -3747,7 +4938,7 @@ function getDemoData() {
       {tgl:ago(260), kode:'TLKM', kategori:'blue',      lot:18, beli:2750,  now:2610,  wajarBawah:2500, wajarAtas:3400,  posisi:'hold',  ket:''},
       {tgl:ago(240), kode:'ASII', kategori:'blue',      lot:10, beli:4650,  now:4900,  wajarBawah:4400, wajarAtas:5800,  posisi:'swing', ket:''},
       {tgl:ago(200), kode:'ICBP', kategori:'menengah',  lot:4,  beli:10200, now:10850, wajarBawah:9800, wajarAtas:12500, posisi:'hold',  ket:''},
-      {tgl:ago(150), kode:'ADRO', kategori:'komoditas', lot:12, beli:2300,  now:2720,  wajarBawah:2000, wajarAtas:3200,  posisi:'swing', ket:''},
+      {tgl:ago(150), kode:'ADRO', kategori:'komoditas', lot:12, beli:2300,  now:2720,  wajarBawah:2000, wajarAtas:3200,  posisi:'swing', ket:'', jualSisa:'jdemo1'},
       {tgl:ago(90),  kode:'ANTM', kategori:'komoditas', lot:15, beli:1850,  now:1720,  wajarBawah:1500, wajarAtas:2300,  posisi:'swing', ket:''},
     ],
     etf: [
@@ -3795,6 +4986,13 @@ function getDemoData() {
       {item:'RDPU Majoris',      masuk:3000000, now:3061000},
       {item:'RDPU Sucorinvest',  masuk:2500000, now:2548000},
       {item:'USD Bank Jago',     masuk:1200000, now:1216000},
+    ],
+    hutang: [demoHutang(ago, Y)],
+    jual: [
+      {id:'jdemo2', tgl:ago(430), k:'saham', kode:'UNVR', q:8, avg:3500, harga:3100, fee:0.25, bruto:2480000, feeRp:6200, terima:2473800, modal:2800000, untung:-326200, kurs:0, keDana:false,
+        rows:[{tgl:ago(400), kode:'UNVR', kategori:'menengah', lot:8, beli:3500, now:3100, wajarBawah:2600, wajarAtas:3900, posisi:'swing', ket:''}]},
+      {id:'jdemo1', tgl:ago(40), k:'saham', kode:'ADRO', q:5, avg:2300, harga:2680, fee:0.25, bruto:1340000, feeRp:3350, terima:1336650, modal:1150000, untung:186650, kurs:0, keDana:false,
+        rows:[{tgl:ago(150), kode:'ADRO', kategori:'komoditas', lot:17, beli:2300, now:2680, wajarBawah:2000, wajarAtas:3200, posisi:'swing', ket:''}]},
     ],
     goals: [
       {nama:'Dana Pendidikan Anak', target:150000000, deadline:String(Y+8), terkumpul:32500000},
@@ -4057,7 +5255,8 @@ function render() {
   APP.animEnter = false; APP.animNums = false;
   if (!IS_CONFIGURED || !APP.user) { root.innerHTML = vLogin(); APP._mSig = ''; mAfterRender({enter, login:true}); return; }
   const fromInd = mReadInd();
-  const content = (VIEWS[APP.tab] || vDash)();
+  const flash = APP.flash; APP.flash = null;
+  const content = (flash ? `<div class="alert alert-green app-flash" role="status">${flash}</div>` : '') + (VIEWS[APP.tab] || vDash)();
   // simpan posisi scroll sidebar supaya tidak loncat ke atas setiap render
   const prevSb = document.querySelector('.sb-scroll');
   const sbTop = prevSb ? prevSb.scrollTop : 0;
@@ -4084,11 +5283,13 @@ function render() {
   ${vModal()}
   ${vExportModal()}
   ${vEditModal()}
-  ${vBbConfirm()}`;
+  ${vBbConfirm()}
+  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}`;
   const newSb = document.querySelector('.sb-scroll');
   if (newSb) newSb.scrollTop = sbTop;
   if (APP.exportOpen) exportRefresh();
   mAfterRender({enter, nums, fromInd});
+  snapUpdate();
 }
 </script>
 </body>
