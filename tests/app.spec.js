@@ -102,6 +102,37 @@ test('catat cicilan mengurangi sisa pokok dan bisa dibatalkan', async ({ page })
   expect(await page.evaluate(id => htSisa(htFind(id)), id)).toBe(sisa0);
 });
 
+test('hutang dibayar sekaligus: ditabung dulu, bayar lunas dari tabungan, lalu bisa dibatalkan', async ({ page }) => {
+  await bukaDemo(page);
+  await keMenu(page, 'hutang');
+  await page.evaluate(() => htOpenEdit());
+  await page.locator('.hte-cara button[data-v="sekaligus"]').click();
+  await expect(page.locator('#hte_cicilan')).toBeHidden();
+  await page.locator('#hte_nama').fill('Hutang ke Ibu');
+  await page.locator('#hte_awal').fill('1000000');
+  await page.locator('#hte_kumpul').fill('900000');
+  await page.getByRole('button', { name: /Simpan/ }).click();
+  const id = await page.evaluate(() => APP.data.hutang.find(h => h.nama === 'Hutang ke Ibu').id);
+  const s0 = await page.evaluate(id => { const h = htFind(id); return { cara: h.cara, cicilan: h.cicilan, ...htSkgInfo(h), g: undefined }; }, id);
+  expect(s0.cara).toBe('sekaligus');
+  expect(s0.cicilan).toBe(0);
+  expect(s0.ada).toBe(900000);
+  expect(s0.kurang).toBe(100000);
+
+  await page.evaluate(id => htOpenTabung(id), id);
+  await page.getByRole('button', { name: 'Simpan tabungan' }).click();
+  expect(await page.evaluate(id => htSkgInfo(htFind(id)).cukup, id)).toBe(true);
+
+  await page.evaluate(id => htOpenPay(id), id);
+  await page.getByRole('button', { name: 'Simpan pembayaran' }).click();
+  expect(await page.evaluate(id => htSisa(htFind(id)), id)).toBe(0);
+  expect(await page.evaluate(id => htGoal(htFind(id)), id)).toBeNull();
+
+  await page.evaluate(id => htUndo(id), id);
+  const s1 = await page.evaluate(id => ({ sisa: htSisa(htFind(id)), ada: htGoal(htFind(id)).terkumpul }), id);
+  expect(s1).toEqual({ sisa: 1000000, ada: 1000000 });
+});
+
 test('jual sebagian lalu batal mengembalikan holding persis', async ({ page }) => {
   await bukaDemo(page);
   await keMenu(page, 'saham');
@@ -192,6 +223,8 @@ test('teks dari pengguna tidak dijalankan sebagai kode', async ({ page }) => {
     const bad = '<img src=x onerror="window.__xss=1">';
     APP.data.saham[0].kode = bad; APP.data.hutang[0].nama = bad; APP.data.divBei.push({ tgl: bbToday(), saham: bad, bruto: 1000 });
     APP.data.ddLog.push({ id: 'x1', tgl: bbToday(), jenis: 'pakai', jumlah: 1000, item: bad, ket: bad, kat: 'lain', adj: null });
+    const skg = APP.data.hutang.find(h => h.cara === 'sekaligus');
+    skg.nama = bad; skg.pemberi = bad; skg.tabung[0].ket = bad; APP.data.goals.find(g => g.hutang === skg.id).deadline = bad;
   });
   for (const t of ['saham', 'hutang', 'div', 'spt', 'dash', 'dana']) await keMenu(page, t);
   await page.evaluate(() => { APP.ddHistOpen = true; render(); });
