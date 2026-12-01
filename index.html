@@ -318,6 +318,11 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-dd-t{flex:1 1 300px;min-width:0}
 .bb-dd-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ht-prev-row b{white-space:nowrap}
+/* hutang dibayar sekaligus */
+.hte-cara button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 8px;line-height:1.3}
+.hte-cara button span{font-size:11px;font-weight:500;color:var(--text2)}
+.hte-form[data-cara="sekaligus"] .hte-cic{display:none!important}
+.hte-form:not([data-cara="sekaligus"]) .hte-skg{display:none!important}
 @media(max-width:640px){
   .ht-head .btn{flex:1 1 auto}
   .ht-big{font-size:19px}
@@ -1873,7 +1878,7 @@ function vDana() {
     return `<div class="goal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <strong>${esc(g.nama)}</strong>
-        <div style="display:flex;gap:8px;align-items:center"><span class="badge badge-blue">${g.deadline}</span><button class="btn btn-icon-edit" title="Edit" onclick="openEdit('goals',${i})">✏️</button><button class="btn btn-icon" onclick="del('goals',${i})">🗑</button></div>
+        <div style="display:flex;gap:8px;align-items:center"><span class="badge badge-blue">${esc(g.deadline || '–')}</span><button class="btn btn-icon-edit" title="Edit" onclick="openEdit('goals',${i})">✏️</button><button class="btn btn-icon" onclick="del('goals',${i})">🗑</button></div>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:6px">
         <span>Terkumpul: <b style="color:var(--text)">${Rp(g.terkumpul)}</b></span>
@@ -2372,7 +2377,12 @@ const htPokokDibayar = h => (h.riwayat || []).reduce((a, r) => a + (+r.pokok || 
 const htSisa = h => Math.max(0, (+h.awal || 0) - htPokokDibayar(h));
 const htTotalSisa = () => htArr().reduce((a, h) => a + htSisa(h), 0);
 const htAktif = () => htArr().filter(h => htSisa(h) > 0.5);
-const ymNow = () => { const d = new Date(); return {y: d.getFullYear(), m: d.getMonth() + 1}; };
+// cara 'sekaligus': tanpa cicilan dan bunga, uangnya ditabung dulu (di Goal tertaut) lalu dibayar sekaligus
+const htSkg = h => !!h && h.cara === 'sekaligus';
+const htGoal = h => (APP.data.goals || []).find(g => g.hutang === h.id) || null;
+const htTargetYm = h => /^\d{4}-\d{2}/.test(h.tglTarget || '') ? {y: +h.tglTarget.slice(0, 4), m: +h.tglTarget.slice(5, 7)} : null;
+const HT_BAYAR = {cicilan: 'Cicilan', pelunasan: 'Pelunasan sebagian', bayar: 'Pembayaran'};
+const ymNow =() => { const d = new Date(); return {y: d.getFullYear(), m: d.getMonth() + 1}; };
 const ymAdd = (y, m, k) => { const t = y * 12 + (m - 1) + k; return {y: Math.floor(t / 12), m: t % 12 + 1}; };
 const ymIdx = o => o.y * 12 + o.m;
 const ymTxt = o => o ? `${BLN3[o.m - 1]} ${o.y}` : '–';
@@ -2443,6 +2453,11 @@ function htRencana(h) {
   return {mode: 'nominal', bulan, nominal: +pp.nominal || 0};
 }
 function htLunasInfo(h) {
+  if (htSkg(h)) {
+    const P = htSisa(h);
+    return {base: {n: 0, bunga: 0, end: P > 0.5 ? htTargetYm(h) : null, path: [P], pre: [], drop: [null], start: ymNow(), macet: false, skg: true},
+      plan: null, rc: {mode: 'nominal', bulan: 0, nominal: 0}};
+  }
   const rc = htRencana(h);
   const base = htSim(h, 0, 0, h.mode);
   const plan = rc.nominal > 0 && rc.bulan ? htSim(h, rc.nominal, rc.bulan, h.mode) : null;
@@ -2461,6 +2476,7 @@ function htButuh(h, T, bulan, mode) {
 }
 // jatah pelunasan berikutnya
 function htNextPrepay(h) {
+  if (htSkg(h)) return null;
   const rc = htRencana(h);
   if (!(rc.nominal > 0 && rc.bulan)) return null;
   const now = ymNow();
@@ -2497,11 +2513,12 @@ function vHutang() {
   const head = `<div class="section-header"><span class="section-title">🏠 Hutang</span><button class="btn btn-success btn-sm" onclick="htOpenEdit()">+ Tambah hutang</button></div>`;
   if (!L.length) return head + `<div class="donut-container ht-empty">
     <b>Belum ada hutang yang dicatat.</b>
-    <p>Catat KPR, cicilan kendaraan, kartu kredit atau paylater, dan pinjaman lain. Aplikasi menghitung sisa pokok, kapan lunas, dan berapa bunga yang bisa dihemat dengan pelunasan sebagian.</p>
+    <p>Catat KPR, cicilan kendaraan, kartu kredit atau paylater, dan pinjaman lain, termasuk pinjaman keluarga yang dibayar sekaligus setelah uangnya terkumpul. Aplikasi menghitung sisa pokok, kapan lunas, dan berapa bunga yang bisa dihemat dengan pelunasan sebagian.</p>
     <button class="btn btn-primary" onclick="htOpenEdit()">+ Tambah hutang</button></div>`;
   const info = L.map(h => ({h, ...htLunasInfo(h)}));
   const aktif = info.filter(x => htSisa(x.h) > 0.5);
-  const ends = aktif.map(x => (x.plan && x.plan.end) || x.base.end);
+  // hutang sekaligus tanpa target tanggal tidak ikut menentukan "lunas semua"
+  const ends = aktif.filter(x => !(htSkg(x.h) && !x.base.end)).map(x => (x.plan && x.plan.end) || x.base.end);
   const lastEnd = aktif.length && ends.every(Boolean) ? ends.reduce((a, b) => ymIdx(b) > ymIdx(a) ? b : a) : null;
   const hemat = aktif.reduce((a, x) => a + (x.plan && isFinite(x.base.bunga) && x.plan.end ? Math.max(0, x.base.bunga - x.plan.bunga) : 0), 0);
   const cicilan = aktif.reduce((a, x) => a + (+x.h.cicilan || 0), 0);
@@ -2515,12 +2532,63 @@ function vHutang() {
   ${info.map(x => htCard(x.h, x.base, x.plan)).join('')}`;
 }
 
+const htIco = h => h.jenis === 'kpr' ? '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' : h.jenis === 'kendaraan' ? '<path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>' : h.jenis === 'kartu' ? '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>' : '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>';
+// status tabungan hutang sekaligus: terkumpul di Goal, kurang, target bayar, perlu ditabung per bulan
+function htSkgInfo(h) {
+  const sisa = htSisa(h), g = htGoal(h), ada = g ? +g.terkumpul || 0 : 0, kurang = Math.max(0, sisa - ada);
+  const t = htTargetYm(h), bln = t ? ymIdx(t) - ymIdx(ymNow()) : null, lewat = !!h.tglTarget && h.tglTarget < bbToday();
+  const per = kurang > 0 && t && !lewat ? Math.ceil(kurang / Math.max(1, bln) / 1000) * 1000 : 0;
+  return {sisa, g, ada, kurang, pct: sisa > 0 ? Math.min(100, ada / sisa * 100) : 100, cukup: sisa > 0.5 && kurang <= 0.5, t, bln, lewat, per};
+}
+function htCardSkg(h) {
+  const awal = +h.awal || 0, dibayar = htPokokDibayar(h), S = htSkgInfo(h), lunas = S.sisa <= 0.5;
+  const id = bbAttr(h.id), dis = APP.privacy ? 'disabled' : '';
+  const sub = [HT_JENIS[h.jenis] || 'Hutang', h.pemberi ? esc(h.pemberi) : '', 'dibayar sekaligus'].filter(Boolean).join(' · ');
+  const tgt = h.tglTarget ? `<div><span>Target bayar</span><b>${esc(bbTgl(h.tglTarget))}${S.lewat ? ' · <span class="neg">sudah lewat</span>' : S.bln > 0 ? ` · ${S.bln} bulan lagi` : ' · bulan ini'}</b></div>
+      ${S.per > 0 ? `<div><span>Perlu ditabung</span><b class="ht-blue">${Rp(S.per)}${S.bln > 1 ? ' / bulan' : ''}</b></div>` : ''}` : '';
+  return `<section class="donut-container ht-card" aria-label="${esc(h.nama)}">
+    <div class="ht-head">
+      <span class="ht-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${htIco(h)}</svg></span>
+      <div class="ht-title"><b>${esc(h.nama)}</b><span>${sub}</span></div>
+      <span class="ht-gap"></span>
+      <button class="btn btn-sm" onclick="htOpenEdit('${id}')">✏️ Ubah</button>
+      ${lunas ? '' : `<button class="btn btn-sm" onclick="htOpenTabung('${id}')" ${dis}>+ Tabung</button>
+      <button class="btn btn-sm ${S.cukup ? 'btn-primary' : ''}" onclick="htOpenPay('${id}')" ${dis}>${S.cukup ? 'Bayar lunas' : 'Bayar'}</button>`}
+    </div>
+    ${lunas ? `<div class="bb-done">🎉 Lunas! ${Rp(R(awal))} sudah dibayar.</div>`
+      : S.cukup ? `<div class="bb-done">✅ Tabungan sudah cukup untuk melunasi. Klik <b>Bayar lunas</b> setelah uangnya diserahkan.</div>` : ''}
+    ${lunas ? '' : `<div class="ht-prog-top"><span><b>${F(S.pct, 0)}% terkumpul</b> · ${Rp(R(S.ada))} dari ${Rp(R(S.sisa))}</span><span class="bb-muted">${S.kurang > 0 ? `kurang ${Rp(R(S.kurang))}` : 'cukup'}</span></div>
+    <div class="ht-prog" role="progressbar" aria-label="Tabungan untuk ${esc(h.nama)}" aria-valuenow="${F(S.pct, 0)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${S.pct.toFixed(1)}%;background:var(--blue)"></span></div>
+    <div class="ht-det">
+      <div><span>Sisa hutang</span><b>${Rp(R(S.sisa))}</b></div>
+      <div><span>Cara bayar</span><b>sekaligus setelah terkumpul · tanpa bunga</b></div>
+      ${dibayar > 0 ? `<div><span>Sudah dibayar</span><b>${Rp(R(dibayar))} dari ${Rp(R(awal))}</b></div>` : ''}
+      ${tgt}
+      ${S.g ? `<div><span>Tabungan dicatat di</span><b>Goal ${esc(S.g.nama)} · <button class="link-btn" onclick="setTab('dana')">lihat</button></b></div>` : ''}
+    </div>`}
+    ${htTabungHtml(h, lunas)}
+    ${htRiwayatHtml(h)}
+    <div class="ht-foot"><button class="link-btn bb-undo" onclick="htDelete('${id}')">Hapus hutang ini</button></div>
+  </section>`;
+}
+function htTabungHtml(h, lunas) {
+  const T = h.tabung || []; if (!T.length) return '';
+  const id = bbAttr(h.id), bisa = !lunas && !!htGoal(h) && !APP.privacy;
+  return `<div class="ht-subhead" style="margin-top:6px">Riwayat tabungan</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tanggal</th><th>Ditabung</th><th>Keterangan</th><th></th></tr></thead>
+    <tbody>${[...T].reverse().map((t, k) => `<tr><td>${esc(bbTgl(t.tgl))}</td><td class="dd-amt-i">+ ${Rp(R(t.jumlah))}</td><td>${esc(t.ket || '–')}</td>
+      <td>${k === 0 && bisa ? `<button class="link-btn bb-undo" onclick="htTabungUndo('${id}')">Batal</button>` : ''}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
 function htCard(h, base, plan) {
+  if (htSkg(h)) return htCardSkg(h);
   const sisa = htSisa(h), dibayar = htPokokDibayar(h), awal = +h.awal || 0;
   const pct = awal > 0 ? Math.min(100, dibayar / awal * 100) : 0, lunas = sisa <= 0.5;
   const rate = +h.bunga || 0, bungaBln = R(sisa * rate / 1200), pokokBln = Math.max(0, R((+h.cicilan || 0) - bungaBln));
   const id = bbAttr(h.id), dis = APP.privacy ? 'disabled' : '';
-  const ico = h.jenis === 'kpr' ? '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' : h.jenis === 'kendaraan' ? '<path d="M5 17h14l-1.5-6.5A2 2 0 0 0 15.6 9H8.4a2 2 0 0 0-1.9 1.5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/>' : h.jenis === 'kartu' ? '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>' : '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>';
+  const ico = htIco(h);
   const sub = [HT_JENIS[h.jenis] || 'Hutang', h.pemberi ? esc(h.pemberi) : '', h.mulai ? 'dicatat sejak ' + esc(bbTgl(h.mulai)) : ''].filter(Boolean).join(' · ');
   const det = lunas ? '' : `
     <div class="ht-det">
@@ -2618,15 +2686,17 @@ function htSiapHtml(h) {
 
 function htRiwayatHtml(h) {
   const rw = h.riwayat || [];
-  if (!rw.length) return `<div class="bb-note">Belum ada pembayaran yang dicatat. Klik <b>Catat pembayaran</b> setiap bayar cicilan atau pelunasan sebagian, supaya sisa pokok selalu sesuai.</div>`;
+  if (!rw.length) return htSkg(h)
+    ? `<div class="bb-note">Belum ada pembayaran. Tambahkan tabungan lewat <b>+ Tabung</b>, lalu klik <b>Bayar</b> setelah uangnya diserahkan.</div>`
+    : `<div class="bb-note">Belum ada pembayaran yang dicatat. Klik <b>Catat pembayaran</b> setiap bayar cicilan atau pelunasan sebagian, supaya sisa pokok selalu sesuai.</div>`;
   let run = +h.awal || 0;
   const rows = rw.map(r => { run -= (+r.pokok || 0); return {r, sisa: Math.max(0, run)}; }).reverse();
   const id = bbAttr(h.id);
   return `<div class="ht-subhead" style="margin-top:14px">Riwayat pembayaran</div>
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Jenis</th><th>Dibayar</th><th>Ke pokok</th><th>Ke bunga</th><th>Sisa pokok</th><th></th></tr></thead>
-    <tbody>${rows.map(({r, sisa}, k) => `<tr${r.jenis === 'pelunasan' ? ' class="ht-pl"' : ''}>
-      <td>${esc(bbTgl(r.tgl))}</td><td>${r.jenis === 'pelunasan' ? '<b>Pelunasan sebagian</b>' : 'Cicilan'}${r.goal ? `<div class="bb-small bb-muted">dari Goal ${esc(r.goal.nama)}</div>` : ''}${r.cicilanBaru ? `<div class="bb-small bb-muted">cicilan jadi ${Rp(R(r.cicilanBaru))}</div>` : ''}</td>
+    <tbody>${rows.map(({r, sisa}, k) => `<tr${r.jenis !== 'cicilan' ? ' class="ht-pl"' : ''}>
+      <td>${esc(bbTgl(r.tgl))}</td><td>${r.jenis !== 'cicilan' ? `<b>${HT_BAYAR[r.jenis] || 'Pembayaran'}</b>` : 'Cicilan'}${r.goal ? `<div class="bb-small bb-muted">dari Goal ${esc(r.goal.nama)}</div>` : ''}${r.cicilanBaru ? `<div class="bb-small bb-muted">cicilan jadi ${Rp(R(r.cicilanBaru))}</div>` : ''}</td>
       <td>${Rp(R(r.bayar))}</td><td>${Rp(R(r.pokok))}</td><td>${r.bunga ? Rp(R(r.bunga)) : '–'}${r.penalti ? `<div class="bb-small bb-muted">penalti ${Rp(R(r.penalti))}</div>` : ''}</td><td><b>${Rp(R(sisa))}</b></td>
       <td>${k === 0 ? `<button class="link-btn bb-undo" onclick="htUndo('${id}')" ${APP.privacy ? 'disabled' : ''}>Batal</button>` : ''}</td></tr>`).join('')}</tbody>
   </table></div>`;
@@ -2670,9 +2740,11 @@ function htUndo(id) {
   const h = htFind(id), rw = h && h.riwayat;
   if (!rw || !rw.length || APP.privacy) return;
   const r = rw[rw.length - 1];
-  if (!confirm(`Batalkan pembayaran ${r.jenis === 'pelunasan' ? 'pelunasan sebagian' : 'cicilan'} tanggal ${bbTgl(r.tgl)}?`)) return;
+  if (!confirm(`Batalkan ${(HT_BAYAR[r.jenis] || 'pembayaran').toLowerCase()} tanggal ${bbTgl(r.tgl)}?`)) return;
   if (r.cicilanLama != null) h.cicilan = r.cicilanLama;
   if (r.modeLama) h.mode = r.modeLama;
+  // Goal tabungan yang dihapus otomatis saat lunas dikembalikan dulu, lalu saldonya ditambah lagi
+  if (r.goalHapus && !htGoal(h)) { if (!APP.data.goals) APP.data.goals = []; APP.data.goals.push({...r.goalHapus}); }
   if (r.goal) { const g = (APP.data.goals || []).find(x => x.hutang === h.id) || (APP.data.goals || []).find(x => x.nama === r.goal.nama); if (g) g.terkumpul = (+g.terkumpul || 0) + r.goal.amt; }
   rw.pop();
   APP.flash = '↩︎ Pembayaran dibatalkan.';
@@ -2688,26 +2760,35 @@ function vHtEdit() {
   if (E.id && !h) return '';
   const v = h || {jenis: 'kpr', bungaJenis: 'floating', mode: 'cicilan', mulai: bbToday(), prepay: {}};
   const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(cur) === String(k) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-  const pp = v.prepay || {}, ada = h && (h.riwayat || []).length;
+  const pp = v.prepay || {}, ada = h && (h.riwayat || []).length, skg = htSkg(v), g0 = h ? htGoal(h) : null;
+  const caraBtn = (k, l, s) => `<button type="button" data-v="${k}" class="${(k === 'sekaligus') === skg ? 'on' : ''}" aria-pressed="${(k === 'sekaligus') === skg}" onclick="htEditCara('${k}')">${l}<span>${s}</span></button>`;
   return `<div class="modal-overlay" onclick="if(event.target===this)htCloseEdit()">
-  <div class="modal-box ht-modal">
+  <div class="modal-box ht-modal hte-form" data-cara="${skg ? 'sekaligus' : 'cicilan'}">
     <div class="modal-title">${h ? 'Ubah hutang' : 'Tambah hutang'}</div>
+    <input type="hidden" id="hte_cara" value="${skg ? 'sekaligus' : 'cicilan'}">
+    <div class="ht-seg hte-cara" role="group" aria-label="Cara bayar">
+      ${caraBtn('cicilan', 'Dicicil tiap bulan', 'KPR, kendaraan, kartu kredit')}
+      ${caraBtn('sekaligus', 'Dibayar sekaligus', 'ditabung dulu, lalu dibayar')}
+    </div>
     <div class="form-grid">
       <div class="form-group ht-full"><label>Nama</label><input id="hte_nama" type="text" value="${esc(v.nama || '')}" placeholder="mis. KPR Rumah"></div>
       <div class="form-group"><label>Jenis</label>${sel('hte_jenis', Object.entries(HT_JENIS), v.jenis)}</div>
       <div class="form-group"><label>Pemberi pinjaman (opsional)</label><input id="hte_pemberi" type="text" value="${esc(v.pemberi || '')}" placeholder="nama bank / pihak"></div>
-      <div class="form-group"><label>${ada ? 'Sisa pokok saat mulai dicatat' : 'Sisa pokok sekarang'}</label><input id="hte_awal" type="number" min="0" value="${v.awal || ''}" placeholder="mis. 129000000"></div>
+      <div class="form-group"><label><span class="hte-cic">${ada ? 'Sisa pokok saat mulai dicatat' : 'Sisa pokok sekarang'}</span><span class="hte-skg">${ada ? 'Jumlah hutang saat mulai dicatat' : 'Jumlah hutang'}</span></label><input id="hte_awal" type="number" min="0" value="${v.awal || ''}" placeholder="mis. 129000000"></div>
       <div class="form-group"><label>Mulai dicatat</label><input id="hte_mulai" type="date" value="${esc(v.mulai || bbToday())}"></div>
-      <div class="form-group"><label>Bunga (% per tahun)</label><input id="hte_bunga" type="number" min="0" step="0.01" value="${v.bunga != null ? v.bunga : ''}" placeholder="mis. 10.75"></div>
-      <div class="form-group"><label>Jenis bunga</label>${sel('hte_bj', [['floating', 'Floating'], ['fixed', 'Fixed']], v.bungaJenis)}</div>
-      <div class="form-group"><label>Cicilan per bulan</label><input id="hte_cicilan" type="number" min="0" value="${v.cicilan || ''}" placeholder="mis. 2168498"></div>
-      <div class="form-group"><label>Tanggal bayar tiap bulan</label><input id="hte_tgl" type="number" min="1" max="31" value="${v.tglBayar || ''}" placeholder="mis. 5"></div>
-      <div class="form-group ht-full"><label>Setelah pelunasan sebagian, bank biasanya</label>${sel('hte_mode', [['cicilan', 'Menurunkan cicilan (tenor tetap)'], ['tenor', 'Memperpendek tenor (cicilan tetap)']], v.mode)}</div>
-      <div class="form-group"><label>Rencana pelunasan sebagian per tahun (opsional)</label><input id="hte_pp" type="number" min="0" step="1000000" value="${pp.nominal || ''}" placeholder="mis. 50000000"></div>
-      <div class="form-group"><label>Bulan pelunasan</label>${sel('hte_ppb', [['', '—'], ...BULAN.map((b, i) => [i + 1, b])], pp.bulan || '')}</div>
+      <div class="form-group hte-skg"><label>Sudah terkumpul untuk membayar</label><input id="hte_kumpul" type="number" min="0" value="${g0 ? R(g0.terkumpul) : ''}" placeholder="mis. 900000"></div>
+      <div class="form-group hte-skg"><label>Target bayar (opsional)</label><input id="hte_tt" type="date" value="${esc(v.tglTarget || '')}"></div>
+      <div class="form-group hte-cic"><label>Bunga (% per tahun)</label><input id="hte_bunga" type="number" min="0" step="0.01" value="${v.bunga != null && !skg ? v.bunga : ''}" placeholder="mis. 10.75"></div>
+      <div class="form-group hte-cic"><label>Jenis bunga</label>${sel('hte_bj', [['floating', 'Floating'], ['fixed', 'Fixed']], v.bungaJenis)}</div>
+      <div class="form-group hte-cic"><label>Cicilan per bulan</label><input id="hte_cicilan" type="number" min="0" value="${v.cicilan || ''}" placeholder="mis. 2168498"></div>
+      <div class="form-group hte-cic"><label>Tanggal bayar tiap bulan</label><input id="hte_tgl" type="number" min="1" max="31" value="${v.tglBayar || ''}" placeholder="mis. 5"></div>
+      <div class="form-group ht-full hte-cic"><label>Setelah pelunasan sebagian, bank biasanya</label>${sel('hte_mode', [['cicilan', 'Menurunkan cicilan (tenor tetap)'], ['tenor', 'Memperpendek tenor (cicilan tetap)']], v.mode)}</div>
+      <div class="form-group hte-cic"><label>Rencana pelunasan sebagian per tahun (opsional)</label><input id="hte_pp" type="number" min="0" step="1000000" value="${pp.nominal || ''}" placeholder="mis. 50000000"></div>
+      <div class="form-group hte-cic"><label>Bulan pelunasan</label>${sel('hte_ppb', [['', '—'], ...BULAN.map((b, i) => [i + 1, b])], pp.bulan || '')}</div>
       <div class="form-group"><label>Tahun pinjaman dimulai (untuk SPT, opsional)</label><input id="hte_th" type="number" min="1980" max="2100" value="${v.tahunPinjam || ''}" placeholder="mis. 2022"></div>
     </div>
-    ${ada ? `<div class="bb-note">Sisa pokok sekarang dihitung dari angka ini dikurangi pokok di riwayat pembayaran.</div>` : ''}
+    <div class="bb-note hte-skg">Tanpa cicilan dan tanpa bunga. Uang yang sudah terkumpul dicatat di Goal <b>Bayar ${esc(v.nama || '(nama hutang)')}</b> di Dana &amp; Goals; tambah lewat tombol <b>+ Tabung</b>, lalu klik <b>Bayar</b> setelah uangnya diserahkan.</div>
+    ${ada ? `<div class="bb-note">Sisa sekarang dihitung dari angka ini dikurangi yang sudah dibayar di riwayat.</div>` : ''}
     <div id="hte-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
     <div class="modal-actions"><button class="btn" onclick="htCloseEdit()">Batal</button><button class="btn btn-primary" onclick="htSaveEdit()">💾 Simpan</button></div>
   </div></div>`;
@@ -2719,13 +2800,14 @@ function htSaveEdit() {
   const err = t => { const el = document.getElementById('hte-err'); if (el) { el.textContent = t; el.style.display = 'block'; } };
   const nama = g('hte_nama').trim(), awal = n('hte_awal'), bunga = n('hte_bunga'), cicilan = n('hte_cicilan'), tgl = Math.round(n('hte_tgl'));
   if (!nama) return err('Isi nama hutang.');
+  if (g('hte_cara') === 'sekaligus') return htSaveSkg(E, nama, awal, n('hte_kumpul'), g, n, err);
   if (!(awal > 0)) return err('Isi sisa pokok.');
   if (bunga < 0 || bunga > 100) return err('Bunga harus antara 0 dan 100% per tahun.');
   if (!(cicilan > 0)) return err('Isi cicilan per bulan.');
   if (tgl && (tgl < 1 || tgl > 31)) return err('Tanggal bayar harus 1–31.');
   const val = {nama, jenis: g('hte_jenis') || 'lain', pemberi: g('hte_pemberi').trim(), awal: R(awal), mulai: g('hte_mulai') || bbToday(),
     bunga: +bunga.toFixed(4), bungaJenis: g('hte_bj') === 'fixed' ? 'fixed' : 'floating', cicilan: R(cicilan), tglBayar: tgl || 0,
-    mode: g('hte_mode') === 'tenor' ? 'tenor' : 'cicilan', tahunPinjam: Math.round(n('hte_th')) || 0};
+    mode: g('hte_mode') === 'tenor' ? 'tenor' : 'cicilan', tahunPinjam: Math.round(n('hte_th')) || 0, cara: 'cicilan'};
   const pp = {nominal: Math.max(0, R(n('hte_pp'))), bulan: Math.round(n('hte_ppb')) || 0};
   if (!APP.data.hutang) APP.data.hutang = [];
   if (E.id) { const h = htFind(E.id); if (h) Object.assign(h, val, {prepay: {...(h.prepay || {}), ...pp}}); }
@@ -2734,9 +2816,91 @@ function htSaveEdit() {
   APP.flash = `✅ ${esc(nama)} disimpan.`;
   scheduleSave(); render();
 }
+// pindah cara bayar di form tanpa render ulang (isian yang sudah diketik tetap ada)
+function htEditCara(v) {
+  const f = document.querySelector('.hte-form'), c = document.getElementById('hte_cara'); if (!f || !c) return;
+  v = v === 'sekaligus' ? 'sekaligus' : 'cicilan';
+  f.dataset.cara = v; c.value = v;
+  f.querySelectorAll('.hte-cara button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  const skg = v === 'sekaligus', el = id => document.getElementById(id), j = el('hte_jenis');
+  if (j && APP.htEdit && !APP.htEdit.id) { if (skg && j.value === 'kpr') j.value = 'pribadi'; else if (!skg && j.value === 'pribadi') j.value = 'kpr'; }
+  if (el('hte_nama')) el('hte_nama').placeholder = skg ? 'mis. Pinjaman Saudara' : 'mis. KPR Rumah';
+  if (el('hte_awal')) el('hte_awal').placeholder = skg ? 'mis. 1000000' : 'mis. 129000000';
+}
+// simpan hutang yang dibayar sekaligus: tanpa bunga & cicilan; uang yang terkumpul dicatat di Goal tertaut
+function htSaveSkg(E, nama, awal, kumpul, g, n, err) {
+  if (!(awal > 0)) return err('Isi jumlah hutang.');
+  if (kumpul < 0) return err('Uang yang sudah terkumpul tidak boleh minus.');
+  const tt = g('hte_tt');
+  const val = {nama, jenis: g('hte_jenis') || 'pribadi', pemberi: g('hte_pemberi').trim(), awal: R(awal), mulai: g('hte_mulai') || bbToday(),
+    bunga: 0, bungaJenis: 'fixed', cicilan: 0, tglBayar: 0, mode: 'cicilan', tahunPinjam: Math.round(n('hte_th')) || 0, cara: 'sekaligus', tglTarget: tt || ''};
+  if (!APP.data.hutang) APP.data.hutang = [];
+  let h = E.id ? htFind(E.id) : null;
+  if (h) Object.assign(h, val);
+  else { h = {id: htNewId('h'), ...val, prepay: {}, target: 0, riwayat: [], tabung: []}; APP.data.hutang.push(h); }
+  const sisa = htSisa(h);
+  let gl = htGoal(h);
+  if (!gl && sisa > 0.5) {
+    if (!APP.data.goals) APP.data.goals = [];
+    gl = {nama: `Bayar ${nama}`, target: 0, deadline: '', terkumpul: 0, hutang: h.id};
+    APP.data.goals.push(gl);
+  }
+  if (gl) { gl.target = R(sisa); gl.deadline = tt ? tt.slice(0, 4) : '–'; gl.terkumpul = R(Math.max(0, kumpul)); }
+  APP.htEdit = null;
+  const k = Math.max(0, sisa - (gl ? gl.terkumpul : 0));
+  APP.flash = `✅ ${esc(nama)} disimpan. ${k > 0.5 ? `Terkumpul ${Rp(R(gl ? gl.terkumpul : 0))}, kurang ${Rp(R(k))}.` : 'Uangnya sudah cukup, tinggal klik <b>Bayar lunas</b> setelah diserahkan.'}`;
+  scheduleSave(); render();
+}
+
+// ── tabungan untuk hutang sekaligus ──
+function htOpenTabung(id) { if (APP.privacy) return; APP.htTab = {id}; render(); }
+function htCloseTabung() { APP.htTab = null; render(); }
+function vHtTabung() {
+  const T = APP.htTab; if (!T) return '';
+  const h = htFind(T.id); if (!h) return '';
+  const S = htSkgInfo(h), nmG = S.g ? S.g.nama : `Bayar ${h.nama}`;
+  return `<div class="modal-overlay" onclick="if(event.target===this)htCloseTabung()">
+  <div class="modal-box ht-modal">
+    <div class="modal-title" style="margin-bottom:4px">Tambah tabungan</div>
+    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px">${esc(h.nama)} · terkumpul ${Rp(R(S.ada))} dari ${Rp(R(S.sisa))}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tanggal</label><input id="htt_tgl" type="date" value="${bbToday()}"></div>
+      <div class="form-group"><label>Jumlah ditabung</label><input id="htt_jml" type="number" min="0" step="1000" inputmode="numeric" value="${S.kurang > 0 ? R(S.kurang) : ''}"></div>
+      <div class="form-group ht-full"><label>Keterangan (opsional)</label><input id="htt_ket" type="text" maxlength="80" placeholder="contoh: sisa gaji"></div>
+    </div>
+    <div class="bb-note">Dicatat di Goal <b>${esc(nmG)}</b> (Dana &amp; Goals). Simpan uangnya terpisah sampai dibayarkan.</div>
+    <div id="htt-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions"><button class="btn" onclick="htCloseTabung()">Batal</button><button class="btn btn-primary" onclick="htTabungSave()">Simpan tabungan</button></div>
+  </div></div>`;
+}
+function htTabungSave() {
+  const T = APP.htTab, h = T && htFind(T.id); if (!h) return;
+  const el = id => document.getElementById(id);
+  const j = R(Math.max(0, parseFloat((el('htt_jml') || {}).value) || 0));
+  if (!(j > 0)) { const e = el('htt-err'); if (e) { e.textContent = 'Isi jumlah yang ditabung.'; e.style.display = 'block'; } return; }
+  let g = htGoal(h);
+  if (!g) { if (!APP.data.goals) APP.data.goals = []; g = {nama: `Bayar ${h.nama}`, target: R(htSisa(h)), deadline: h.tglTarget ? h.tglTarget.slice(0, 4) : '–', terkumpul: 0, hutang: h.id}; APP.data.goals.push(g); }
+  g.terkumpul = R((+g.terkumpul || 0) + j);
+  if (!h.tabung) h.tabung = [];
+  h.tabung.push({id: htNewId('t'), tgl: (el('htt_tgl') || {}).value || bbToday(), jumlah: j, ket: ((el('htt_ket') || {}).value || '').trim()});
+  APP.htTab = null;
+  const S = htSkgInfo(h);
+  APP.flash = S.cukup ? `✅ Tabungan ${esc(h.nama)} sudah cukup (${Rp(R(S.ada))}). Klik <b>Bayar lunas</b> setelah uangnya diserahkan.` : `✅ Ditabung ${Rp(j)}. Terkumpul ${Rp(R(S.ada))}, kurang ${Rp(R(S.kurang))}.`;
+  scheduleSave(); render();
+}
+function htTabungUndo(id) {
+  const h = htFind(id), T = h && h.tabung, g = h && htGoal(h);
+  if (!T || !T.length || !g || APP.privacy) return;
+  const t = T[T.length - 1];
+  if (!confirm(`Batalkan tabungan ${Rp(R(t.jumlah))} tanggal ${bbTgl(t.tgl)}?`)) return;
+  g.terkumpul = R(Math.max(0, (+g.terkumpul || 0) - t.jumlah));
+  T.pop();
+  APP.flash = '↩︎ Tabungan dibatalkan.';
+  scheduleSave(); render();
+}
 
 // ── form catat pembayaran ──
-function htOpenPay(id) { if (APP.privacy) return; APP.htPay = {id, jenis: 'cicilan'}; render(); htPayCalc(); }
+function htOpenPay(id) { if (APP.privacy) return; APP.htPay = {id, jenis: htSkg(htFind(id)) ? 'bayar' : 'cicilan'}; render(); htPayCalc(); }
 function htClosePay() { APP.htPay = null; render(); }
 function htPayJenis(j) { if (!APP.htPay) return; APP.htPay.jenis = j; render(); htPayCalc(); }
 function vHtPay() {
@@ -2745,6 +2909,19 @@ function vHtPay() {
   const sisa = htSisa(h), rate = +h.bunga || 0, cic = P.jenis === 'cicilan';
   const g = (APP.data.goals || []).find(x => x.hutang === h.id);
   const ppDef = Math.min(+(h.prepay || {}).nominal || 0, sisa);
+  if (P.jenis === 'bayar') return `<div class="modal-overlay" onclick="if(event.target===this)htClosePay()">
+  <div class="modal-box ht-modal">
+    <div class="modal-title" style="margin-bottom:4px">Bayar hutang</div>
+    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px">${esc(h.nama)} · sisa ${Rp(R(sisa))}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tanggal</label><input id="htp_tgl" type="date" value="${bbToday()}"></div>
+      <div class="form-group"><label>Jumlah dibayar</label><input id="htp_nom" type="number" min="0" value="${R(sisa)}" oninput="htPayCalc()"></div>
+    </div>
+    ${g && +g.terkumpul > 0 ? `<label class="ht-chk" style="margin-top:0"><input type="checkbox" id="htp_goal" checked onchange="htPayCalc()"><span>Ambil dari tabungan Goal <b>${esc(g.nama)}</b> (terkumpul ${Rp(R(g.terkumpul))})</span></label>` : ''}
+    <div class="ht-prev" id="htp-prev"></div>
+    <div id="htp-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions"><button class="btn" onclick="htClosePay()">Batal</button><button class="btn btn-primary" onclick="htPaySave()">Simpan pembayaran</button></div>
+  </div></div>`;
   return `<div class="modal-overlay" onclick="if(event.target===this)htClosePay()">
   <div class="modal-box ht-modal">
     <div class="modal-title" style="margin-bottom:4px">Catat pembayaran</div>
@@ -2781,6 +2958,7 @@ function htPayVals() {
     return {h, sisa, rate, bayar, bunga, pokok, sesudah: sisa - pokok};
   }
   const nom = Math.min(Math.max(n('htp_nom'), 0), sisa), pen = Math.max(n('htp_pen'), 0);
+  if (P.jenis === 'bayar') return {h, sisa, rate: 0, nom, pen: 0, sesudah: sisa - nom};
   const modeEl = document.querySelector('input[name="htp_mode"]:checked'), mode = modeEl ? modeEl.value : h.mode || 'cicilan';
   const sesudah = sisa - nom, tenor = htTenor(sisa, rate, +h.cicilan || 0);
   const saran = mode === 'cicilan' && sesudah > 0.5 && isFinite(tenor) ? R(htAnuitas(sesudah, rate, tenor)) : 0;
@@ -2791,6 +2969,13 @@ function htPayCalc() {
   const v = htPayVals(), el = document.getElementById('htp-prev'); if (!v || !el) return;
   if (APP.htPay.jenis === 'cicilan') {
     el.innerHTML = `<div class="bbc-total"><span>Ke pokok <b>${Rp(R(v.pokok))}</b></span><span class="bb-muted">sisa pokok setelah ini ${Rp(R(v.sesudah))}</span></div>`;
+    return;
+  }
+  if (APP.htPay.jenis === 'bayar') {
+    const g = htGoal(v.h), gc = document.getElementById('htp_goal'), ada = g && gc && gc.checked ? Math.min(+g.terkumpul || 0, v.nom) : 0;
+    el.innerHTML = `<div class="ht-prev-row"><span class="bb-muted">Sisa hutang</span><span>${Rp(R(v.sisa))} → <b>${Rp(R(v.sesudah))}</b></span></div>
+      ${ada > 0 ? `<div class="ht-prev-row line"><span class="bb-muted">Dari tabungan</span><span><b>${Rp(R(ada))}</b>${v.nom - ada > 0.5 ? ` · dari uang lain ${Rp(R(v.nom - ada))}` : ''}</span></div>` : ''}
+      ${v.sesudah <= 0.5 ? `<div class="ht-prev-row"><b class="pos">🎉 Hutang lunas dengan pembayaran ini</b></div>` : ''}`;
     return;
   }
   const wrap = document.getElementById('htp_cb_wrap'), cb = document.getElementById('htp_cb');
@@ -2810,6 +2995,11 @@ function htPaySave() {
     if (!(v.bayar > 0)) return err('Isi jumlah yang dibayar.');
     if (v.bunga > v.bayar) return err('Porsi bunga lebih besar dari yang dibayar.');
     Object.assign(e, {bayar: R(v.bayar), pokok: R(v.pokok), bunga: R(v.bunga), penalti: 0});
+  } else if (e.jenis === 'bayar') {
+    if (!(v.nom > 0)) return err('Isi jumlah yang dibayar.');
+    Object.assign(e, {bayar: R(v.nom), pokok: R(v.nom), bunga: 0, penalti: 0});
+    const gc = document.getElementById('htp_goal'), g = htGoal(h);
+    if (gc && gc.checked && g) { const amt = Math.min(+g.terkumpul || 0, v.nom); if (amt > 0) { g.terkumpul = R((+g.terkumpul || 0) - amt); e.goal = {nama: g.nama, amt: R(amt)}; } }
   } else {
     if (!(v.nom > 0)) return err('Isi nominal pelunasan ke pokok.');
     Object.assign(e, {bayar: R(v.nom + v.pen), pokok: R(v.nom), bunga: 0, penalti: R(v.pen), cicilanLama: +h.cicilan || 0, modeLama: h.mode || 'cicilan'});
@@ -2821,7 +3011,14 @@ function htPaySave() {
   if (!h.riwayat) h.riwayat = [];
   h.riwayat.push(e);
   APP.htPay = null;
-  APP.flash = htSisa(h) <= 0.5 ? `🎉 ${esc(h.nama)} lunas!` : `✅ Pembayaran ${esc(h.nama)} dicatat. Sisa pokok ${Rp(R(htSisa(h)))}.`;
+  let sisaTab = '';
+  // hutang sekaligus lunas: Goal tabungannya dihapus kalau sudah kosong (disimpan di riwayat supaya bisa dikembalikan saat dibatalkan)
+  if (e.jenis === 'bayar' && htSisa(h) <= 0.5) {
+    const g = htGoal(h);
+    if (g && (+g.terkumpul || 0) <= 0.5) { e.goalHapus = {...g, terkumpul: 0}; APP.data.goals = APP.data.goals.filter(x => x !== g); }
+    else if (g) sisaTab = ` Sisa tabungan ${Rp(R(g.terkumpul))} masih tercatat di Goal ${esc(g.nama)}.`;
+  }
+  APP.flash = htSisa(h) <= 0.5 ? `🎉 ${esc(h.nama)} lunas!${sisaTab}` : `✅ Pembayaran ${esc(h.nama)} dicatat. Sisa ${htSkg(h) ? '' : 'pokok '}${Rp(R(htSisa(h)))}.`;
   scheduleSave(); render();
 }
 
@@ -2831,6 +3028,14 @@ function vHtDash() {
   return `<div class="donut-container ht-dash">
     <div class="donut-title" style="display:flex;align-items:center;gap:8px">Hutang<span class="ht-gap"></span><button class="link-btn" onclick="setTab('hutang')">Buka Hutang →</button></div>
     ${A.map(h => {
+      if (htSkg(h)) {
+        const S = htSkgInfo(h);
+        return `<div class="ht-dash-row">
+        <div><div class="metric-label">${esc(h.nama)}</div><div class="ht-dash-val">${Rp(R(S.sisa))}</div><div class="metric-sub">dibayar sekaligus · tanpa bunga</div></div>
+        <div><div class="ht-prog-top"><span>${F(S.pct, 0)}% terkumpul</span></div><div class="ht-prog" aria-hidden="true"><span style="width:${S.pct.toFixed(1)}%;background:var(--blue)"></span></div></div>
+        <div class="ht-dash-end">${S.cukup ? '<b>Tabungan sudah cukup</b>, tinggal dibayar' : `Kurang <b>${Rp(R(S.kurang))}</b>`}${h.tglTarget ? `<div class="metric-sub">target bayar ${esc(bbTgl(h.tglTarget))}</div>` : ''}</div>
+      </div>`;
+      }
       const sisa = htSisa(h), awal = +h.awal || 0, pct = awal > 0 ? Math.min(100, htPokokDibayar(h) / awal * 100) : 0, {base, plan} = htLunasInfo(h);
       const end = plan && plan.end ? plan.end : base.end;
       return `<div class="ht-dash-row">
@@ -4097,9 +4302,11 @@ const EXPORT_SECTIONS = [
   }},
   {id:'hutang', l:'Hutang', g:'Perencanaan', n:()=>htArr().length, rows:()=>{
     const L = htArr(), out = [['Nama','Jenis','Pemberi','Bunga %','Cicilan','Sisa pokok','Lunas (cicilan saja)','Lunas (dengan rencana)']];
-    L.forEach(h => { const {base, plan} = htLunasInfo(h); out.push([h.nama, HT_JENIS[h.jenis]||'', h.pemberi||'', h.bunga, R(h.cicilan), R(htSisa(h)), base.end ? ymTxt(base.end) : '', plan && plan.end ? ymTxt(plan.end) : '']); });
+    L.forEach(h => { const {base, plan} = htLunasInfo(h);
+      if (htSkg(h)) { const S = htSkgInfo(h); out.push([h.nama, HT_JENIS[h.jenis]||'', h.pemberi||'', 0, 0, R(S.sisa), `sekaligus${h.tglTarget ? ', target ' + h.tglTarget : ''}`, `terkumpul ${R(S.ada)}`]); return; }
+      out.push([h.nama, HT_JENIS[h.jenis]||'', h.pemberi||'', h.bunga, R(h.cicilan), R(htSisa(h)), base.end ? ymTxt(base.end) : '', plan && plan.end ? ymTxt(plan.end) : '']); });
     out.push(['TOTAL','','','',R(sumBy(htAktif(),h=>+h.cicilan||0)),R(htTotalSisa())], [], ['Riwayat pembayaran'], ['Hutang','Tanggal','Jenis','Dibayar','Ke pokok','Ke bunga','Penalti']);
-    L.forEach(h => (h.riwayat||[]).forEach(r => out.push([h.nama, r.tgl, r.jenis==='pelunasan'?'Pelunasan sebagian':'Cicilan', R(r.bayar), R(r.pokok), R(r.bunga), R(r.penalti)])));
+    L.forEach(h => (h.riwayat||[]).forEach(r => out.push([h.nama, r.tgl, HT_BAYAR[r.jenis]||'Pembayaran', R(r.bayar), R(r.pokok), R(r.bunga), R(r.penalti)])));
     return out;
   }},
   {id:'jual', l:'Riwayat Jual', g:'Laporan', n:()=>jlArr().length, rows:()=>{
@@ -5346,7 +5553,11 @@ function getDemoData() {
       {id:'ddemo3', tgl:`${blnLalu(1)}-03`, jenis:'isi', jumlah:2000000, item:'RDPU Majoris', ket:'', adj:{now:2000000, masuk:2000000}, bb:blnLalu(1)},
     ],
     ddIsi: {per:2000000},
-    hutang: [demoHutang(ago, Y)],
+    hutang: [demoHutang(ago, Y),
+      // contoh hutang ke keluarga yang dibayar sekaligus: 1 jt, sudah terkumpul 900 rb
+      {id:'hdemo2', nama:'Pinjaman Saudara', jenis:'pribadi', pemberi:'Keluarga', tahunPinjam:Y, bungaJenis:'fixed', bunga:0, cicilan:0, tglBayar:0,
+        mode:'cicilan', cara:'sekaligus', tglTarget:`${blnLalu(-2)}-10`, prepay:{}, target:0, mulai:ago(50), awal:1000000, riwayat:[],
+        tabung:[{id:'tdemo1', tgl:ago(45), jumlah:500000, ket:'sisa gaji'}, {id:'tdemo2', tgl:ago(14), jumlah:400000, ket:''}]}],
     jual: [
       {id:'jdemo2', tgl:ago(430), k:'saham', kode:'UNVR', q:8, avg:3500, harga:3100, fee:0.25, bruto:2480000, feeRp:6200, terima:2473800, modal:2800000, untung:-326200, kurs:0, keDana:false,
         rows:[{tgl:ago(400), kode:'UNVR', kategori:'menengah', lot:8, beli:3500, now:3100, wajarBawah:2600, wajarAtas:3900, posisi:'swing', ket:''}]},
@@ -5357,6 +5568,7 @@ function getDemoData() {
       {nama:'Dana Pendidikan Anak', target:150000000, deadline:String(Y+8), terkumpul:32500000},
       {nama:'Liburan Keluarga',     target:25000000,  deadline:String(Y+1), terkumpul:18200000},
       {nama:'DP Rumah',             target:200000000, deadline:String(Y+4), terkumpul:45000000},
+      {nama:'Bayar Pinjaman Saudara', target:1000000, deadline:blnLalu(-2).slice(0, 4), terkumpul:900000, hutang:'hdemo2'},
     ],
   };
 }
@@ -5643,7 +5855,7 @@ function render() {
   ${vExportModal()}
   ${vEditModal()}
   ${vBbConfirm()}
-  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}`;
+  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}${vHtTabung()}`;
   const newSb = document.querySelector('.sb-scroll');
   if (newSb) newSb.scrollTop = sbTop;
   if (APP.exportOpen) exportRefresh();
