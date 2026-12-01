@@ -56,7 +56,7 @@
 
 ### Pendapatan & perencanaan
 - **Dividen**: catatan dividen BEI dan US, **perkiraan dividen 12 bulan ke depan**, dan **yield on cost** per aset.
-- **🏠 Hutang**: KPR, kendaraan, kartu kredit, atau pinjaman lain. Sisa pokok dihitung dari riwayat pembayaran (porsi pokok/bunga otomatis), simulasi **"Kapan lunas?"** cicilan saja vs dengan pelunasan sebagian tahunan (bank menurunkan cicilan atau memperpendek tenor), saran nominal untuk target tahun lunas, dan dana pelunasan yang bisa dijadikan Goal.
+- **🏠 Hutang**: KPR, kendaraan, kartu kredit, atau pinjaman lain. Sisa pokok dihitung dari riwayat pembayaran (porsi pokok/bunga otomatis), simulasi **"Kapan lunas?"** cicilan saja vs dengan pelunasan sebagian tahunan (bank menurunkan cicilan atau memperpendek tenor). Bisa diisi dari dua arah: **nominal per tahun** → kapan lunas, atau **target tahun lunas** → berapa yang perlu disiapkan tiap tahun (grafik dan rencana ikut berubah otomatis). Dana pelunasan bisa dijadikan Goal.
 - **Dana Darurat**: komposisi Bank / RDPU / USD dengan target yang **saling terkait** — USD tetap 10%, target Bank bisa digeser dan target RDPU menyesuaikan otomatis (total selalu 100%), lalu dibagi rata ke tiap RDPU. Aplikasi memberi saran ke mana setoran berikutnya.
 - **Goals keuangan** dengan progres terkumpul vs target.
 

@@ -249,6 +249,10 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .ht-seg{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:14px}
 .ht-seg button{flex:1;border:none;background:transparent;border-radius:8px;font:inherit;font-size:13px;font-weight:600;color:var(--text2);min-height:38px;cursor:pointer}
 .ht-seg button.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(17,24,39,.15)}
+.ht-seg.sm{margin:0;padding:3px}
+.ht-seg.sm button{font-size:12px;min-height:34px;padding:0 12px;flex:0 1 auto}
+.ht-need{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px dashed var(--border2);border-radius:var(--radius);background:var(--bg);font-size:15px}
+.ht-box.bad{border-color:#fca5a5;background:var(--red-bg)}
 .ht-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.45;cursor:pointer}
 .ht-opt input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0}
 .ht-opt:has(input:checked){border-color:var(--blue);background:var(--blue-bg)}
@@ -2132,16 +2136,30 @@ function htSim(h, prepay, bulan, mode) {
   }
   return {n, bunga, end: P <= 0.5 ? cur : null, path, pre, drop, start, macet: false};
 }
+// rencana pelunasan sebagian yang berlaku: dari nominal per tahun, atau dihitung dari target tahun lunas
+function htRencana(h) {
+  const pp = h.prepay || {}, bulan = +pp.bulan || 0;
+  if (h.planMode === 'target') {
+    const T = +h.target || 0;
+    if (!T) return {mode: 'target', bulan, nominal: 0, T, status: 'tahun'};
+    if (!bulan) return {mode: 'target', bulan, nominal: 0, T, status: 'bulan'};
+    const need = htButuh(h, T, bulan, h.mode);
+    if (need === null) return {mode: 'target', bulan, nominal: 0, T, status: 'mustahil'};
+    return {mode: 'target', bulan, nominal: need, T, status: need === 0 ? 'cukup' : 'ok'};
+  }
+  return {mode: 'nominal', bulan, nominal: +pp.nominal || 0};
+}
 function htLunasInfo(h) {
-  const pp = h.prepay || {}, nominal = +pp.nominal || 0, bulan = +pp.bulan || 0;
+  const rc = htRencana(h);
   const base = htSim(h, 0, 0, h.mode);
-  const plan = nominal > 0 && bulan ? htSim(h, nominal, bulan, h.mode) : null;
-  return {base, plan};
+  const plan = rc.nominal > 0 && rc.bulan ? htSim(h, rc.nominal, rc.bulan, h.mode) : null;
+  return {base, plan, rc};
 }
 // pelunasan sebagian per tahun (kelipatan Rp 1 juta) supaya lunas paling lambat Desember tahun T
-function htButuh(h, T) {
-  const bulan = +(h.prepay || {}).bulan || 12, P = htSisa(h);
-  const ok = p => { const s = htSim(h, p * 1e6, bulan, h.mode); return s.end && ymIdx(s.end) <= T * 12 + 12; };
+function htButuh(h, T, bulan, mode) {
+  bulan = bulan || +(h.prepay || {}).bulan || 12; mode = mode || h.mode;
+  const P = htSisa(h);
+  const ok = p => { const s = htSim(h, p * 1e6, bulan, mode); return s.end && ymIdx(s.end) <= T * 12 + 12; };
   if (ok(0)) return 0;
   let lo = 0, hi = Math.ceil(P / 1e6);
   if (!ok(hi)) return null;
@@ -2150,13 +2168,13 @@ function htButuh(h, T) {
 }
 // jatah pelunasan berikutnya
 function htNextPrepay(h) {
-  const pp = h.prepay || {};
-  if (!(+pp.nominal > 0 && +pp.bulan)) return null;
+  const rc = htRencana(h);
+  if (!(rc.nominal > 0 && rc.bulan)) return null;
   const now = ymNow();
-  let nx = now.m <= +pp.bulan ? {y: now.y, m: +pp.bulan} : {y: now.y + 1, m: +pp.bulan};
+  let nx = now.m <= rc.bulan ? {y: now.y, m: rc.bulan} : {y: now.y + 1, m: rc.bulan};
   if ((h.riwayat || []).some(r => r.jenis === 'pelunasan' && +(r.tgl || '').slice(0, 4) === nx.y)) nx = {y: nx.y + 1, m: nx.m};
   const sisaBulan = ymIdx(nx) - ymIdx(now) + 1;
-  const need = Math.min(+pp.nominal, htSisa(h));
+  const need = Math.min(rc.nominal, htSisa(h));
   const g = (APP.data.goals || []).find(x => x.hutang === h.id);
   const ada = g ? +g.terkumpul || 0 : 0;
   const per = Math.max(0, Math.ceil((need - ada) / sisaBulan / 1000) * 1000);
@@ -2240,41 +2258,49 @@ function htCard(h, base, plan) {
 }
 
 function htSimHtml(h, base, plan) {
-  const id = bbAttr(h.id), pp = h.prepay || {};
+  const id = bbAttr(h.id), pp = h.prepay || {}, rc = htRencana(h), tgtMode = rc.mode === 'target';
   const opts = `<option value="">—</option>` + BULAN.map((b, i) => `<option value="${i + 1}" ${+pp.bulan === i + 1 ? 'selected' : ''}>${b}</option>`).join('');
   const boxA = base.macet
     ? `<div class="ht-box"><div class="metric-label">Cicilan saja</div><div class="ht-big neg">Tidak lunas</div><div class="metric-sub">cicilan lebih kecil dari bunga bulanan</div></div>`
     : `<div class="ht-box"><div class="metric-label">Cicilan saja</div><div class="ht-big">${ymTxt(base.end)}</div><div class="metric-sub">${blnDur(base.n)} lagi · total bunga <b>${Rp(R(base.bunga))}</b></div></div>`;
+  const kosong = tgtMode
+    ? {tahun: 'Isi target tahun lunas untuk melihat rencananya.', bulan: 'Pilih bulan pelunasan sebagian (bulan saat bank mengizinkan).', mustahil: `Lunas paling lambat Desember ${rc.T} tidak terkejar dengan pelunasan setahun sekali di bulan ${BULAN[rc.bulan - 1] || '-'}. Coba tahun yang lebih jauh atau bulan yang lebih awal.`, cukup: `Dengan cicilan saja sudah lunas sebelum akhir ${rc.T}, jadi tidak perlu pelunasan sebagian.`}[rc.status]
+    : 'Isi nominal per tahun dan bulan pembayarannya untuk melihat kapan lunas.';
   const boxB = plan && plan.end
-    ? `<div class="ht-box on"><div class="metric-label">Cicilan + ${Rp(R(pp.nominal))} tiap ${BULAN[pp.bulan - 1]}</div><div class="ht-big">${ymTxt(plan.end)}</div><div class="metric-sub">${blnDur(plan.n)} lagi · total bunga <b>${Rp(R(plan.bunga))}</b></div></div>`
-    : `<div class="ht-box dash"><div class="metric-label">Dengan pelunasan sebagian</div><div class="metric-sub" style="margin-top:6px">Isi nominal per tahun dan bulan pembayarannya untuk melihat kapan lunas.</div></div>`;
+    ? `<div class="ht-box on"><div class="metric-label">${tgtMode ? `Target ${rc.T}: + ${Rp(R(rc.nominal))} tiap ${BULAN[rc.bulan - 1]}` : `Cicilan + ${Rp(R(rc.nominal))} tiap ${BULAN[rc.bulan - 1]}`}</div><div class="ht-big">${ymTxt(plan.end)}</div><div class="metric-sub">${blnDur(plan.n)} lagi · total bunga <b>${Rp(R(plan.bunga))}</b></div></div>`
+    : `<div class="ht-box dash${tgtMode && rc.status === 'mustahil' ? ' bad' : ''}"><div class="metric-label">${tgtMode ? 'Rencana dari target' : 'Dengan pelunasan sebagian'}</div><div class="metric-sub" style="margin-top:6px">${kosong}</div></div>`;
   let hasil = '';
   if (plan && plan.end && !base.macet && base.end) {
     const cepat = ymIdx(base.end) - ymIdx(plan.end), hemat = base.bunga - plan.bunga;
     const lastPre = plan.pre[plan.pre.length - 1];
-    hasil = `<div class="ht-win"><b>${cepat > 0 ? `Lunas ${blnDur(cepat)} lebih cepat` : 'Waktu lunas sama'}</b>${hemat > 1000 ? ` dan <b>hemat bunga ${Rp(R(hemat))}</b>` : ''}.${lastPre && lastPre.x < +pp.nominal - 1 && ymIdx(lastPre) === ymIdx(plan.end) ? ` Pelunasan terakhir (${ymTxt(lastPre)}) cukup ${Rp(R(lastPre.x))} karena sisanya tinggal segitu.` : ''}</div>`;
+    hasil = `<div class="ht-win"><b>${cepat > 0 ? `Lunas ${blnDur(cepat)} lebih cepat` : 'Waktu lunas sama'}</b>${hemat > 1000 ? ` dan <b>hemat bunga ${Rp(R(hemat))}</b>` : ''}.${lastPre && lastPre.x < rc.nominal - 1 && ymIdx(lastPre) === ymIdx(plan.end) ? ` Pelunasan terakhir (${ymTxt(lastPre)}) cukup ${Rp(R(lastPre.x))} karena sisanya tinggal segitu.` : ''}</div>`;
     if (h.mode !== 'tenor') {
-      const alt = htSim(h, +pp.nominal, +pp.bulan, 'tenor');
-      if (alt.end && ymIdx(alt.end) < ymIdx(plan.end)) hasil += `<div class="bb-note">Kalau bank mengizinkan memilih <b>memperpendek tenor</b> (cicilan tetap), rencana yang sama lunas ${ymTxt(alt.end)} dan bunganya ${Rp(R(alt.bunga))}.</div>`;
+      if (tgtMode) {
+        const alt = htButuh(h, rc.T, rc.bulan, 'tenor');
+        if (alt != null && alt < rc.nominal) hasil += `<div class="bb-note">Kalau bank mengizinkan memilih <b>memperpendek tenor</b> (cicilan tetap), target ${rc.T} cukup dengan sekitar ${Rp(alt)} per tahun.</div>`;
+      } else {
+        const alt = htSim(h, rc.nominal, rc.bulan, 'tenor');
+        if (alt.end && ymIdx(alt.end) < ymIdx(plan.end)) hasil += `<div class="bb-note">Kalau bank mengizinkan memilih <b>memperpendek tenor</b> (cicilan tetap), rencana yang sama lunas ${ymTxt(alt.end)} dan bunganya ${Rp(R(alt.bunga))}.</div>`;
+      }
     }
   }
-  let tgt = '';
-  if (+h.target > 0) {
-    const need = htButuh(h, +h.target), bln = BULAN[(+pp.bulan || 12) - 1];
-    tgt = `<div class="bb-note">${need === null ? `Lunas paling lambat Desember ${esc(h.target)} tidak terkejar dengan pelunasan setahun sekali di bulan ${bln}.`
-      : need === 0 ? `Dengan cicilan saja sudah lunas sebelum akhir ${esc(h.target)}.`
-      : `Supaya lunas paling lambat Desember ${esc(h.target)}: pelunasan sebagian sekitar <b>${Rp(need)}</b> per tahun di bulan ${bln}.`}</div>`;
-  }
-  return `<div class="ht-sim">
-    <div class="ht-subhead">Kapan lunas?</div>
-    <div class="ht-inputs">
-      <div class="form-group"><label>Pelunasan sebagian per tahun</label><input type="number" min="0" step="1000000" value="${+pp.nominal || ''}" placeholder="mis. 50000000" onchange="htSetPlan('${id}','nominal',this.value)"></div>
+  const inputs = tgtMode ? `
+      <div class="form-group"><label>Target lunas paling lambat (tahun)</label><input type="number" min="${ymNow().y}" max="${ymNow().y + 40}" step="1" value="${rc.T || ''}" placeholder="mis. ${ymNow().y + 3}" onchange="htSetPlan('${id}','target',this.value)"></div>
       <div class="form-group"><label>Dibayar setiap bulan</label><select onchange="htSetPlan('${id}','bulan',this.value)">${opts}</select></div>
-      <div class="form-group"><label>Target lunas (tahun, opsional)</label><input type="number" min="${ymNow().y}" step="1" value="${+h.target || ''}" placeholder="mis. ${ymNow().y + 3}" onchange="htSetPlan('${id}','target',this.value)"></div>
-    </div>
+      <div class="form-group"><label>Perlu pelunasan sebagian per tahun</label><div class="ht-need">${rc.status === 'ok' ? `<b>${Rp(R(rc.nominal))}</b>` : rc.status === 'cukup' ? '<b>Rp 0</b>' : '<span class="bb-muted">–</span>'}</div></div>`
+    : `
+      <div class="form-group"><label>Pelunasan sebagian per tahun</label><input type="number" min="0" step="1000000" value="${+pp.nominal || ''}" placeholder="mis. 50000000" onchange="htSetPlan('${id}','nominal',this.value)"></div>
+      <div class="form-group"><label>Dibayar setiap bulan</label><select onchange="htSetPlan('${id}','bulan',this.value)">${opts}</select></div>`;
+  return `<div class="ht-sim">
+    <div class="ht-subhead-row"><span class="ht-subhead">Kapan lunas?</span><span class="ht-gap"></span>
+      <div class="ht-seg sm" role="group" aria-label="Atur rencana dari">
+        <button class="${tgtMode ? '' : 'on'}" aria-pressed="${!tgtMode}" onclick="htSetPlan('${id}','planMode','nominal')">Nominal per tahun</button>
+        <button class="${tgtMode ? 'on' : ''}" aria-pressed="${tgtMode}" onclick="htSetPlan('${id}','planMode','target')">Target tahun lunas</button>
+      </div></div>
+    <div class="ht-inputs">${inputs}</div>
     <div class="ht-boxes">${boxA}${boxB}</div>
-    ${hasil}${tgt}
-    <div class="ht-legend"><span><i style="background:#3B6D11"></i>Dengan pelunasan sebagian</span><span><i class="dash"></i>Cicilan saja</span></div>
+    ${hasil}
+    <div class="ht-legend"><span><i style="background:#3B6D11"></i>${tgtMode ? 'Rencana dari target' : 'Dengan pelunasan sebagian'}</span><span><i class="dash"></i>Cicilan saja</span></div>
     ${htChart(base, plan, htSisa(h))}
   </div>`;
 }
@@ -2293,6 +2319,7 @@ function htSiapHtml(h) {
       <div><span>Terkumpul${s.g ? '' : ' (belum jadi Goal)'}</span><b>${Rp(R(s.ada))}</b></div>
     </div>
     <div class="ht-prog thin" role="progressbar" aria-label="Dana pelunasan terkumpul" aria-valuenow="${F(pct, 0)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%;background:var(--blue)"></span></div>
+    ${s.g && Math.abs((+s.g.target || 0) - s.need) > 1000 ? `<div class="bb-note" style="margin-top:0">Target Goal <b>${esc(s.g.nama)}</b> masih ${Rp(R(s.g.target))}, sedangkan rencana sekarang ${Rp(R(s.need))}. <button class="link-btn" onclick="htSyncGoal('${id}')">Samakan target Goal</button></div>` : ''}
   </div>`;
 }
 
@@ -2315,8 +2342,19 @@ function htRiwayatHtml(h) {
 // ── aksi hutang ──
 function htSetPlan(id, f, v) {
   const h = htFind(id); if (!h) return;
-  if (f === 'target') h.target = +v > 0 ? Math.round(+v) : 0;
+  if (f === 'planMode') {
+    h.planMode = v === 'target' ? 'target' : 'nominal';
+    // pertama kali pindah ke mode target: usulkan 3 tahun lagi (atau sebelum lunas dengan cicilan saja)
+    if (h.planMode === 'target' && !(+h.target > 0)) { const b = htSim(h, 0, 0, h.mode); h.target = Math.max(ymNow().y, Math.min(ymNow().y + 3, b.end ? b.end.y - 1 : ymNow().y + 3)); }
+  } else if (f === 'target') h.target = +v > 0 ? Math.round(+v) : 0;
   else { h.prepay = {...(h.prepay || {}), [f]: Math.max(0, Math.round(+v || 0))}; }
+  scheduleSave(); render();
+}
+function htSyncGoal(id) {
+  const h = htFind(id), s = h && htNextPrepay(h);
+  if (!s || !s.g) return;
+  s.g.target = R(s.need);
+  APP.flash = `🎯 Target Goal <b>${esc(s.g.nama)}</b> disamakan jadi ${Rp(R(s.need))}.`;
   scheduleSave(); render();
 }
 function htMakeGoal(id) {
