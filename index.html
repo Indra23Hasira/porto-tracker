@@ -292,6 +292,32 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .btn-jual{padding:3px 8px;font-size:11px;font-weight:600;color:var(--red);border-color:#fca5a5;background:var(--bg2)}
 .btn-jual:hover:not(:disabled){background:var(--red-bg)}
 .btn-jual:disabled{opacity:.45;cursor:not-allowed}
+/* ── dana darurat: pemakaian & isi ulang ── */
+.sp-net td.r{text-align:right;white-space:nowrap}
+.sp-net tr.bb-muted td{color:var(--text2)}
+.dd-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dd-card{margin-bottom:12px;display:flex;flex-direction:column;gap:12px}
+.dd-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;align-items:center}
+.dd-big{font-size:22px;font-weight:700;margin:4px 0 2px}
+.dd-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;align-items:end;padding-top:12px;border-top:1px solid var(--border)}
+.dd-plan .form-group{margin-bottom:0}
+.dd-pn{display:flex;flex-direction:column;gap:2px}
+.dd-pn b{font-size:18px}
+.dd-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--text2)}
+.dd-chip{border:1px solid var(--border2);background:var(--bg2);border-radius:16px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;color:var(--text);min-height:32px}
+.dd-chip.on{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);font-weight:600}
+.dd-empty{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px}
+.dd-badge-p{background:var(--red-bg);color:var(--red)}
+.dd-badge-i{background:var(--green-bg);color:var(--green)}
+.dd-amt-p{color:var(--red);font-weight:600;white-space:nowrap}
+.dd-amt-i{color:var(--green);font-weight:600;white-space:nowrap}
+.dd-kat{font-size:12.5px;color:var(--text2)}
+.dd-hist{margin-bottom:8px}
+.dd-hist summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0 10px}
+.bb-dd{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.55}
+.bb-dd-t{flex:1 1 300px;min-width:0}
+.bb-dd-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ht-prev-row b{white-space:nowrap}
 @media(max-width:640px){
   .ht-head .btn{flex:1 1 auto}
   .ht-big{font-size:19px}
@@ -677,6 +703,7 @@ const DEFAULT_DATA = {
   hutang: [],
   jual: [],
   snapshot: [],
+  ddLog: [],
 };
 
 // ── TARGET ALOKASI ────────────────────────────────────────
@@ -1281,7 +1308,7 @@ function vDash() {
     </div>`;
   }
 
-  const hut = htTotalSisa(), jlY = jlYtd(), jlU = jlY.reduce((a,x)=>a+(+x.untung||0),0);
+  const hut = htTotalSisa(), net = invBersih(), jlY = jlYtd(), jlU = jlY.reduce((a,x)=>a+(+x.untung||0),0), dds = ddStatus();
   const duo = [vKonsenDash(), vKbDash()].filter(Boolean);
   return `
   ${vSetupBanner()}
@@ -1293,9 +1320,9 @@ function vDash() {
   </div>
   <div class="metric-grid dash-metrics">
     <div class="metric-card"><div class="metric-label">Total Investasi</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">6 aset aktif</div></div>
-    <div class="metric-card"><div class="metric-label">Dana Darurat</div><div class="metric-value">${Rp(R(td))}</div><div class="metric-sub">Liquid</div></div>
+    <div class="metric-card"><div class="metric-label">Dana Darurat</div><div class="metric-value">${Rp(R(td))}</div><div class="metric-sub">${dds.kurang > 0 ? `<span class="neg">perlu diisi ulang ${Rp(R(dds.kurang))}</span>` : 'Liquid · tidak untuk bayar hutang'}</div></div>
     ${hut > 0 ? `<div class="metric-card"><div class="metric-label">Total Hutang</div><div class="metric-value neg">${Rp(R(hut))}</div><div class="metric-sub">${htAktif().length} hutang aktif</div></div>
-    <div class="metric-card kn-net"><div class="metric-label">Investasi Bersih</div><div class="metric-value ${Cls(tot-hut)}" style="${tot-hut>=0?'color:var(--blue)':''}">${Rp(R(tot-hut))}</div><div class="metric-sub">investasi − hutang · dana darurat tidak dihitung</div></div>`
+    <div class="metric-card kn-net"><div class="metric-label">Investasi Bersih</div><div class="metric-value ${Cls(net)}" style="${net>=0?'color:var(--blue)':''}">${Rp(R(net))}</div><div class="metric-sub">investasi − hutang · dana darurat &amp; Goals tidak dihitung</div></div>`
     : `<div class="metric-card"><div class="metric-label">Grand Total</div><div class="metric-value">${Rp(R(tot+td))}</div><div class="metric-sub">Semua aset</div></div>`}
     <div class="metric-card"><div class="metric-label">Dividen BEI (YTD)</div><div class="metric-value pos">${Rp(R(tDivBei()))}</div></div>
     <div class="metric-card"><div class="metric-label">Dividen US (YTD)</div><div class="metric-value pos">${Rp(R(tDivEtf()))}</div></div>
@@ -1835,6 +1862,7 @@ function vDana() {
     <tfoot><tr class="tr-total"><td colspan="2">TOTAL</td><td>${Rp(R(tM))}</td><td>${Rp(R(tV))}</td><td class="${Cls(tV-tM)}">${Rp(R(tV-tM))}</td><td>${tV>0?'<b>100%</b>':''}</td><td colspan="2"></td></tr></tfoot>
   </table></div>
   ${komposisi}
+  ${vDdLog()}
   <div class="section-header" style="margin-top:16px"><span class="section-title">🎯 Goals Keuangan</span><button class="btn btn-success btn-sm" onclick="openModal('goals')">+ Tambah</button></div>
   ${gl.map((g,i)=>{
     const p = g.target > 0 ? Math.min(100, g.terkumpul/g.target*100) : 0;
@@ -2050,21 +2078,286 @@ function vSpt() {
   <div class="table-wrap"><table>
     <thead><tr><th>Kategori</th><th>Item</th><th>Modal (Rp)</th><th>Nilai (Rp)</th><th>P&L Belum Realisasi</th></tr></thead>
     <tbody>${rows.map(r=>{const pl=r.nilai-r.modal;return`<tr><td><span class="badge badge-blue">${r.kat}</span></td><td>${esc(r.item)}</td><td>${Rp(R(r.modal))}</td><td>${Rp(R(r.nilai))}</td><td class="${Cls(pl)}">${Rp(R(pl))}</td></tr>`;}).join('')}</tbody>
-    <tfoot><tr class="tr-total"><td colspan="2">TOTAL ALL</td><td>${Rp(R(tM))}</td><td>${Rp(R(tN))}</td><td class="${Cls(tN-tM)}">${Rp(R(tN-tM))}</td></tr></tfoot>
+    <tfoot><tr class="tr-total"><td colspan="2">TOTAL HARTA (untuk SPT)</td><td>${Rp(R(tM))}</td><td>${Rp(R(tN))}</td><td class="${Cls(tN-tM)}">${Rp(R(tN-tM))}</td></tr></tfoot>
   </table></div>
   ${htArr().length ? `<div class="section-title" style="margin:6px 0 12px">Daftar Utang</div>
   <div class="table-wrap"><table>
     <thead><tr><th>Nama</th><th>Pemberi pinjaman</th><th>Jenis</th><th>Tahun pinjaman</th><th>Sisa pokok</th></tr></thead>
     <tbody>${htArr().map(h=>`<tr><td>${esc(h.nama)}</td><td>${esc(h.pemberi||'–')}</td><td>${HT_JENIS[h.jenis]||'Lainnya'}</td><td>${h.tahunPinjam||'–'}</td><td>${Rp(R(htSisa(h)))}</td></tr>`).join('')}</tbody>
-    <tfoot><tr class="tr-total"><td colspan="4">TOTAL UTANG</td><td>${Rp(R(htTotalSisa()))}</td></tr>
-      <tr class="tr-total"><td colspan="4">HARTA BERSIH UNTUK SPT (semua harta − utang)</td><td>${Rp(R(tN-htTotalSisa()))}</td></tr></tfoot>
+    <tfoot><tr class="tr-total"><td colspan="4">TOTAL UTANG</td><td>${Rp(R(htTotalSisa()))}</td></tr></tfoot>
   </table></div>
-  <div class="bb-note" style="margin:-8px 0 16px">Untuk SPT, isi sisa pokok per 31 Desember. Di sini semua harta ikut dihitung (termasuk dana darurat) karena SPT memintanya begitu; di Dashboard, dana darurat tidak dipakai untuk mengurangi hutang.</div>` : ''}
+  <div class="table-wrap"><table class="sp-net">
+    <tbody>
+      <tr><td>Investasi (saham, US, emas, crypto, reksadana, obligasi)</td><td class="r">${Rp(R(totInvest()))}</td></tr>
+      <tr><td>Total utang</td><td class="r neg">− ${Rp(R(htTotalSisa()))}</td></tr>
+      <tr class="bb-muted"><td>Dana darurat (dikunci, tidak untuk bayar utang)</td><td class="r">${Rp(R(tDana()))}</td></tr>
+      <tr class="bb-muted"><td>Goals (tidak dihitung)</td><td class="r">${Rp(R(mGoals))}</td></tr>
+    </tbody>
+    <tfoot><tr class="tr-total"><td>INVESTASI BERSIH (investasi − utang)</td><td class="r ${Cls(invBersih())}">${Rp(R(invBersih()))}</td></tr></tfoot>
+  </table></div>
+  <div class="bb-note" style="margin:-8px 0 16px">Untuk SPT, harta (termasuk dana darurat dan Goals) dan utang per 31 Desember diisi di bagiannya masing-masing, jadi tidak ada yang dikurangkan. Investasi bersih di sini sama dengan di Dashboard: dana darurat dan Goals tidak dipakai untuk mengurangi utang.</div>` : ''}
   ${alokasiCard}`;
 }
 
+// ══ DANA DARURAT: PEMAKAIAN & ISI ULANG ════════════════════
+// Dana darurat tetap harta, tapi tidak disentuh kecuali untuk keperluan mendesak. Setiap pemakaian dicatat
+// dan harus diisi ulang sampai penuh lagi; isi ulang per bulan disisihkan dulu dari dana Beli Bulanan.
+// APP.data.ddLog = [{id, tgl, jenis:'pakai'|'isi', jumlah, item (nama baris dana), ket, kat (pemakaian saja),
+//   adj:{now, masuk}|null (perubahan saldo yang diterapkan; dibalik persis saat catatan dihapus),
+//   bb?:'YYYY-MM' (isi ulang dari dana Beli Bulanan bulan itu)}]
+// APP.data.ddIsi = {per}: rencana isi ulang per bulan (0 = saran otomatis, penuh dalam 6 bulan).
+// Yang perlu diisi ulang = total pemakaian − total isi ulang, dihitung urut tanggal dan tidak pernah negatif.
+const DD_KAT = {kesehatan:'Kesehatan', kendaraan:'Kendaraan', rumah:'Rumah', keluarga:'Keluarga', kerja:'Penghasilan terhenti', lain:'Lainnya'};
+const ddLogArr = () => (APP.data && APP.data.ddLog) || [];
+const ddBln = () => bbToday().slice(0, 7);
+const ddNilai = d => +(d.now || d.masuk) || 0;
+const ddSaranPer = (kurang, bln) => kurang > 0 ? Math.ceil(kurang / bln / 100000) * 100000 : 0;
+const ddUrut = () => ddLogArr().map((x, i) => ({x, i})).sort((a, b) => (a.x.tgl || '').localeCompare(b.x.tgl || '') || a.i - b.i).map(o => o.x);
+function ddStatus() {
+  let kurang = 0, cyc = null, pakaiTot = 0, isiTot = 0, terakhir = null;
+  ddUrut().forEach(x => {
+    const j = +x.jumlah || 0;
+    if (x.jenis === 'pakai') {
+      if (kurang <= 0.5 || !cyc) cyc = {pakai: 0, isi: 0, mulai: x.tgl};
+      kurang += j; cyc.pakai += j; pakaiTot += j; terakhir = x;
+    } else {
+      const k = Math.min(j, kurang); kurang -= k; if (cyc) cyc.isi += k; isiTot += j;
+    }
+  });
+  kurang = kurang > 0.5 ? R(kurang) : 0;
+  return {kurang, cyc: kurang > 0 ? cyc : null, pakaiTot, isiTot, terakhir};
+}
+function ddPer(st) {
+  st = st || ddStatus();
+  const p = +((APP.data && APP.data.ddIsi) || {}).per || 0;
+  return p > 0 ? p : ddSaranPer(st.kurang, 6);
+}
+// isi ulang dari dana Beli Bulanan yang sudah dicatat bulan ini
+const ddIsiBulanIni = () => ddLogArr().filter(x => x.jenis === 'isi' && x.bb === ddBln()).reduce((a, x) => a + (+x.jumlah || 0), 0);
+// kapan penuh lagi kalau diisi ulang ddPer() tiap bulan (bulan ini ikut dihitung kalau belum disetor)
+function ddPenuh(st) {
+  st = st || ddStatus();
+  const per = ddPer(st);
+  if (!(st.kurang > 0) || !(per > 0)) return null;
+  const now = ymNow(), first = ddIsiBulanIni() > 0 ? ymAdd(now.y, now.m, 1) : now, n = Math.ceil(st.kurang / per);
+  return {n, per, end: ymAdd(first.y, first.m, n - 1)};
+}
+// bagian dana Beli Bulanan bulan ini yang disisihkan untuk isi ulang dana darurat
+function ddPotong(dana) {
+  const sudah = ddIsiBulanIni();
+  if (sudah > 0) return {amt: Math.min(sudah, dana), sudah};
+  const S = (APP.data && APP.data.beliBulanan) || {};
+  if (S.ddSkip === ddBln()) return {amt: 0, skip: true};
+  const st = ddStatus();
+  if (!(st.kurang > 0)) return {amt: 0};
+  return {amt: Math.min(ddPer(st), st.kurang, dana)};
+}
+// item tujuan setoran berikutnya (aturan sama dengan saran di tabel dana darurat): bank kalau porsinya belum kuning, lalu RDPU terkecil
+function ddSaranIsi() {
+  const dd = APP.data.dana || []; if (!dd.length) return -1;
+  const tV = tDana(), rows = dd.map((d, i) => ({i, j: danaJenis(d), v: ddNilai(d)}));
+  const banks = rows.filter(r => r.j === 'bank'), rd = rows.filter(r => r.j === 'rdpu').sort((a, b) => a.v - b.v);
+  const bankV = banks.reduce((a, r) => a + r.v, 0);
+  if (banks.length && (!(tV > 0) || bankV / tV * 100 < DANA_JENIS.bank.warn)) return banks[0].i;
+  if (rd.length) return rd[0].i;
+  return banks.length ? banks[0].i : 0;
+}
+// item yang biasanya dipakai saat darurat: bank/cash dengan saldo terbesar
+function ddSaranAmbil() {
+  const dd = APP.data.dana || []; if (!dd.length) return -1;
+  const rows = dd.map((d, i) => ({i, j: danaJenis(d), v: ddNilai(d)})).sort((a, b) => b.v - a.v);
+  return (rows.find(r => r.j === 'bank') || rows[0]).i;
+}
+// ubah saldo satu baris dana; modal ikut proporsional saat diambil supaya % keuntungannya tetap
+function ddTerapkan(d, delta) {
+  const now0 = ddNilai(d), m0 = +d.masuk || 0;
+  let dNow = delta, dMasuk = delta;
+  if (delta < 0) { dNow = Math.max(delta, -now0); dMasuk = now0 > 0 ? R(m0 * dNow / now0) : -m0; }
+  d.now = R(now0 + dNow); d.masuk = R(m0 + dMasuk);
+  return {now: R(dNow), masuk: R(dMasuk)};
+}
+
+function ddOpen(jenis, o) {
+  if (APP.privacy || !(APP.data.dana || []).length) return;
+  APP.ddForm = {jenis: jenis === 'pakai' ? 'pakai' : 'isi', ...(o || {})};
+  render(); ddCalc();
+}
+function ddClose() { APP.ddForm = null; render(); }
+function vDdForm() {
+  const D = APP.ddForm; if (!D) return '';
+  const dd = APP.data.dana || []; if (!dd.length) return '';
+  const pakai = D.jenis === 'pakai', st = ddStatus();
+  const def = pakai ? ddSaranAmbil() : ddSaranIsi();
+  const jml = D.jumlah != null ? R(D.jumlah) : pakai ? '' : (Math.min(ddPer(st), st.kurang) || '');
+  const opts = dd.map((d, i) => `<option value="${i}" ${i === def ? 'selected' : ''}>${esc(d.item)} · ${Rp(R(ddNilai(d)))}</option>`).join('');
+  return `<div class="modal-overlay" onclick="if(event.target===this)ddClose()">
+  <div class="modal-box ht-modal">
+    <div class="modal-title" style="margin-bottom:4px">${pakai ? 'Catat pemakaian dana darurat' : 'Catat isi ulang dana darurat'}</div>
+    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px;line-height:1.5">${pakai
+      ? 'Hanya untuk keperluan mendesak. Setelah dicatat, jumlah ini masuk ke daftar yang harus diisi ulang sampai dana darurat penuh lagi.'
+      : st.kurang > 0 ? `Dana darurat masih perlu diisi ulang <b>${Rp(R(st.kurang))}</b>.` : 'Dana darurat sudah penuh; setoran ini tetap menambah saldo.'}</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tanggal</label><input id="dd_tgl" type="date" value="${bbToday()}"></div>
+      <div class="form-group"><label>Jumlah (Rp)</label><input id="dd_jml" type="number" min="0" step="1000" inputmode="numeric" value="${jml}" oninput="ddCalc()"></div>
+      ${pakai ? `
+      <div class="form-group"><label>Keperluan</label><input id="dd_ket" type="text" maxlength="80" placeholder="contoh: biaya rumah sakit"></div>
+      <div class="form-group"><label>Kategori</label><select id="dd_kat">${Object.entries(DD_KAT).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>` : `
+      <div class="form-group ht-full"><label>Keterangan (opsional)</label><input id="dd_ket" type="text" maxlength="80" placeholder="${D.bb ? 'dari dana Beli Bulanan' : 'contoh: dari bonus akhir tahun'}"></div>`}
+      <div class="form-group ht-full"><label>${pakai ? 'Diambil dari' : 'Disetor ke'}</label><select id="dd_item" onchange="ddCalc()">${opts}</select></div>
+    </div>
+    <label class="ht-chk" style="margin-top:0"><input type="checkbox" id="dd_auto" checked onchange="ddCalc()"><span>${pakai ? 'Kurangi' : 'Tambah'} saldo item ini otomatis <span class="bb-muted">(hapus centang kalau saldonya sudah kamu ubah sendiri di tabel)</span></span></label>
+    ${D.bb ? `<div class="bb-note" style="margin-top:8px">Diambil dari dana Beli Bulanan bulan ini.</div>` : ''}
+    <div class="ht-prev" id="dd-prev"></div>
+    <div id="dd-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions"><button class="btn" onclick="ddClose()">Batal</button><button class="btn btn-primary" onclick="ddSave()">${pakai ? 'Simpan pemakaian' : 'Simpan isi ulang'}</button></div>
+  </div></div>`;
+}
+function ddVals() {
+  const D = APP.ddForm; if (!D) return null;
+  const el = id => document.getElementById(id);
+  const n = id => { const x = el(id) ? parseFloat(el(id).value) : NaN; return isFinite(x) ? x : 0; };
+  const s = id => el(id) ? el(id).value.trim() : '';
+  const i = parseInt(s('dd_item'), 10), d = (APP.data.dana || [])[i];
+  return {D, pakai: D.jenis === 'pakai', jml: R(Math.max(0, n('dd_jml'))), i, d, auto: !!(el('dd_auto') && el('dd_auto').checked),
+    tgl: s('dd_tgl') || bbToday(), ket: s('dd_ket'), kat: s('dd_kat')};
+}
+function ddCalc() {
+  const v = ddVals(), el = document.getElementById('dd-prev'); if (!v || !el) return;
+  const st = ddStatus(), out = [];
+  const kur2 = v.pakai ? st.kurang + v.jml : Math.max(0, st.kurang - v.jml);
+  if (v.d && v.auto) { const a = ddNilai(v.d), b = v.pakai ? a - v.jml : a + v.jml;
+    out.push(`<div class="ht-prev-row"><span class="bb-muted">Saldo ${esc(v.d.item)}</span><span>${Rp(R(a))} → <b class="${b < 0 ? 'neg' : ''}">${Rp(R(b))}</b></span></div>`); }
+  out.push(`<div class="ht-prev-row${out.length ? ' line' : ''}"><span class="bb-muted">Perlu diisi ulang</span><span>${Rp(R(st.kurang))} → <b>${Rp(R(kur2))}</b></span></div>`);
+  if (!v.pakai && st.kurang > 0 && v.jml > st.kurang) out.push(`<div class="ht-prev-row"><span class="bb-muted">Kelebihan ${Rp(R(v.jml - st.kurang))} tetap masuk saldo, tapi bukan isi ulang.</span></div>`);
+  el.innerHTML = out.join('');
+}
+function ddSave() {
+  const v = ddVals(); if (!v) return;
+  const err = t => { const el = document.getElementById('dd-err'); if (el) { el.textContent = t; el.style.display = 'block'; } };
+  if (!(v.jml > 0)) return err('Isi jumlahnya.');
+  if (v.pakai && !v.ket) return err('Isi keperluannya supaya rekapnya jelas.');
+  if (!v.d) return err('Pilih item dana darurat.');
+  if (v.pakai && v.auto && v.jml > ddNilai(v.d) + 0.5) return err(`Saldo ${v.d.item} hanya ${Rp(R(ddNilai(v.d)))}. Kalau diambil dari beberapa tempat, catat terpisah per item.`);
+  const e = {id: htNewId('d'), tgl: v.tgl, jenis: v.pakai ? 'pakai' : 'isi', jumlah: v.jml, item: v.d.item, ket: v.ket,
+    adj: v.auto ? ddTerapkan(v.d, v.pakai ? -v.jml : v.jml) : null};
+  if (v.pakai) e.kat = DD_KAT[v.kat] ? v.kat : 'lain';
+  else if (v.D.bb) e.bb = ddBln();
+  if (!APP.data.ddLog) APP.data.ddLog = [];
+  APP.data.ddLog.push(e);
+  APP.ddForm = null;
+  const st = ddStatus(), pn = ddPenuh(st);
+  APP.flash = v.pakai
+    ? `🛡 Pemakaian dana darurat ${Rp(R(v.jml))} dicatat. Perlu diisi ulang ${Rp(R(st.kurang))}${pn ? `; dengan ${Rp(R(pn.per))} per bulan, penuh lagi ${ymTxt(pn.end)}` : ''}.`
+    : st.kurang > 0 ? `✅ Isi ulang ${Rp(R(v.jml))} dicatat. Dana darurat masih kurang ${Rp(R(st.kurang))}.` : `✅ Isi ulang ${Rp(R(v.jml))} dicatat. Dana darurat sudah penuh lagi.`;
+  scheduleSave(); render();
+}
+function ddHapus(id) {
+  if (APP.privacy) return;
+  const L = ddLogArr(), e = L.find(x => x.id === id); if (!e) return;
+  const d = (APP.data.dana || []).find(x => x.item === e.item), nm = e.jenis === 'pakai' ? 'pemakaian' : 'isi ulang';
+  if (!confirm(`Hapus catatan ${nm} ${Rp(R(e.jumlah))} tanggal ${bbTgl(e.tgl)}?` + (e.adj ? (d ? `\n\nSaldo ${e.item} dikembalikan seperti sebelum dicatat.` : `\n\nItem ${e.item} sudah tidak ada, jadi tidak ada saldo yang diubah.`) : ''))) return;
+  if (e.adj && d) { d.now = R(Math.max(0, ddNilai(d) - (+e.adj.now || 0))); d.masuk = R(Math.max(0, (+d.masuk || 0) - (+e.adj.masuk || 0))); }
+  APP.data.ddLog = L.filter(x => x.id !== id);
+  APP.flash = `↩︎ Catatan ${nm} dihapus.`;
+  scheduleSave(); render();
+}
+function ddSetPer(v) {
+  APP.data.ddIsi = {per: Math.max(0, R(parseFloat(v) || 0))};
+  scheduleSave(); render();
+}
+
+function vDdLog() {
+  const dd = APP.data.dana || [], L = ddUrut(), st = ddStatus(), pn = ddPenuh(st);
+  const dis = APP.privacy || !dd.length ? 'disabled' : '';
+  const head = `<div class="section-header" style="margin-top:16px"><span class="section-title">🧾 Pemakaian &amp; Isi Ulang</span>
+    <div class="dd-acts"><button class="btn btn-sm" onclick="ddOpen('isi')" ${dis}>+ Isi ulang</button><button class="btn btn-sm btn-jual" onclick="ddOpen('pakai')" ${dis}>− Catat pemakaian</button></div></div>`;
+  let status;
+  if (st.kurang > 0) {
+    const c = st.cyc, pct = c && c.pakai > 0 ? Math.min(100, c.isi / c.pakai * 100) : 0, per = ddPer(st);
+    const setel = +((APP.data.ddIsi || {}).per) > 0;
+    const chip = b => { const p = ddSaranPer(st.kurang, b); return p > 0 ? `<button class="dd-chip${setel && p === per ? ' on' : ''}" onclick="ddSetPer(${p})">${b} bulan · ${Rp(p)}</button>` : ''; };
+    status = `<div class="donut-container dd-card">
+      <div class="dd-top">
+        <div><div class="metric-label">Perlu diisi ulang</div><div class="dd-big neg">${Rp(R(st.kurang))}</div>
+          <div class="metric-sub">${c ? `terpakai sejak ${esc(bbTgl(c.mulai))}` : ''}</div></div>
+        <div><div class="ht-prog-top"><span>${F(pct, 0)}% sudah diisi kembali</span><span class="bb-muted">${c ? `${Rp(R(c.isi))} dari ${Rp(R(c.pakai))}` : ''}</span></div>
+          <div class="ht-prog" role="progressbar" aria-label="Dana darurat terisi kembali" aria-valuenow="${F(pct, 0)}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pct.toFixed(1)}%"></span></div></div>
+      </div>
+      <div class="dd-plan">
+        <div class="form-group"><label>Isi ulang per bulan</label><input type="${APP.privacy ? 'password' : 'number'}" min="0" step="100000" inputmode="numeric" value="${per}" onchange="ddSetPer(this.value)" ${APP.privacy ? 'disabled' : ''}></div>
+        <div class="dd-pn"><span class="metric-label">Penuh lagi</span><b>${pn ? ymTxt(pn.end) : '–'}</b><span class="metric-sub">${pn ? (pn.n === 1 ? 'bulan ini' : `${pn.n} kali isi ulang lagi`) : ''}</span></div>
+      </div>
+      <div class="dd-chips"><span>Supaya penuh dalam:</span>${chip(3)}${chip(6)}${chip(12)}</div>
+      <div class="bb-note" style="margin:0">${setel ? '' : 'Belum diatur, jadi dipakai saran penuh dalam 6 bulan. '}Isi ulang ini otomatis disisihkan dulu dari dana <b>Beli Bulanan</b> sebelum sisanya dibagi ke investasi. <button class="link-btn" onclick="setTab('beli')">Buka Beli Bulanan →</button></div>
+    </div>`;
+  } else if (L.length) {
+    const t = st.terakhir;
+    status = `<div class="bb-done" style="margin-bottom:12px">✅ Dana darurat sudah penuh lagi.${t ? ` Terakhir dipakai ${esc(bbTgl(t.tgl))} untuk ${esc(t.ket || DD_KAT[t.kat] || 'keperluan mendesak')} (${Rp(R(t.jumlah))}).` : ''}</div>`;
+  } else {
+    status = `<div class="donut-container dd-empty">Belum ada pemakaian. Kalau dana darurat terpakai untuk keperluan mendesak, catat di sini: saldonya langsung berkurang, dan aplikasi menghitung berapa yang perlu diisi ulang tiap bulan sampai penuh lagi.</div>`;
+  }
+  if (!L.length) return head + status;
+
+  // rekap per tahun
+  const th = {};
+  L.forEach(x => {
+    const y = (x.tgl || '').slice(0, 4) || '–', o = th[y] = th[y] || {pakai: 0, isi: 0, n: 0, kat: {}};
+    if (x.jenis === 'pakai') { o.pakai += +x.jumlah || 0; o.n++; o.kat[x.kat || 'lain'] = (o.kat[x.kat || 'lain'] || 0) + (+x.jumlah || 0); }
+    else o.isi += +x.jumlah || 0;
+  });
+  const rekap = Object.keys(th).sort().reverse().map(y => {
+    const o = th[y], kat = Object.entries(o.kat).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${DD_KAT[k] || 'Lainnya'} ${Rp(R(v))}`).join(' · ');
+    return `<tr><td><b>${esc(y)}</b></td><td class="dd-amt-p">${o.pakai ? Rp(R(o.pakai)) : '–'}</td><td>${o.n ? `${o.n}×` : '–'}</td><td class="dd-kat">${kat || '–'}</td><td class="dd-amt-i">${o.isi ? Rp(R(o.isi)) : '–'}</td></tr>`;
+  }).join('');
+  const rows = [...L].reverse().map(x => {
+    const p = x.jenis === 'pakai';
+    return `<tr><td>${esc(bbTgl(x.tgl))}</td><td><span class="badge ${p ? 'dd-badge-p' : 'dd-badge-i'}">${p ? 'Pemakaian' : 'Isi ulang'}</span></td>
+      <td>${esc(x.ket || (p ? '' : 'Isi ulang'))}${p ? ` <span class="bb-muted bb-small">· ${DD_KAT[x.kat] || 'Lainnya'}</span>` : x.bb ? ' <span class="bb-muted bb-small">· dari Beli Bulanan</span>' : ''}</td>
+      <td>${esc(x.item || '–')}${x.adj ? '' : ' <span class="bb-muted bb-small" title="Saldo tidak diubah otomatis">(saldo manual)</span>'}</td>
+      <td class="${p ? 'dd-amt-p' : 'dd-amt-i'}">${p ? '−' : '+'} ${Rp(R(x.jumlah))}</td>
+      <td><button class="link-btn bb-undo" onclick="ddHapus('${bbAttr(x.id)}')" ${APP.privacy ? 'disabled' : ''}>Hapus</button></td></tr>`;
+  }).join('');
+  return `${head}${status}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tahun</th><th>Dipakai</th><th>Kali</th><th>Untuk</th><th>Diisi ulang</th></tr></thead>
+    <tbody>${rekap}</tbody>
+    <tfoot><tr class="tr-total"><td>TOTAL</td><td>${Rp(R(st.pakaiTot))}</td><td>${L.filter(x => x.jenis === 'pakai').length}×</td><td></td><td>${Rp(R(st.isiTot))}</td></tr></tfoot>
+  </table></div>
+  <details class="dd-hist" ${APP.ddHistOpen ? 'open' : ''} ontoggle="APP.ddHistOpen=this.open"><summary>Riwayat pemakaian &amp; isi ulang (${L.length})</summary>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tanggal</th><th>Jenis</th><th>Keperluan</th><th>Item</th><th>Jumlah</th><th></th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div></details>`;
+}
+
+// Beli Bulanan: kotak isi ulang dana darurat (P = rencana terkunci)
+function vBbDd(R0, P) {
+  const st = ddStatus(), sudah = ddIsiBulanIni(), S = bbState(), bln = ddBln();
+  if (!(st.kurang > 0) && !sudah) return '';
+  const amt = P ? (+P.ddAmt || 0) : R0.dd.amt;
+  if (P && !(amt > 0) && !sudah) return '';
+  const pn = ddPenuh(st);
+  const lagi = st.kurang > 0 ? `dana darurat masih kurang ${Rp(R(st.kurang))}${pn ? `, penuh lagi sekitar ${ymTxt(pn.end)}` : ''}` : 'dana darurat sudah penuh lagi';
+  const last = ddLogArr().filter(x => x.jenis === 'isi' && x.bb === bln).slice(-1)[0];
+  const lock = APP.privacy ? 'disabled' : '';
+  let txt, act = '';
+  if (sudah) {
+    txt = `✅ Isi ulang dana darurat bulan ini sudah disetor <b>${Rp(R(sudah))}</b>; ${lagi}.`;
+    if (last) act = `<button class="link-btn bb-undo" onclick="ddHapus('${bbAttr(last.id)}')" ${lock}>Batal</button>`;
+  } else if (!P && S.ddSkip === bln) {
+    txt = `Isi ulang dana darurat <b>dilewati</b> bulan ini; ${lagi}.`;
+    act = `<button class="btn btn-sm" onclick="bbSet('ddSkip','')">Sisihkan lagi</button>`;
+  } else if (!P && !(R0.danaAwal > 0)) {
+    txt = `🛡 Dana darurat masih kurang <b>${Rp(R(st.kurang))}</b>. Setelah dana bulan ini diisi, ${Rp(R(Math.min(ddPer(st), st.kurang)))} disisihkan dulu untuk isi ulang.`;
+  } else {
+    txt = `🛡 <b>${Rp(R(amt))}</b> disisihkan dulu untuk isi ulang dana darurat (${lagi})${P ? '' : `; sisanya <b>${Rp(R(R0.dana))}</b> dibagi ke investasi`}. Setelah disetor, klik <b>Sudah disetor</b>.`;
+    act = `<button class="btn btn-sm btn-success" onclick="ddOpen('isi',{bb:1,jumlah:${R(amt)}})" ${lock}>✓ Sudah disetor</button>${P ? '' : `<button class="btn btn-sm" onclick="bbSet('ddSkip','${bln}')">Lewati bulan ini</button>`}`;
+  }
+  return `<div class="bb-dd"><div class="bb-dd-t">${txt}</div>${act ? `<div class="bb-dd-a">${act}</div>` : ''}</div>`;
+}
+
 // ══ HUTANG ═════════════════════════════════════════════════
-// APP.data.hutang = [{id, nama, jenis, pemberi, tahunPinjam, bungaJenis, bunga (%/tahun), cicilan, tglBayar,
+// APP.data.hutang =[{id, nama, jenis, pemberi, tahunPinjam, bungaJenis, bunga (%/tahun), cicilan, tglBayar,
 //   mode ('cicilan' = setelah pelunasan sebagian cicilan turun, tenor tetap | 'tenor' = cicilan tetap, tenor lebih pendek),
 //   prepay:{nominal, bulan}, target, mulai (tgl mulai dicatat), awal (sisa pokok saat mulai dicatat), riwayat:[…]}]
 // riwayat: {id, tgl, jenis:'cicilan'|'pelunasan', bayar, pokok, bunga, penalti, cicilanLama?, modeLama?, cicilanBaru?, goal?:{nama, amt}}
@@ -3007,6 +3300,10 @@ function batasCfg() {
   return {saham: +b.saham > 0 ? +b.saham : 15, sektor: +b.sektor > 0 ? +b.sektor : 35, lewatiBb: !!b.lewatiBb};
 }
 const totInvest = () => tSaham() + tEtf() + tEmas() + tBtc() + tRdana() + tObligasi();
+// Investasi bersih = investasi − hutang. Dana darurat dan Goals TIDAK dipakai untuk mengurangi hutang
+// (keputusan Indra: dana darurat itu bantalan pengaman, bukan aset untuk melunasi hutang).
+// Dipakai sama di Dashboard, Rekap Harta, dan export.
+const invBersih = () => totInvest() - htTotalSisa();
 function konsenKode(kode) {
   const tot = totInvest(); if (!(tot > 0)) return 0;
   return cSaham().filter(s => jlKode(s) === kode).reduce((a, s) => a + s.v, 0) / tot * 100;
@@ -3022,15 +3319,18 @@ function konsenList() {
   return out.sort((a, b) => b.p - a.p);
 }
 function vKonsenDash() {
-  const L = konsenList(); if (!L.length) return '';
-  const B = batasCfg();
+  const L = konsenList(), st = ddStatus(), ddOn = st.kurang > 0;
+  if (!L.length && !ddOn) return '';
+  const B = batasCfg(), pn = ddOn ? ddPenuh(st) : null;
   const warn = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#92560A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Peringatan"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>`;
+  const ddRow = ddOn ? `<div class="kn-row">${warn}<div><b>Dana darurat kurang ${Rp(R(st.kurang))}</b><div class="metric-sub">Terpakai untuk keperluan mendesak dan harus diisi ulang${pn ? `: ${Rp(R(pn.per))} per bulan lewat Beli Bulanan, penuh lagi ${ymTxt(pn.end)}` : ''}. <button class="link-btn" onclick="setTab('dana')">Lihat rinciannya</button></div></div></div>` : '';
   return `<div class="donut-container kn-card">
-    <div class="donut-title" style="display:flex;align-items:center;gap:8px">Perlu perhatian<span class="ht-gap"></span><span class="bb-muted bb-small">${L.length} peringatan</span></div>
+    <div class="donut-title" style="display:flex;align-items:center;gap:8px">Perlu perhatian<span class="ht-gap"></span><span class="bb-muted bb-small">${L.length + (ddOn ? 1 : 0)} peringatan</span></div>
+    ${ddRow}
     ${L.map(x => `<div class="kn-row">${warn}<div>${x.t === 'saham'
       ? `<b>${esc(x.k)} ${F(x.p, 1)}%</b> dari total investasi<div class="metric-sub">Di atas batas ${F(B.saham)}% per saham.${B.lewatiBb ? ' Beli Bulanan melewatinya otomatis sampai porsinya turun.' : ''}</div>`
       : `<b>Sektor ${SEKTOR_LABEL[x.key]} ${F(x.p, 1)}%</b> dari saham BEI<div class="metric-sub">Di atas batas ${F(B.sektor)}% per sektor · ${esc(x.kode.join(', '))}</div>`}</div></div>`).join('')}
-    <div class="kn-foot">Batas: per saham ${F(B.saham)}% · per sektor ${F(B.sektor)}% · ETF US tidak dihitung<span class="ht-gap"></span><button class="link-btn" onclick="setTab('setting')">Atur batas</button></div>
+    ${L.length ? `<div class="kn-foot">Batas: per saham ${F(B.saham)}% · per sektor ${F(B.sektor)}% · ETF US tidak dihitung<span class="ht-gap"></span><button class="link-btn" onclick="setTab('setting')">Atur batas</button></div>` : ''}
   </div>`;
 }
 function setBatas(f, v) {
@@ -3095,7 +3395,7 @@ function bkBaca(inp) {
 function vRestore() {
   const X = APP.restore; if (!X) return '';
   const d = X.data, n = k => Array.isArray(d[k]) ? d[k].length : 0;
-  const pills = [['saham', 'saham BEI'], ['etf', 'US'], ['emas', 'emas'], ['btc', 'crypto'], ['rdana', 'reksadana'], ['obligasi', 'obligasi'], ['dana', 'dana darurat'], ['goals', 'goals'], ['hutang', 'hutang'], ['jual', 'penjualan'], ['riwayatBeli', 'riwayat beli']]
+  const pills = [['saham', 'saham BEI'], ['etf', 'US'], ['emas', 'emas'], ['btc', 'crypto'], ['rdana', 'reksadana'], ['obligasi', 'obligasi'], ['dana', 'dana darurat'], ['ddLog', 'catatan pemakaian dana darurat'], ['goals', 'goals'], ['hutang', 'hutang'], ['jual', 'penjualan'], ['riwayatBeli', 'riwayat beli']]
     .map(([k, l]) => n(k) ? `<span class="bk-pill">${n(k)} ${l}</span>` : '').join('') + (n('divBei') + n('divEtf') ? `<span class="bk-pill">${n('divBei') + n('divEtf')} dividen</span>` : '');
   const dibuat = X.dibuat && !isNaN(new Date(X.dibuat)) ? new Date(X.dibuat).toLocaleString('id-ID', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
   return `<div class="modal-overlay" onclick="if(event.target===this){APP.restore=null;render()}">
@@ -3783,6 +4083,12 @@ const EXPORT_SECTIONS = [
       ...r.map(x=>[x.item,DANA_JENIS[danaJenis(x)].l,x.masuk||0,nv(x),R(nv(x)-(x.masuk||0)),pct2(nv(x),tV)]),
       ['TOTAL','',R(tM),R(tV),R(tV-tM),tV?'100%':'']];
   }},
+  {id:'ddlog', l:'Pemakaian Dana Darurat', g:'Perencanaan', n:()=>ddLogArr().length, rows:()=>{
+    const L = ddUrut(), st = ddStatus();
+    return [['Tanggal','Jenis','Keperluan / keterangan','Kategori','Item','Jumlah'],
+      ...L.map(x=>[x.tgl, x.jenis==='pakai'?'Pemakaian':'Isi ulang', x.ket||'', x.jenis==='pakai'?(DD_KAT[x.kat]||'Lainnya'):(x.bb?'dari Beli Bulanan':''), x.item||'', x.jenis==='pakai'?-R(x.jumlah):R(x.jumlah)]),
+      [], ['Total dipakai','','','','',R(st.pakaiTot)], ['Total diisi ulang','','','','',R(st.isiTot)], ['Perlu diisi ulang','','','','',R(st.kurang)]];
+  }},
   {id:'goals', l:'Goals Keuangan', g:'Perencanaan', n:()=>(APP.data.goals||[]).length, rows:()=>{
     const r = APP.data.goals||[];
     return [['Nama','Target','Terkumpul','Kurang','Progress','Deadline'],
@@ -3819,7 +4125,8 @@ const EXPORT_SECTIONS = [
       ['TOTAL INVESTASI',R(tM),R(tV),R(tV-tM),pct2(tV-tM,tM),tV?'100%':''],
       ['Dana Darurat',R(dM),R(dV),R(dV-dM),pct2(dV-dM,dM),''],
       ['GRAND TOTAL',R(tM+dM),R(tV+dV),R(tV+dV-tM-dM),pct2(tV+dV-tM-dM,tM+dM),''],
-      ...(htTotalSisa() > 0 ? [['Hutang','',R(-htTotalSisa())],['INVESTASI BERSIH (tanpa dana darurat)','',R(tV-htTotalSisa())]] : []),
+      ...(htTotalSisa() > 0 ? [['Hutang','',R(-htTotalSisa())],['INVESTASI BERSIH (investasi − hutang; dana darurat & Goals tidak dihitung)','',R(invBersih())]] : []),
+      ...(ddStatus().kurang > 0 ? [['Dana darurat perlu diisi ulang','',R(ddStatus().kurang)]] : []),
       [],
       ['Dividen BEI (YTD)','',R(tDivBei())],
       ['Dividen US (YTD, IDR)','',R(tDivEtf())]];
@@ -4067,7 +4374,9 @@ function bbDistribute(list, dana, total, mode, kas) {
 
 // danaOv: dana pengganti (dipakai "Hitung ulang sisa" pada rencana yang dikunci)
 function bbCalc(danaOv) {
-  const S = bbState(), kurs = APP.data.kurs || 17800, dana = Math.max(0, danaOv != null ? +danaOv || 0 : +S.dana || 0);
+  const S = bbState(), kurs = APP.data.kurs || 17800, danaAwal = Math.max(0, danaOv != null ? +danaOv || 0 : +S.dana || 0);
+  // isi ulang dana darurat disisihkan dulu (danaOv = sisa rencana terkunci, sudah tanpa bagian dana darurat)
+  const dd = danaOv != null ? {amt: 0} : ddPotong(danaAwal), dana = Math.max(0, danaAwal - dd.amt);
   const kas = S.skipMode !== 'alih', mode = S.mode === 'dca' ? 'dca' : 'rebal', frac = S.frac === '1';
   const items = bbItems();
   const nilaiKelas = {saham:tSaham(), etf:tEtf(), emas:tEmas(), btc:tBtc(), rdana:tRdana(), obligasi:tObligasi()};
@@ -4153,7 +4462,7 @@ function bbCalc(danaOv) {
   });
   const spent = allocSum - left;
   K.forEach(c => { c.spent = c.items.reduce((s,it)=>s+it.cost,0); });
-  return {S, K, dana, cur, total, spent, held, left, sumT, kurs, after: cur + spent};
+  return {S, K, dana, danaAwal, dd, cur, total, spent, held, left, sumT, kurs, after: cur + spent};
 }
 
 // ── aksi ──
@@ -4262,7 +4571,7 @@ function vBeli() {
   const mode1 = c => `<span class="bb-badge warn">${S.mode!=='dca' && c.v > R0.total*c.tw ? 'Di atas target, dilewati' : 'Tidak dapat jatah'}</span>`;
   const after = R0.after;
   const hasBuys = K.some(c => c.items.some(it => it.on && it.units > 0));
-  const hasil = R0.dana <= 0 ? `<div class="bb-empty">Isi <b>Dana bulan ini</b> di atas untuk melihat daftar belanja.</div>` : `
+  const hasil = R0.dana <= 0 ? `<div class="bb-empty">${R0.danaAwal > 0 ? 'Seluruh dana bulan ini disisihkan untuk isi ulang dana darurat, jadi belum ada yang dibeli.' : 'Isi <b>Dana bulan ini</b> di atas untuk melihat daftar belanja.'}</div>` : `
     <div class="bb-tiles">
       <div><span>Total setelah beli</span><b>${Rp(R(after))}</b></div>
       <div><span>Terpakai</span><b>${Rp(R(R0.spent))}</b></div>
@@ -4329,6 +4638,7 @@ function vBeli() {
   // rencana sedang dikunci: tampilkan daftar terkunci, pengaturan dilipat
   if (bbPlan()) return `${head}
   <div class="bb-intro">Rencana bulan ini sedang <b>dikunci</b>: daftar di bawah tidak berubah walaupun harga atau holding di-update. Centang tiap item setelah dibeli; jumlah dan harga aktual bisa disesuaikan, dan holding langsung bertambah.</div>
+  ${vBbDd(null, bbPlan())}
   ${vBbPlan(flash)}
   <details class="bb-set" ${APP.bbSetOpen ? 'open' : ''} ontoggle="APP.bbSetOpen=this.open">
     <summary>⚙️ Pengaturan &amp; target</summary>
@@ -4345,6 +4655,7 @@ function vBeli() {
   <div class="bb-panel">
     <div class="bb-phead"><b>Daftar belanja</b><span class="bb-badge">${S.mode==='dca'?'Mode DCA rata':'Mode Rebalance'}</span></div>
     ${flash ? `<div class="bb-flash">${flash}</div>` : ''}
+    ${vBbDd(R0)}
     ${bannerSudah}
     ${hasil}
   </div>
@@ -4361,6 +4672,7 @@ function bbSkipList(R0) {
 function bbSummary(R0) {
   const tgl = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
   const L = [`Beli bulan ini (${tgl}) — dana ${Rp(R(R0.dana))}, ${R0.S.mode==='dca'?'mode DCA rata':'mode Rebalance'}`];
+  if (R0.dd && R0.dd.amt > 0) L.push(`Dana bulan ini ${Rp(R(R0.danaAwal))}: ${Rp(R(R0.dd.amt))} untuk isi ulang dana darurat, ${Rp(R(R0.dana))} untuk investasi`);
   R0.K.forEach(c => {
     const buys = c.items.filter(it => it.units > 0);
     if (!buys.length) return;
@@ -4397,7 +4709,7 @@ function bbOpenConfirm() {
     rows.push({k:c.k, kl:c.l, key:it.key, n:it.n, kind:it.kind, p:it.p||0, placeholder:!!it.placeholder, units:it.units, cost:it.cost});
   }));
   if (!rows.length) return;
-  APP.bbConfirm = {rows};
+  APP.bbConfirm = {rows, dana: R(R0.dana)};
   render();
   bbcTotal();
 }
@@ -4463,7 +4775,7 @@ function vBbConfirm() {
       <div class="bbc-fields">${f}</div></div>`;
   }).join('');
   const P = C.plan ? bbPlan() : null;
-  const dari = P ? `sisa dana ${Rp(R(P.dana - bbPlanSpent(P)))}` : `dari dana ${Rp(R(S.dana))}`;
+  const dari = P ? `sisa dana ${Rp(R(P.dana - bbPlanSpent(P)))}` : `dari dana ${Rp(R(C.dana != null ? C.dana : S.dana))}`;
   return `<div class="modal-overlay" onclick="if(event.target===this)bbCloseConfirm()">
   <div class="modal-box bbc-box">
     <div class="modal-title" style="margin-bottom:4px">${P ? 'Sudah dibeli' : 'Tandai sudah dibeli'}</div>
@@ -4571,7 +4883,7 @@ function bbConfirmSave() {
   }
   const spent = items.reduce((a,x) => a + x.cost, 0);
   const entry = {id, tgl, dibuat: new Date().toISOString(), dana: R(R0.dana), mode: S.mode === 'dca' ? 'dca' : 'rebal',
-    spent: R(spent), held: R(R0.held), items: items.map(x => ({...x, cost: R(x.cost)})), rd: rdAdds};
+    spent: R(spent), held: R(R0.held), items: items.map(x => ({...x, cost: R(x.cost)})), rd: rdAdds, dd: R(R0.dd.amt)};
   APP.data.riwayatBeli = [entry, ...(APP.data.riwayatBeli || [])];
   APP.bbConfirm = null;
   APP.bbFlash = `✅ ${items.length} pembelian dicatat dan ditambahkan ke holding. Bisa dibatalkan dari Riwayat di bawah.`;
@@ -4619,7 +4931,7 @@ function bbPlanLock() {
   const R0 = bbCalc(), items = bbPlanItems(R0);
   if (!items.length) return;
   let seq = 0; items.forEach(x => { x.u = 'i' + (++seq); });
-  APP.data.rencanaBeli = {id:'bb' + Date.now(), tgl:bbToday(), dibuat:new Date().toISOString(), dana:R(R0.dana),
+  APP.data.rencanaBeli = {id:'bb' + Date.now(), tgl:bbToday(), dibuat:new Date().toISOString(), dana:R(R0.dana), ddAmt:R(R0.dd.amt),
     mode: R0.S.mode === 'dca' ? 'dca' : 'rebal', kurs:R0.kurs, held:R(R0.held), left:R(R0.left), skip:bbSkipList(R0), seq, items};
   APP.bbFlash = '🔒 Rencana dikunci. Daftar ini tidak berubah lagi walaupun harga di-update; centang tiap item setelah dibeli.';
   scheduleSave();
@@ -4674,7 +4986,7 @@ function bbPlanFinish() {
   const items = done.map(x => { const {rd, ...h} = x.done; return h; });
   const spent = items.reduce((a,x) => a + (x.cost||0), 0);
   const entry = {id:P.id, tgl:P.tgl, selesai:bbToday(), dibuat:P.dibuat, dana:P.dana, mode:P.mode, spent:R(spent), held:P.held||0,
-    sisa:R(P.dana - spent), items, rd: done.reduce((a,x) => a.concat(x.done.rd || []), []), lewat, rencana:true};
+    sisa:R(P.dana - spent), items, rd: done.reduce((a,x) => a.concat(x.done.rd || []), []), lewat, rencana:true, dd:+P.ddAmt || 0};
   APP.data.riwayatBeli = [entry, ...(APP.data.riwayatBeli || [])];
   APP.data.rencanaBeli = null;
   APP.bbFlash = `🏁 Rencana selesai: ${done.length} pembelian tercatat di Riwayat.`;
@@ -4694,6 +5006,7 @@ function bbDoneTxt(d) {
 function bbPlanSummary(P) {
   const spent = bbPlanSpent(P);
   const L = [`Rencana beli, dikunci ${bbTgl(P.tgl)} — dana ${Rp(R(P.dana))}, ${P.mode === 'dca' ? 'mode DCA rata' : 'mode Rebalance'}`];
+  if (P.ddAmt > 0) L.push(`(di luar ${Rp(R(P.ddAmt))} untuk isi ulang dana darurat)`);
   BB_KELAS.forEach(c => {
     const xs = P.items.filter(x => x.k === c.k); if (!xs.length) return;
     L.push('', c.k === 'etf' ? `${c.l} (kurs ${kursTxt(P.kurs)}/USD):` : c.l + ':');
@@ -4751,7 +5064,7 @@ function vBbPlan(flash) {
       <span class="bb-muted bb-small">dikunci ${esc(bbTgl(P.tgl))}${P.recalc ? ` · dihitung ulang ${esc(bbTgl(P.recalc))}` : ''}</span></div>
     ${flash ? `<div class="bb-flash">${flash}</div>` : ''}
     <div class="bb-tiles">
-      <div><span>Dana</span><b>${Rp(R(P.dana))}</b></div>
+      <div><span>${P.ddAmt > 0 ? 'Dana investasi' : 'Dana'}</span><b>${Rp(R(P.dana))}</b></div>
       <div><span>Sudah dibeli · ${done.length}/${P.items.length}</span><b>${Rp(R(spent))}</b></div>
       <div><span>Sisa dana</span><b class="${sisa < 0 ? 'neg' : ''}">${Rp(R(sisa))}</b></div>
       <div><span>Rencana belum dibeli</span><b>${Rp(R(planTodo))}</b></div>
@@ -4793,7 +5106,7 @@ function vBbRiwayat() {
         <summary><span class="bb-hdate">${esc(bbTgl(e.tgl))}</span><span class="bb-muted">Dana ${Rp(R(e.dana))}</span><span>Terpakai <b>${Rp(R(e.spent))}</b></span><span class="bb-muted bb-small">${e.items.length} aset · ${e.mode==='dca'?'DCA rata':'Rebalance'}${e.rencana ? ' · dicicil' : ''}</span></summary>
         <div class="bb-hbody">${e.items.map(x => `<div class="bb-hitem"><span><span class="bb-muted">${kl(x.k)}</span> · <b>${esc(x.n)}</b>${e.rencana && x.tgl ? ` <span class="bb-muted bb-small">${esc(bbTgl(x.tgl))}</span>` : ''}</span><span>${bbHistText(x)}</span><span class="r">${Rp(R(x.cost))}</span></div>`).join('')}
           ${e.rencana ? `<div class="bb-note">Rencana dikunci ${esc(bbTgl(e.tgl))}, selesai ${esc(bbTgl(e.selesai))} · sisa dana ${Rp(R(e.sisa))}${e.lewat && e.lewat.length ? ` · tidak dibeli: ${esc(e.lewat.join(', '))}` : ''}</div>` : ''}
-          <div class="bb-hfoot"><span class="bb-muted">${e.held > 0 ? `Ditahan kas ${Rp(R(e.held))}` : ''}</span><button class="link-btn bb-undo" onclick="bbUndo('${e.id}')">Batalkan pencatatan ini</button></div>
+          <div class="bb-hfoot"><span class="bb-muted">${[e.held > 0 ? `Ditahan kas ${Rp(R(e.held))}` : '', e.dd > 0 ? `Disisihkan untuk dana darurat ${Rp(R(e.dd))}` : ''].filter(Boolean).join(' · ')}</span><button class="link-btn bb-undo" onclick="bbUndo('${e.id}')">Batalkan pencatatan ini</button></div>
         </div></details>`).join('')}</div>`;
   return `<div class="bb-panel"><div class="bb-phead"><b>Riwayat beli bulanan</b>${H.length ? `<span class="bb-muted bb-small">${H.length} pencatatan</span>` : ''}</div>${body}</div>`;
 }
@@ -4965,6 +5278,7 @@ function getDemoData() {
   const Y = today.getFullYear(), M = today.getMonth() + 1;
   const ago = days => new Date(today.getTime() - days*864e5).toISOString().slice(0,10);
   const ahead = years => `${Y+years}-${String(M).padStart(2,'0')}-15`;
+  const blnLalu = k => { const d = new Date(Y, M - 1 - k, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
   // dividen dibuat di tahun berjalan, hanya bulan yang sudah lewat
   const dv = (m, rest) => m <= M ? [{tgl:`${Y}-${String(m).padStart(2,'0')}-${m===M?'01':'15'}`, ...rest}] : [];
   return {
@@ -5025,6 +5339,13 @@ function getDemoData() {
       {item:'RDPU Sucorinvest',  masuk:2500000, now:2548000},
       {item:'USD Bank Jago',     masuk:1200000, now:1216000},
     ],
+    // contoh: dana darurat terpakai 3 bulan lalu, sudah diisi ulang 2× dari Beli Bulanan
+    ddLog: [
+      {id:'ddemo1', tgl:`${blnLalu(3)}-18`, jenis:'pakai', jumlah:8000000, item:'Bank Digital', ket:'Perbaikan atap bocor', kat:'rumah', adj:{now:-8000000, masuk:-8000000}},
+      {id:'ddemo2', tgl:`${blnLalu(2)}-03`, jenis:'isi', jumlah:2000000, item:'Bank Digital', ket:'', adj:{now:2000000, masuk:2000000}, bb:blnLalu(2)},
+      {id:'ddemo3', tgl:`${blnLalu(1)}-03`, jenis:'isi', jumlah:2000000, item:'RDPU Majoris', ket:'', adj:{now:2000000, masuk:2000000}, bb:blnLalu(1)},
+    ],
+    ddIsi: {per:2000000},
     hutang: [demoHutang(ago, Y)],
     jual: [
       {id:'jdemo2', tgl:ago(430), k:'saham', kode:'UNVR', q:8, avg:3500, harga:3100, fee:0.25, bruto:2480000, feeRp:6200, terima:2473800, modal:2800000, untung:-326200, kurs:0, keDana:false,
@@ -5322,7 +5643,7 @@ function render() {
   ${vExportModal()}
   ${vEditModal()}
   ${vBbConfirm()}
-  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}`;
+  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}`;
   const newSb = document.querySelector('.sb-scroll');
   if (newSb) newSb.scrollTop = sbTop;
   if (APP.exportOpen) exportRefresh();

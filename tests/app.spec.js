@@ -132,6 +132,49 @@ test('Beli Bulanan: kunci rencana lalu centang item menambah holding', async ({ 
   expect(await page.evaluate(u => !!APP.data.rencanaBeli.items.find(x => x.u === u).done, item.u)).toBe(true);
 });
 
+test('investasi bersih tidak dikurangi dana darurat di Dashboard maupun Rekap Harta', async ({ page }) => {
+  await bukaDemo(page);
+  const r = await page.evaluate(() => ({
+    net: Math.round(invBersih()), inv: Math.round(totInvest()), hut: Math.round(htTotalSisa()), dd: Math.round(tDana()),
+  }));
+  expect(r.dd).toBeGreaterThan(0);
+  expect(r.net).toBe(r.inv - r.hut);
+  await keMenu(page, 'spt');
+  const teks = await page.locator('main').innerText();
+  expect(teks).not.toContain('HARTA BERSIH UNTUK SPT');
+  const rekap = await page.locator('.sp-net tfoot td').last().innerText();
+  expect(rekap.replace(/\D/g, '')).toBe(String(Math.abs(r.net)));
+});
+
+test('pemakaian dana darurat mengurangi saldo, bisa dihapus, dan diisi ulang lewat Beli Bulanan', async ({ page }) => {
+  await bukaDemo(page);
+  await keMenu(page, 'dana');
+  const awal = await page.evaluate(() => ({ kurang: ddStatus().kurang, bank: JSON.stringify(APP.data.dana[0]) }));
+  await page.evaluate(() => ddOpen('pakai'));
+  await page.locator('#dd_jml').fill('1500000');
+  await page.locator('#dd_ket').fill('Servis mobil');
+  await page.locator('#dd_item').selectOption('0');
+  await page.getByRole('button', { name: 'Simpan pemakaian' }).click();
+  const s1 = await page.evaluate(() => ({ kurang: ddStatus().kurang, now: APP.data.dana[0].now, id: APP.data.ddLog[APP.data.ddLog.length - 1].id }));
+  expect(s1.kurang).toBe(awal.kurang + 1500000);
+  expect(s1.now).toBe(JSON.parse(awal.bank).now - 1500000);
+  await page.evaluate(id => ddHapus(id), s1.id);
+  expect(await page.evaluate(() => JSON.stringify(APP.data.dana[0]))).toBe(awal.bank);
+  expect(await page.evaluate(() => ddStatus().kurang)).toBe(awal.kurang);
+
+  // Beli Bulanan: isi ulang disisihkan dulu, dan tidak melonjak lagi setelah disetor
+  await page.evaluate(() => { bbState().dana = 5000000; });
+  const b0 = await page.evaluate(() => { const r = bbCalc(); return { inv: r.dana, dd: r.dd.amt }; });
+  expect(b0.dd).toBeGreaterThan(0);
+  expect(b0.inv).toBe(5000000 - b0.dd);
+  await keMenu(page, 'beli');
+  await page.locator('.bb-dd').getByRole('button', { name: /Sudah disetor/ }).click();
+  await page.getByRole('button', { name: 'Simpan isi ulang' }).click();
+  const b1 = await page.evaluate(() => ({ inv: bbCalc().dana, kurang: ddStatus().kurang }));
+  expect(b1.inv).toBe(b0.inv);
+  expect(b1.kurang).toBe(awal.kurang - b0.dd);
+});
+
 test('backup bisa diunduh dan berisi data', async ({ page }) => {
   await bukaDemo(page);
   await keMenu(page, 'setting');
@@ -148,8 +191,10 @@ test('teks dari pengguna tidak dijalankan sebagai kode', async ({ page }) => {
     window.__xss = 0;
     const bad = '<img src=x onerror="window.__xss=1">';
     APP.data.saham[0].kode = bad; APP.data.hutang[0].nama = bad; APP.data.divBei.push({ tgl: bbToday(), saham: bad, bruto: 1000 });
+    APP.data.ddLog.push({ id: 'x1', tgl: bbToday(), jenis: 'pakai', jumlah: 1000, item: bad, ket: bad, kat: 'lain', adj: null });
   });
-  for (const t of ['saham', 'hutang', 'div', 'spt', 'dash']) await keMenu(page, t);
+  for (const t of ['saham', 'hutang', 'div', 'spt', 'dash', 'dana']) await keMenu(page, t);
+  await page.evaluate(() => { APP.ddHistOpen = true; render(); });
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.__xss)).toBe(0);
   expect(errors).toEqual([]);
