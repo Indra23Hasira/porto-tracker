@@ -69,6 +69,26 @@ test('hitungan hutang: tenor, bunga, dan pelunasan sebagian', async ({ page }) =
   expect(r.tanpaBunga).toBe(12);
 });
 
+test('target tahun lunas menghitung pelunasan sebagian per tahun otomatis', async ({ page }) => {
+  await bukaDemo(page);
+  const r = await page.evaluate(() => {
+    const y = ymNow().y;
+    const h = { awal: 129000000, bunga: 10.75, cicilan: 2168498, mode: 'cicilan', riwayat: [],
+      planMode: 'target', target: y + 3, prepay: { bulan: 7, nominal: 0 } };
+    const dekat = htRencana(h), info = htLunasInfo(h);
+    const jauh = htRencana({ ...h, target: y + 5 });
+    const mustahil = htRencana({ ...h, target: y - 1 }).status;
+    return { status: dekat.status, nominal: dekat.nominal, jauh: jauh.nominal,
+      selesai: info.plan ? info.plan.end.y * 12 + info.plan.end.m : 0, batas: (y + 3) * 12 + 12, mustahil };
+  });
+  expect(r.status).toBe('ok');
+  expect(r.nominal).toBeGreaterThan(0);
+  expect(r.selesai).toBeGreaterThan(0);
+  expect(r.selesai).toBeLessThanOrEqual(r.batas);
+  expect(r.jauh).toBeLessThan(r.nominal);
+  expect(r.mustahil).toBe('mustahil');
+});
+
 test('catat cicilan mengurangi sisa pokok dan bisa dibatalkan', async ({ page }) => {
   await bukaDemo(page);
   await keMenu(page, 'hutang');
