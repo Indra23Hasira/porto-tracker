@@ -35,7 +35,7 @@
 ## ✨ Fitur
 
 ### Ringkasan
-- **Dashboard**: total investasi, dana darurat, total hutang, **kekayaan bersih** (aset − hutang), dividen dan untung jual tahun berjalan.
+- **Dashboard**: total investasi, dana darurat, total hutang, **investasi bersih** (investasi − hutang; dana darurat sengaja tidak dihitung karena itu bantalan, bukan untuk bayar hutang), dividen dan untung jual tahun berjalan.
 - **Perlu perhatian**: peringatan kalau satu saham atau satu sektor terlalu besar porsinya (batas bisa diatur; ETF indeks tidak dihitung).
 - **Alokasi portofolio**: donut per kelas aset, P&L belum terealisasi terhadap modal dan terhadap total.
 - **Target alokasi**: rentang target per kelas aset dan sub-kategori saham (Blue Chip, Menengah, Komoditas, …), lengkap dengan saran penyeimbangan.

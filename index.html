@@ -1291,7 +1291,7 @@ function vDash() {
     <div class="metric-card"><div class="metric-label">Total Investasi</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">6 aset aktif</div></div>
     <div class="metric-card"><div class="metric-label">Dana Darurat</div><div class="metric-value">${Rp(R(td))}</div><div class="metric-sub">Liquid</div></div>
     ${hut > 0 ? `<div class="metric-card"><div class="metric-label">Total Hutang</div><div class="metric-value neg">${Rp(R(hut))}</div><div class="metric-sub">${htAktif().length} hutang aktif</div></div>
-    <div class="metric-card kn-net"><div class="metric-label">Kekayaan Bersih</div><div class="metric-value" style="color:var(--blue)">${Rp(R(tot+td-hut))}</div><div class="metric-sub">investasi + dana darurat − hutang</div></div>`
+    <div class="metric-card kn-net"><div class="metric-label">Investasi Bersih</div><div class="metric-value ${Cls(tot-hut)}" style="${tot-hut>=0?'color:var(--blue)':''}">${Rp(R(tot-hut))}</div><div class="metric-sub">investasi − hutang · dana darurat tidak dihitung</div></div>`
     : `<div class="metric-card"><div class="metric-label">Grand Total</div><div class="metric-value">${Rp(R(tot+td))}</div><div class="metric-sub">Semua aset</div></div>`}
     <div class="metric-card"><div class="metric-label">Dividen BEI (YTD)</div><div class="metric-value pos">${Rp(R(tDivBei()))}</div></div>
     <div class="metric-card"><div class="metric-label">Dividen US (YTD)</div><div class="metric-value pos">${Rp(R(tDivEtf()))}</div></div>
@@ -2053,9 +2053,9 @@ function vSpt() {
     <thead><tr><th>Nama</th><th>Pemberi pinjaman</th><th>Jenis</th><th>Tahun pinjaman</th><th>Sisa pokok</th></tr></thead>
     <tbody>${htArr().map(h=>`<tr><td>${esc(h.nama)}</td><td>${esc(h.pemberi||'–')}</td><td>${HT_JENIS[h.jenis]||'Lainnya'}</td><td>${h.tahunPinjam||'–'}</td><td>${Rp(R(htSisa(h)))}</td></tr>`).join('')}</tbody>
     <tfoot><tr class="tr-total"><td colspan="4">TOTAL UTANG</td><td>${Rp(R(htTotalSisa()))}</td></tr>
-      <tr class="tr-total"><td colspan="4">HARTA BERSIH (nilai harta − utang)</td><td>${Rp(R(tN-htTotalSisa()))}</td></tr></tfoot>
+      <tr class="tr-total"><td colspan="4">HARTA BERSIH UNTUK SPT (semua harta − utang)</td><td>${Rp(R(tN-htTotalSisa()))}</td></tr></tfoot>
   </table></div>
-  <div class="bb-note" style="margin:-8px 0 16px">Untuk SPT, isi sisa pokok per 31 Desember. Tahun pinjaman bisa diisi lewat Ubah di tab Hutang.</div>` : ''}
+  <div class="bb-note" style="margin:-8px 0 16px">Untuk SPT, isi sisa pokok per 31 Desember. Di sini semua harta ikut dihitung (termasuk dana darurat) karena SPT memintanya begitu; di Dashboard, dana darurat tidak dipakai untuk mengurangi hutang.</div>` : ''}
   ${alokasiCard}`;
 }
 
@@ -3781,7 +3781,7 @@ const EXPORT_SECTIONS = [
       ['TOTAL INVESTASI',R(tM),R(tV),R(tV-tM),pct2(tV-tM,tM),tV?'100%':''],
       ['Dana Darurat',R(dM),R(dV),R(dV-dM),pct2(dV-dM,dM),''],
       ['GRAND TOTAL',R(tM+dM),R(tV+dV),R(tV+dV-tM-dM),pct2(tV+dV-tM-dM,tM+dM),''],
-      ...(htTotalSisa() > 0 ? [['Hutang','',R(-htTotalSisa())],['KEKAYAAN BERSIH','',R(tV+dV-htTotalSisa())]] : []),
+      ...(htTotalSisa() > 0 ? [['Hutang','',R(-htTotalSisa())],['INVESTASI BERSIH (tanpa dana darurat)','',R(tV-htTotalSisa())]] : []),
       [],
       ['Dividen BEI (YTD)','',R(tDivBei())],
       ['Dividen US (YTD, IDR)','',R(tDivEtf())]];
