@@ -133,6 +133,20 @@ test('hutang dibayar sekaligus: ditabung dulu, bayar lunas dari tabungan, lalu b
   expect(s1).toEqual({ sisa: 1000000, ada: 1000000 });
 });
 
+test('harga diubah langsung di tabel, dan menu aksi baris membuka form jual', async ({ page }) => {
+  await bukaDemo(page);
+  await keMenu(page, 'saham');
+  const i = await page.evaluate(() => APP.data.saham.findIndex(x => x.kode === 'BBCA'));
+  await page.locator(`button.ce[data-a="saham"][data-i="${i}"][data-f="now"]`).click();
+  await page.locator('input.ce-in').fill('7000');
+  await page.locator('input.ce-in').press('Enter');
+  expect(await page.evaluate(i => APP.data.saham[i].now, i)).toBe(7000);
+  await page.getByRole('button', { name: 'Aksi BBCA' }).click();
+  await expect(page.getByRole('menuitem', { name: 'Jual' })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Jual' }).click();
+  await expect(page.locator('#jl_q')).toBeVisible();
+});
+
 test('jual sebagian lalu batal mengembalikan holding persis', async ({ page }) => {
   await bukaDemo(page);
   await keMenu(page, 'saham');
