@@ -3811,11 +3811,20 @@ function toggleSidebar() {
   if (body) body.classList.toggle('sb-collapsed', APP.sidebarCollapsed);
   const t = document.querySelector('.sb-toggle');
   if (t) t.title = APP.sidebarCollapsed ? 'Buka menu' : 'Tutup menu';
+  // posisi menu langsung berubah (judul grup hilang/muncul); selama transisi lebar, mWatchInd ikut menyesuaikan
+  mSyncInd();
+  const sb = document.querySelector('.sidebar');
+  if (sb) {
+    const end = e => { if (e && e.target !== sb) return; sb.removeEventListener('transitionend', end); mSyncInd(); };
+    sb.addEventListener('transitionend', end);
+    setTimeout(end, 350);
+  }
 }
 function toggleMobileSidebar(force) {
   APP.sidebarOpen = (typeof force === 'boolean') ? force : !APP.sidebarOpen;
   const body = document.querySelector('.app-body');
   if (body) body.classList.toggle('sb-open', APP.sidebarOpen);
+  if (APP.sidebarOpen) mSyncInd();
 }
 function setTab(id) {
   clearTimeout(APP._navT);
@@ -3960,6 +3969,29 @@ function mPlaceInd(from) {
     requestAnimationFrame(() => ind.classList.add('anim'));
   }
 }
+// tempatkan ulang penanda tanpa animasi: posisi menu berubah saat sidebar dilipat/dibuka
+// (judul grup hilang/muncul, tinggi menu berubah) atau saat ukuran layar melewati batas HP
+function mSyncInd() {
+  const ind = document.querySelector('.sb-ind');
+  if (!ind) return;
+  ind.classList.remove('anim');
+  mPlaceInd();
+}
+// pantau lebar menu (termasuk selama transisi lebar sidebar) supaya penanda selalu menempel ke menu aktif
+function mWatchInd() {
+  const nav = document.querySelector('.sb-scroll');
+  if (!nav || typeof ResizeObserver === 'undefined' || APP._indNav === nav) return;
+  if (!APP._indRO) APP._indRO = new ResizeObserver(es => {
+    const w = Math.round(es[es.length - 1].contentRect.width);
+    if (APP._indW === null) { APP._indW = w; return; }   // laporan awal saat mulai dipantau: abaikan
+    if (w === APP._indW) return;
+    APP._indW = w;
+    mSyncInd();
+  });
+  APP._indRO.disconnect();
+  APP._indNav = nav; APP._indW = null;
+  APP._indRO.observe(nav);
+}
 // dipanggil saat menu diklik, sebelum halaman berganti, supaya penanda langsung bergerak
 function mMoveIndTo(id) {
   const item = document.querySelector(`.sb-scroll .sb-item[data-tab="${id}"]`);
@@ -3987,6 +4019,7 @@ function mAfterRender(o) {
   const animate = motionOn() && (o.enter || rev >= 0);
   if (o.login) { if (animate) mStagger(document.querySelector('.login-card'), base); return; }
   mPlaceInd(o.fromInd);
+  mWatchInd();
   const main = document.querySelector('.main');
   if (animate) {
     if (rev >= 0 && main) main.classList.add('m-enter');
