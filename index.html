@@ -28,7 +28,7 @@
 <style>
 :root{
   --bg:#f8f9fa;--bg2:#ffffff;--bg3:#f1f3f5;
-  --text:#1a1a1a;--text2:#6b7280;--text3:#9ca3af;
+  --text:#1a1a1a;--text2:#5f6672;--text3:#6e7580;
   --border:#e5e7eb;--border2:#d1d5db;
   --blue:#185FA5;--blue2:#0C447C;--blue-bg:#EFF6FF;
   --green:#3B6D11;--green-bg:#F0FDF4;
@@ -38,12 +38,14 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--text);background:var(--bg);min-height:100vh}
+/* tombol & kotak isian memakai huruf yang sama dengan teks (di Windows/Android bawaannya Arial) */
+button,input,select,textarea{font-family:inherit}
 
 /* LOGIN */
 .login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
 .login-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:2rem;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,.06)}
 .login-logo{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
-.login-logo-icon{width:40px;height:40px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.login-logo-icon{width:40px;height:40px;background:var(--blue);border-radius:12px;display:flex;align-items:center;justify-content:center}
 .login-logo-icon svg{width:22px;height:22px}
 .login-title{font-size:18px;font-weight:600}
 .login-sub{font-size:13px;color:var(--text2)}
@@ -54,21 +56,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 .dd-edit{border:1px solid var(--border);border-radius:var(--radius);background:var(--bg3);padding:12px 14px;margin:6px 0 14px}
 .dd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px;max-width:520px}
 .dd-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}
-.dd-sum{font-size:11.5px;color:var(--text2)}
-.dd-pv{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--bg2)}
+.dd-sum{font-size:12px;color:var(--text2)}
+.dd-pv{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--bg2)}
 .dd-pv>div{color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;transition:width .18s ease}
 .dd-rows{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .dd-row{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;align-items:center;gap:12px;padding:6px 0;border-bottom:1px dashed var(--border);font-size:13px}
 .dd-row:last-child{border-bottom:none}
 .dd-lbl{display:flex;align-items:center;gap:7px;font-weight:600}
-.dd-tag{font-size:10px;font-weight:600;color:var(--text2);background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:0 6px}
-.dd-hint{font-size:11.5px;color:var(--text2)}
+.dd-tag{font-size:11px;font-weight:600;color:var(--text2);background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:0 6px}
+.dd-hint{font-size:12px;color:var(--text2)}
 .dd-val{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
 .dd-num{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-weight:600}
-.dd-num input{width:64px;padding:6px 8px;border:1px solid var(--border2);border-radius:6px;font-size:13px;text-align:right;font-family:inherit;background:var(--bg2);color:var(--text)}
+.dd-num input{width:64px;padding:6px 8px;border:1px solid var(--border2);border-radius:8px;font-size:13px;text-align:right;font-family:inherit;background:var(--bg2);color:var(--text)}
 .dd-row input[type=range]{width:100%;accent-color:#185FA5}
 .dd-grid .form-group{margin-bottom:0}
-.dd-note{font-size:11.5px;color:var(--text2);margin-top:8px;line-height:1.5}
+.dd-note{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5}
 .dd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 @media(max-width:640px){.dd-row{grid-template-columns:1fr 84px}.dd-row input[type=range],.dd-row .dd-hint{grid-column:1/-1;grid-row:2}}
 /* HOLD / SWING */
@@ -76,7 +78,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-siz
 td.kode-cell{padding-left:6px;padding-right:4px}
 .login-switch{font-size:12px;color:var(--text2);text-align:center;margin:10px 0 0}
 .login-switch .link-btn{font-size:12px;font-weight:600}
-.pos-pill{display:inline-block;margin-top:3px;border:1px solid transparent;border-radius:20px;padding:0 6px;font-size:9.5px;font-weight:600;line-height:17px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.pos-pill{display:inline-block;margin-top:3px;border:1px solid transparent;border-radius:20px;padding:0 6px;font-size:11px;font-weight:600;line-height:17px;cursor:pointer;font-family:inherit;white-space:nowrap}
 .pos-pill.hold{background:#EEF2FF;color:#4338CA;border-color:#C7D2FE}
 .pos-pill.swing{background:#FFF7ED;color:#C2410C;border-color:#FED7AA}
 .pos-pill.none{background:transparent;color:var(--text3);border:1px dashed var(--border2)}
@@ -84,12 +86,12 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .pos-chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .pos-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg2);cursor:pointer;font-family:inherit;color:var(--text);min-width:140px;text-align:left;transition:border-color .15s}
 .pos-chip:hover{border-color:var(--border2)}
-.pos-chip .pc-l{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.pos-chip .pc-l{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
 .pos-chip .pc-l b{color:var(--text)}
 .pos-chip.hold .pc-l::before,.pos-chip.swing .pc-l::before,.pos-chip.none .pc-l::before{content:'';width:8px;height:8px;border-radius:50%;background:#4338CA}
 .pos-chip.swing .pc-l::before{background:#EA580C}
 .pos-chip.none .pc-l::before{background:transparent;border:1px dashed var(--text3);width:6px;height:6px}
-.pos-chip .pc-v{font-size:12.5px;font-weight:600}
+.pos-chip .pc-v{font-size:13px;font-weight:600}
 .pos-chip .pc-v span{font-size:11px;margin-left:4px}
 .pos-chip.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,95,165,.12)}
 .pos-empty{text-align:center;color:var(--text2);padding:18px 8px!important}
@@ -108,37 +110,37 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-phead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
 .bb-phead b{font-weight:600}
 .bb-muted{color:var(--text2)}
-.bb-small{font-size:11.5px}
-.bb-warn{color:var(--red);font-weight:600;font-size:12.5px}
+.bb-small{font-size:12px}
+.bb-warn{color:var(--red);font-weight:600;font-size:13px}
 .bb-kelas{border-top:1px solid var(--border);padding:10px 0}
 .bb-kelas.off .bb-items{opacity:.5}
-.bb-khead{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:12.5px}
-.bb-kname{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13.5px;min-width:110px}
+.bb-khead{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;font-size:13px}
+.bb-kname{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:14px;min-width:110px}
 .bb-tgt{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--text2)}
 .cell-input.bb-num{width:62px;text-align:right;padding:5px 7px}
 .bb-i-po{white-space:nowrap}
-.bb-tg{border:1px solid;border-radius:20px;padding:3px 11px;font-size:11.5px;font-weight:600;cursor:pointer;min-width:58px}
+.bb-tg{border:1px solid;border-radius:20px;padding:3px 11px;font-size:12px;font-weight:600;cursor:pointer;min-width:58px}
 .bb-tg.on{background:var(--green-bg);border-color:#bbf7d0;color:var(--green)}
 .bb-tg.off{background:var(--amber-bg);border-color:#fcd34d;color:var(--amber)}
-.bb-items{margin:8px 0 0 18px;font-size:12.5px}
+.bb-items{margin:8px 0 0 18px;font-size:13px}
 .bb-ihead,.bb-irow{display:grid;grid-template-columns:70px minmax(140px,1.6fr) 1fr 1fr 110px;gap:8px;align-items:center;padding:5px 0}
-.bb-ihead{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding-bottom:2px}
+.bb-ihead{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding-bottom:2px}
 .bb-irow{border-top:1px dashed var(--border)}
 .bb-irow.off>span:not(:first-child){opacity:.5}
 .bb-items .r{text-align:right}
-.bb-usd{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:6px;background:#F0FDF4;color:#3B6D11;border:1px solid #BBF7D0;font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bb-usd-sub{font-size:11.5px;font-weight:600;color:#3B6D11;margin-top:1px}
+.bb-usd{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:8px;background:#F0FDF4;color:#3B6D11;border:1px solid #BBF7D0;font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bb-usd-sub{font-size:12px;font-weight:600;color:#3B6D11;margin-top:1px}
 .bb-ckurs{font-size:11px;color:var(--text3);margin-left:6px;white-space:nowrap}
-.bb-mnote{font-size:10.5px;color:var(--red);font-weight:500;white-space:nowrap}
-.bb-ifoot{font-size:11.5px;color:var(--text2);padding-top:6px}
-.bb-badge{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--bg3);color:var(--text2);white-space:nowrap}
+.bb-mnote{font-size:11px;color:var(--red);font-weight:500;white-space:nowrap}
+.bb-ifoot{font-size:12px;color:var(--text2);padding-top:6px}
+.bb-badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--bg3);color:var(--text2);white-space:nowrap}
 .bb-badge.bad{background:var(--red-bg);color:var(--red)}
 .bb-badge.good{background:var(--green-bg);color:var(--green)}
 .bb-badge.warn{background:var(--amber-bg);color:var(--amber)}
-.bb-note{font-size:11.5px;color:var(--text3);margin-top:8px}
+.bb-note{font-size:12px;color:var(--text3);margin-top:8px}
 .bb-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
 .bb-tiles div{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
-.bb-tiles span{display:block;font-size:10.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+.bb-tiles span{display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
 .bb-tiles b{font-size:16px}
 .bb-tbl .bb-crow td{background:var(--bg3)}
 .bb-mob{display:none}
@@ -148,18 +150,18 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bb-act-gap{flex:1}
 .bb-flash{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0;border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:10px}
-.bb-done{background:var(--blue-bg);color:#1e40af;border:1px solid #bfdbfe;border-radius:var(--radius);padding:9px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5}
+.bb-done{background:var(--blue-bg);color:#1e40af;border:1px solid #bfdbfe;border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:12px;line-height:1.5}
 .bbc-box{max-width:640px}
 .bbc-row{border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;transition:opacity .15s}
 .bbc-row.off{opacity:.45}
 .bbc-head{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:8px}
 .bbc-head input{width:16px;height:16px;accent-color:var(--blue);flex-shrink:0}
-.bbc-head .bb-muted{font-size:11.5px}
+.bbc-head .bb-muted{font-size:12px}
 .bbc-cost{margin-left:auto;font-weight:600;font-size:13px;white-space:nowrap}
 .bbc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .bbc-f{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text2);font-weight:500}
 .bbc-f.w{grid-column:span 2}
-.bbc-f input{padding:7px 9px;border:1px solid var(--border2);border-radius:6px;font-size:13px;color:var(--text);background:var(--bg2);font-family:inherit;width:100%}
+.bbc-f input{padding:7px 9px;border:1px solid var(--border2);border-radius:8px;font-size:13px;color:var(--text);background:var(--bg2);font-family:inherit;width:100%}
 .bbc-f input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,95,165,.1)}
 .bbc-actions{position:sticky;bottom:-1.5rem;background:var(--bg2);margin-bottom:-1.5rem;padding-bottom:1.5rem;align-items:center;flex-wrap:wrap;z-index:1}
 .bbc-total{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-right:auto;font-size:13px}
@@ -172,14 +174,14 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-hrow[open] summary::before{transform:rotate(90deg)}
 .bb-hdate{font-weight:600;min-width:92px}
 .bb-hbody{border-top:1px solid var(--border);padding:6px 12px 10px}
-.bb-hitem{display:grid;grid-template-columns:minmax(150px,1.2fr) 1.4fr 120px;gap:8px;font-size:12.5px;padding:5px 0;border-bottom:1px dashed var(--border)}
+.bb-hitem{display:grid;grid-template-columns:minmax(150px,1.2fr) 1.4fr 120px;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px dashed var(--border)}
 .bb-hitem .r{text-align:right}
 .bb-hfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:8px;font-size:12px}
 .bb-undo{color:var(--red)}
 /* rencana terkunci (beli dicicil) */
-.rb-prog{height:8px;background:var(--bg3);border-radius:6px;overflow:hidden;margin:-2px 0 12px}
-.rb-prog span{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .3s}
-.rb-warn{background:var(--amber-bg);color:var(--amber);border:1px solid #fcd34d;border-radius:var(--radius);padding:9px 12px;font-size:12.5px;margin-bottom:12px;line-height:1.5}
+.rb-prog{height:8px;background:var(--bg3);border-radius:8px;overflow:hidden;margin:-2px 0 12px}
+.rb-prog span{display:block;height:100%;background:var(--green);border-radius:8px;transition:width .3s}
+.rb-warn{background:var(--amber-bg);color:var(--amber);border:1px solid #fcd34d;border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:12px;line-height:1.5}
 .rb-kelas{margin-top:6px}
 .rb-khead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;padding:10px 0 6px;border-bottom:1px solid var(--border)}
 .rb-khead .bb-muted{font-weight:500}
@@ -188,10 +190,10 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .rb-chk:hover:not(:disabled){border-color:var(--green)}
 .rb-chk:disabled{cursor:not-allowed;opacity:.5}
 .rb-row.done .rb-chk{background:var(--green);border-color:var(--green)}
-.rb-plan{font-size:12.5px;color:var(--text2);margin-top:2px;line-height:1.5}
+.rb-plan{font-size:13px;color:var(--text2);margin-top:2px;line-height:1.5}
 .rb-plan b{color:var(--text)}
 .rb-row.done .rb-plan{color:var(--green)}
-.rb-sub{font-size:11.5px;color:var(--text3);margin-top:1px}
+.rb-sub{font-size:12px;color:var(--text3);margin-top:1px}
 .rb-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;text-align:right;white-space:nowrap}
 .rb-right b{font-size:13px}
 .rb-buy{padding:4px 10px;font-size:12px}
@@ -205,23 +207,23 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .app-flash{margin-bottom:14px;line-height:1.5}
 .ht-gap{flex:1}
 .ht-empty{text-align:center;padding:28px 20px;margin-bottom:14px}
-.ht-empty b{font-size:15px}
+.ht-empty b{font-size:16px}
 .ht-empty p{font-size:13px;color:var(--text2);max-width:520px;margin:8px auto 14px;line-height:1.6}
 .ht-card{margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
 .ht-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.ht-ico{width:38px;height:38px;border-radius:10px;background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ht-ico{width:38px;height:38px;border-radius:12px;background:var(--red-bg);color:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .ht-ico svg{width:20px;height:20px}
 .ht-title{display:flex;flex-direction:column;min-width:0}
 .ht-title b{font-size:16px}
 .ht-title span{font-size:12px;color:var(--text2);margin-top:2px}
 .ht-prog-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:6px}
-.ht-prog{height:12px;background:var(--bg3);border-radius:7px;overflow:hidden}
+.ht-prog{height:12px;background:var(--bg3);border-radius:8px;overflow:hidden}
 .ht-prog.thin{height:8px}
-.ht-prog span{display:block;height:100%;background:var(--green);border-radius:7px}
+.ht-prog span{display:block;height:100%;background:var(--green);border-radius:8px}
 .ht-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 20px;padding-top:12px;border-top:1px solid var(--border)}
 .ht-det>div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ht-det span{font-size:12px;color:var(--text2)}
-.ht-det b{font-size:13.5px}
+.ht-det b{font-size:14px}
 .ht-blue{color:var(--blue)}
 .ht-sim,.ht-siap{padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px}
 .ht-subhead{font-size:14px;font-weight:600}
@@ -229,13 +231,13 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .ht-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .ht-inputs .form-group{margin-bottom:0}
 .ht-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-.ht-box{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.ht-box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--bg)}
 .ht-box.on{border:2px solid var(--green);background:var(--green-bg);padding:11px 13px}
 .ht-box.on .metric-label,.ht-box.on .ht-big,.ht-box.on .metric-sub{color:#2F5A0D}
 .ht-box.dash{border-style:dashed;background:var(--bg2)}
-.ht-big{font-size:21px;font-weight:700;margin:5px 0 2px}
+.ht-big{font-size:22px;font-weight:700;margin:5px 0 2px}
 .ht-win{background:var(--green-bg);border:1px solid #bbf7d0;color:#2F5A0D;border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.5}
-.ht-legend,.kb-head{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;font-size:12.5px}
+.ht-legend,.kb-head{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;font-size:13px}
 .ht-legend i,.kb-key i{display:inline-block;width:20px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .ht-legend i.dash,.kb-key i.dash{background:repeating-linear-gradient(90deg,#6b7280 0 5px,transparent 5px 8px)}
 .kb-key i.dash.dark{background:repeating-linear-gradient(90deg,#374151 0 6px,transparent 6px 9px)}
@@ -246,19 +248,19 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .ht-foot{display:flex;justify-content:flex-end}
 .ht-modal{max-width:560px}
 .ht-full{grid-column:1/-1}
-.ht-seg{display:flex;gap:4px;background:var(--bg3);border-radius:10px;padding:4px;margin-bottom:14px}
+.ht-seg{display:flex;gap:4px;background:var(--bg3);border-radius:12px;padding:4px;margin-bottom:14px}
 .ht-seg button{flex:1;border:none;background:transparent;border-radius:8px;font:inherit;font-size:13px;font-weight:600;color:var(--text2);min-height:38px;cursor:pointer}
 .ht-seg button.on{background:var(--bg2);color:var(--text);box-shadow:0 1px 3px rgba(17,24,39,.15)}
 .ht-seg.sm{margin:0;padding:3px}
 .ht-seg.sm button{font-size:12px;min-height:34px;padding:0 12px;flex:0 1 auto}
-.ht-need{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px dashed var(--border2);border-radius:var(--radius);background:var(--bg);font-size:15px}
+.ht-need{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px dashed var(--border2);border-radius:var(--radius);background:var(--bg);font-size:16px}
 .ht-box.bad{border-color:#fca5a5;background:var(--red-bg)}
-.ht-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.45;cursor:pointer}
+.ht-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.45;cursor:pointer}
 .ht-opt input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0}
 .ht-opt:has(input:checked){border-color:var(--blue);background:var(--blue-bg)}
 .ht-chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;cursor:pointer;margin:10px 0 0}
 .ht-chk input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0}
-.ht-prev{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:6px 14px;margin-top:4px}
+.ht-prev{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:6px 14px;margin-top:4px}
 .ht-prev:empty{display:none}
 .ht-prev .bbc-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 0;font-size:13px}
 .ht-prev-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0}
@@ -274,10 +276,10 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .dash-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:16px}
 .dash-duo>*{min-width:0}
 .kb-card{margin-bottom:16px;display:flex;flex-direction:column;gap:10px}
-.kb-head b{font-size:13.5px}
+.kb-head b{font-size:14px}
 .kb-vs{font-size:13px;line-height:1.7;margin-top:6px}
 .kb-spark{width:100%;height:80px;display:block;margin:8px 0 6px}
-.kb-vs-row{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12.5px}
+.kb-vs-row{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px}
 .dv-card{margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
 .dv-card .metric-grid{margin-bottom:0}
 .kn-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.45}
@@ -287,7 +289,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bk-warn{background:var(--amber-bg);border:1px solid #fcd34d;color:#7A4A06;border-radius:8px;padding:8px 12px;font-size:13px}
 .bk-ok{font-size:13px;color:var(--text2)}
 .bk-pills{display:flex;flex-wrap:wrap;gap:6px}
-.bk-pill{font-size:12.5px;padding:4px 10px;border-radius:20px;background:var(--bg3)}
+.bk-pill{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--bg3)}
 .bk-danger{background:var(--red);border-color:var(--red);color:#fff}
 .btn-jual{padding:3px 8px;font-size:11px;font-weight:600;color:var(--red);border-color:#fca5a5;background:var(--bg2)}
 .btn-jual:hover:not(:disabled){background:var(--red-bg)}
@@ -295,6 +297,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 /* ── dana darurat: pemakaian & isi ulang ── */
 .sp-net td.r{text-align:right;white-space:nowrap}
 .sp-net tr.bb-muted td{color:var(--text2)}
+.sp-net td:first-child{white-space:normal}
 .dd-acts{display:flex;gap:8px;flex-wrap:wrap}
 .dd-card{margin-bottom:12px;display:flex;flex-direction:column;gap:12px}
 .dd-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;align-items:center}
@@ -304,17 +307,17 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .dd-pn{display:flex;flex-direction:column;gap:2px}
 .dd-pn b{font-size:18px}
 .dd-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--text2)}
-.dd-chip{border:1px solid var(--border2);background:var(--bg2);border-radius:16px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;color:var(--text);min-height:32px}
+.dd-chip{border:1px solid var(--border2);background:var(--bg2);border-radius:20px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer;color:var(--text);min-height:32px}
 .dd-chip.on{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);font-weight:600}
 .dd-empty{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px}
 .dd-badge-p{background:var(--red-bg);color:var(--red)}
 .dd-badge-i{background:var(--green-bg);color:var(--green)}
 .dd-amt-p{color:var(--red);font-weight:600;white-space:nowrap}
 .dd-amt-i{color:var(--green);font-weight:600;white-space:nowrap}
-.dd-kat{font-size:12.5px;color:var(--text2)}
+.dd-kat{font-size:13px;color:var(--text2)}
 .dd-hist{margin-bottom:8px}
 .dd-hist summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0 10px}
-.bb-dd{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.55}
+.bb-dd{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.55}
 .bb-dd-t{flex:1 1 300px;min-width:0}
 .bb-dd-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ht-prev-row b{white-space:nowrap}
@@ -325,7 +328,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .hte-form:not([data-cara="sekaligus"]) .hte-skg{display:none!important}
 @media(max-width:640px){
   .ht-head .btn{flex:1 1 auto}
-  .ht-big{font-size:19px}
+  .ht-big{font-size:18px}
   .dash-duo{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:640px){
@@ -337,8 +340,8 @@ td.kode-cell{padding-left:6px;padding-right:4px}
   .bb-ihead{display:none}
   .bb-irow{grid-template-columns:62px auto minmax(0,1fr) auto;grid-template-areas:"tg n n po" "tg v p po";gap:1px 8px}
   .bb-i-tg{grid-area:tg}.bb-i-n{grid-area:n;min-width:0}.bb-i-po{grid-area:po}
-  .bb-items .bb-i-v{grid-area:v;text-align:left;font-size:11.5px}
-  .bb-items .bb-i-p{grid-area:p;text-align:left;font-size:11.5px}
+  .bb-items .bb-i-v{grid-area:v;text-align:left;font-size:12px}
+  .bb-items .bb-i-p{grid-area:p;text-align:left;font-size:12px}
   .bb-tgt{margin-left:0}
   .bb-tiles{grid-template-columns:1fr 1fr;gap:8px}
   .bb-tiles b{font-size:14px}
@@ -359,7 +362,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
   .rb-right{grid-area:r;flex-direction:row;align-items:center;justify-content:space-between;white-space:normal}
 }
 .alert-green{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0}
-.link-btn{border:none;background:none;padding:0;color:var(--blue);font-size:12.5px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.link-btn{border:none;background:none;padding:0;color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .set-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:16px 18px;margin-bottom:14px;max-width:560px}
 .set-title{font-size:14px;font-weight:600;margin-bottom:12px}
 .set-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border)}
@@ -367,11 +370,11 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .set-row span{color:var(--text2)}
 .set-row b{font-weight:600;text-align:right;word-break:break-all}
 .set-form .form-group{margin-bottom:12px}
-.set-check{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text2);margin:2px 0 14px;cursor:pointer}
+.set-check{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text2);margin:2px 0 14px;cursor:pointer}
 .set-check input{accent-color:var(--blue)}
-.set-sub{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12.5px;color:var(--text2)}
+.set-sub{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--text2)}
 .ex-all-row{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;background:var(--bg3);border-radius:var(--radius);cursor:pointer}
-.ex-group{font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px}
+.ex-group{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px}
 .ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 @media(max-width:480px){.ex-grid{grid-template-columns:1fr}}
 .ex-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;cursor:pointer;transition:border-color .15s,background .15s}
@@ -414,9 +417,9 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .header{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .header-left{display:flex;align-items:center;gap:12px}
 .header-logo{display:flex;align-items:center;gap:8px}
-.header-logo-icon{width:28px;height:28px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center}
+.header-logo-icon{width:28px;height:28px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center}
 .header-logo-icon svg{width:16px;height:16px}
-.logo-text{font-size:15px;font-weight:600}
+.logo-text{font-size:16px;font-weight:600}
 .user-pill{font-size:12px;color:var(--text2);background:var(--bg3);padding:3px 10px;border-radius:20px;border:1px solid var(--border)}
 .save-status{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px}
 .save-status.saved{color:var(--green)}
@@ -432,8 +435,8 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .sb-toggle{position:absolute;top:14px;right:-13px;width:26px;height:26px;border-radius:50%;border:1px solid var(--border2);background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);box-shadow:0 1px 3px rgba(0,0,0,.08);z-index:6;padding:0}
 .sb-toggle:hover{color:var(--blue);border-color:var(--blue)}
 .sb-toggle svg{width:14px;height:14px;transition:transform .2s}
-.sb-group{font-size:10.5px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;padding:16px 10px 6px;white-space:nowrap}
-.sb-item{display:flex;align-items:center;gap:11px;width:100%;padding:5px 8px;margin-bottom:2px;border:none;background:transparent;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--text2);cursor:pointer;text-align:left;white-space:nowrap;position:relative;transition:background .15s,color .15s}
+.sb-group{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;padding:16px 10px 6px;white-space:nowrap}
+.sb-item{display:flex;align-items:center;gap:11px;width:100%;padding:5px 8px;margin-bottom:2px;border:none;background:transparent;border-radius:12px;font-size:14px;font-weight:500;color:var(--text2);cursor:pointer;text-align:left;white-space:nowrap;position:relative;transition:background .15s,color .15s}
 .sb-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--t);color:var(--c);transition:background .15s,color .15s,box-shadow .15s}
 .sb-ico svg{width:17px;height:17px}
 .sb-item:hover{background:var(--bg3);color:var(--text)}
@@ -473,7 +476,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .fb-dates input:focus{outline:none}
 .fb-arrow{color:var(--text3);font-size:13px}
 .fb-presets{display:flex;gap:2px;background:var(--bg3);border-radius:20px;padding:3px}
-.fb-p{border:none;background:transparent;padding:5px 14px;border-radius:16px;font-size:12.5px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s}
+.fb-p{border:none;background:transparent;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s}
 .fb-p:hover{color:var(--text)}
 .fb-p.active{background:var(--bg2);color:var(--blue);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .fb-count{font-size:11px;font-weight:500;color:var(--text3);margin-left:6px}
@@ -490,7 +493,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 /* TABLE */
 .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 @media(max-width:640px){.section-header{flex-wrap:wrap;gap:8px}.section-header>div{flex-wrap:wrap}}
-.section-title{font-size:15px;font-weight:600}
+.section-title{font-size:16px;font-weight:600}
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius2);background:var(--bg2);margin-bottom:16px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead th{background:var(--bg3);padding:9px 8px;text-align:left;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);white-space:nowrap}
@@ -500,7 +503,7 @@ thead th:first-child,tbody td:first-child,tfoot td:first-child{padding-left:12px
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:var(--bg3)}
 .tr-total td{font-weight:600;background:var(--bg3)!important;border-top:2px solid var(--border2)}
-.cell-input{padding:5px 8px;border:1px solid var(--border2);border-radius:6px;font-size:12px;width:100px;color:var(--text);background:var(--bg2)}
+.cell-input{padding:5px 8px;border:1px solid var(--border2);border-radius:8px;font-size:12px;width:100px;color:var(--text);background:var(--bg2)}
 .cell-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,95,165,.1)}
 .cell-input::-webkit-outer-spin-button,.cell-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .cell-input[type=number]{-moz-appearance:textfield;appearance:textfield}
@@ -529,7 +532,7 @@ tbody tr:hover td{background:var(--bg3)}
 .legend-item{display:flex;align-items:center;gap:7px;font-size:12px;margin-bottom:6px}
 .al-wrap{flex:1 1 390px;min-width:0;overflow-x:auto}
 .al-tbl{width:100%;border-collapse:collapse;font-size:12px}
-.al-tbl thead th{background:none;padding:0 6px 6px;font-size:10px;letter-spacing:.4px;border-bottom:1px solid var(--border)}
+.al-tbl thead th{background:none;padding:0 6px 6px;font-size:11px;letter-spacing:.4px;border-bottom:1px solid var(--border)}
 .al-tbl tbody td,.al-tbl tfoot td{padding:5px 6px;border-bottom:1px solid var(--border);white-space:nowrap}
 .al-tbl tbody tr:hover td{background:none}
 .al-tbl td:first-child,.al-tbl th:first-child{padding-left:0}
@@ -548,14 +551,14 @@ tbody tr:hover td{background:var(--bg3)}
 /* KURS BAR */
 .kurs-bar{display:inline-flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:8px 14px;margin-bottom:14px}
 .kurs-label{font-size:12px;color:var(--text2)}
-.kurs-value{font-size:15px;font-weight:600;color:var(--blue)}
+.kurs-value{font-size:16px;font-weight:600;color:var(--blue)}
 
 /* SETUP FIREBASE PROMPT */
 .setup-card{background:var(--amber-bg);border:1px solid #fcd34d;border-radius:var(--radius2);padding:1.25rem;margin-bottom:16px}
 .setup-title{font-size:14px;font-weight:600;color:var(--amber);margin-bottom:8px}
 .setup-step{font-size:13px;color:var(--text);margin-bottom:6px;padding-left:16px;position:relative}
 .setup-step::before{content:attr(data-n);position:absolute;left:0;font-weight:600;color:var(--amber)}
-.setup-code{background:#fff;border:1px solid #fcd34d;border-radius:6px;padding:8px 12px;font-family:monospace;font-size:12px;color:var(--text);margin:6px 0;word-break:break-all}
+.setup-code{background:#fff;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;font-family:monospace;font-size:12px;color:var(--text);margin:6px 0;word-break:break-all}
 
 /* SPINNER */
 .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite;margin:40px auto}
@@ -575,7 +578,6 @@ tbody tr:hover td{background:var(--bg3)}
 }
 /* Cegah kartu melebar melewati layar HP (isi grid boleh menyusut, tabel tetap di-scroll di dalam kartu) */
 .dashboard-grid>*,.metric-grid>*,.chart-row>*{min-width:0}
-.metric-value{overflow-wrap:anywhere}
 @media(max-width:640px){
   .metric-grid[style*="repeat(4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
@@ -585,10 +587,10 @@ tbody tr:hover td{background:var(--bg3)}
 #root{position:relative;z-index:2}
 .splash{position:fixed;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 42%,#14325c 0%,#0b1630 42%,#070b16 100%);color:#fff}
 .splash-in{display:flex;flex-direction:column;align-items:center;gap:10px}
-.splash-logo{width:58px;height:58px;border-radius:16px;background:#185FA5;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 40px rgba(24,95,165,.45)}
+.splash-logo{width:58px;height:58px;border-radius:20px;background:#185FA5;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 40px rgba(24,95,165,.45)}
 .splash-logo svg{width:30px;height:30px}
-.splash-name{font-size:19px;font-weight:600;letter-spacing:.2px;margin-top:6px}
-.splash-sub{font-size:11.5px;color:rgba(255,255,255,.55);letter-spacing:.6px;text-transform:uppercase}
+.splash-name{font-size:18px;font-weight:600;letter-spacing:.2px;margin-top:6px}
+.splash-sub{font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.6px;text-transform:uppercase}
 .motion .splash-logo{animation:spLogo .7s cubic-bezier(.2,.8,.2,1) both}
 .motion .splash-logo polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw .9s .25s cubic-bezier(.6,0,.2,1) forwards}
 .motion .splash-name{animation:mIn .6s .45s cubic-bezier(.2,.75,.25,1) both}
@@ -621,7 +623,7 @@ tbody tr:hover td{background:var(--bg3)}
 /* penanda menu yang bergeser */
 .sb-scroll{position:relative}
 .sb-scroll .sb-item{z-index:1}
-.sb-ind{position:absolute;left:10px;right:10px;top:0;height:40px;border-radius:10px;background:var(--bg3);pointer-events:none;z-index:0;opacity:0}
+.sb-ind{position:absolute;left:10px;right:10px;top:0;height:40px;border-radius:12px;background:var(--bg3);pointer-events:none;z-index:0;opacity:0}
 .sb-ind::before{content:'';position:absolute;left:-10px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--ic,var(--blue))}
 .sb-ind.on{opacity:1}
 .motion .sb-ind.anim{transition:transform .42s cubic-bezier(.3,.85,.25,1),height .3s ease,opacity .2s ease}
@@ -634,7 +636,7 @@ tbody tr:hover td{background:var(--bg3)}
 @media(min-width:769px){ .sb-collapsed .sb-ind{left:8px;right:8px} .sb-collapsed .sb-ind::before{left:-8px} }
 
 /* label menu saat sidebar diciutkan */
-.sb-tip{position:fixed;z-index:60;transform:translate(0,-50%);background:#111827;color:#fff;font-size:12px;font-weight:500;padding:5px 10px;border-radius:7px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s ease,transform .12s ease;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.sb-tip{position:fixed;z-index:60;transform:translate(0,-50%);background:#111827;color:#fff;font-size:12px;font-weight:500;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s ease,transform .12s ease;box-shadow:0 6px 18px rgba(0,0,0,.18)}
 .sb-tip::before{content:'';position:absolute;left:-4px;top:50%;width:8px;height:8px;background:#111827;transform:translateY(-50%) rotate(45deg);border-radius:1px}
 .sb-tip.on{opacity:1;transform:translate(3px,-50%)}
 
@@ -651,6 +653,176 @@ tbody tr:hover td{background:var(--bg3)}
 .set-switch .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .22s cubic-bezier(.3,.8,.3,1)}
 .set-switch .sw.on{background:var(--blue)}
 .set-switch .sw.on::after{transform:translateX(18px)}
+
+/* ══ RAPIKAN TAMPILAN (Des 2026) ══════════════════════════════
+   Skala huruf: 11 · 12 · 13 · 14 · 16 · 18 · 22 px. Sudut: 8 (tombol, isian) · 12 (kartu) · 20 (pil). */
+
+/* angka di kartu tidak boleh patah baris; ukurannya menyesuaikan lebar kartu */
+.metric-card{container-type:inline-size}
+.metric-value{overflow-wrap:normal;white-space:nowrap;font-size:18px;font-size:clamp(13px,10.5cqi,18px)}
+.metric-sub{line-height:1.45}
+
+/* menu samping lebih rapat supaya semua menu (termasuk Laporan) muat di layar laptop */
+.sb-scroll{padding:8px 10px 10px;background:linear-gradient(rgba(255,255,255,0),var(--bg2) 70%) center bottom/100% 28px no-repeat local,radial-gradient(farthest-side at 50% 100%,rgba(15,23,42,.14),rgba(15,23,42,0)) center bottom/100% 10px no-repeat scroll,var(--bg2)}
+.sb-group{padding:10px 10px 3px}
+.sb-item{padding:2px 8px;margin-bottom:1px}
+.sb-ico{width:28px;height:28px}
+.sb-ico svg{width:16px;height:16px}
+.sb-footer{padding:6px 10px}
+
+/* ringkasan 3–4 kartu di halaman aset: di HP jadi daftar baris (label kiri, angka kanan) */
+@media(max-width:640px){
+  .metric-grid[style*="repeat(3"],.metric-grid[style*="repeat(4"]{grid-template-columns:1fr!important;gap:0;border:1px solid var(--border);border-radius:12px;background:var(--bg2);overflow:hidden}
+  .metric-grid[style*="repeat(3"] .metric-card,.metric-grid[style*="repeat(4"] .metric-card{display:flex;align-items:center;justify-content:space-between;gap:12px;border:none;border-radius:0;border-bottom:1px solid var(--border);padding:11px 14px;container-type:normal}
+  .metric-grid[style*="repeat(3"] .metric-card:last-child,.metric-grid[style*="repeat(4"] .metric-card:last-child{border-bottom:none}
+  .metric-grid[style*="repeat(3"] .metric-label,.metric-grid[style*="repeat(4"] .metric-label{margin:0}
+  .metric-grid[style*="repeat(3"] .metric-value,.metric-grid[style*="repeat(4"] .metric-value{font-size:16px}
+  .motion .metric-grid[style*="repeat(3"] .metric-card:hover,.motion .metric-grid[style*="repeat(4"] .metric-card:hover{transform:none;box-shadow:none}
+}
+
+/* tombol & isian lebih mudah disentuh di HP */
+@media(max-width:640px){
+  .btn{min-height:40px}
+  .btn-sm{min-height:38px;padding:7px 12px}
+  .btn-icon,.btn-icon-edit{min-width:40px;min-height:38px}
+  .btn-jual{min-height:36px;padding:6px 12px}
+  .link-btn{padding:8px 2px;margin:-8px -2px}
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select{min-height:40px}
+  .cell-input{min-height:36px}
+  .pos-pill{line-height:24px;padding:0 10px;font-size:12px}
+  .ht-seg button{min-height:42px}
+  .fb-p{padding:8px 14px}
+  .dd-chip{min-height:38px}
+  .ce{min-height:34px;padding:7px 8px;margin:-7px -8px}
+  .pos-pill{line-height:28px}
+  .bb-tg{min-height:34px;padding:6px 12px}
+  .kurs-chip{min-height:36px}
+  .fb-p{min-height:36px}
+}
+
+/* Dashboard: kelompok kartu, kurs kecil di judul kelompok */
+.dash-head{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:2px 0 8px}
+.dash-h{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.dash-hs{font-size:12px;color:var(--text3)}
+.kurs-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--bg2);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer;min-height:32px}
+.kurs-chip b{color:var(--blue);font-weight:600;font-variant-numeric:tabular-nums}
+.kurs-chip:hover{border-color:var(--blue);color:var(--text)}
+.dash-pos.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dash-pos.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.dash-pos.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .dash-pos.n3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash-pos.n3 .metric-card:first-child{grid-column:1/-1}
+}
+.dash-alok,.dash-div{margin-bottom:16px}
+.dash-div .kb-key b{margin-left:6px}
+.dash-alok .donut-wrap{gap:20px}
+.al-tbl .al-nilai{font-weight:600}
+.dash-hold{margin-bottom:16px;padding:0}
+.dash-hold>summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;cursor:pointer;list-style:none}
+.dash-hold>summary::-webkit-details-marker{display:none}
+.dash-hold>summary::before{content:'';width:8px;height:8px;border-right:2px solid var(--text2);border-bottom:2px solid var(--text2);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.dash-hold[open]>summary::before{transform:rotate(45deg)}
+.dash-hold>summary .donut-title{margin:0}
+.dash-hold>:not(summary){margin-left:16px;margin-right:16px}
+.dash-hold>.btn{margin-bottom:16px}
+/* kelompok kartu yang di HP jadi daftar baris */
+@media(max-width:640px){
+  .metric-grid.mg-rows{grid-template-columns:1fr!important;gap:0;border:1px solid var(--border);border-radius:12px;background:var(--bg2);overflow:hidden}
+  .mg-rows .metric-card{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;border:none;border-radius:0;border-bottom:1px solid var(--border);padding:11px 14px;container-type:normal}
+  .mg-rows .metric-card:last-child{border-bottom:none}
+  .mg-rows .metric-label{margin:0}
+  .mg-rows .metric-value{font-size:16px}
+  .mg-rows .metric-sub{flex-basis:100%;text-align:right;margin:0}
+  .motion .mg-rows .metric-card:hover{transform:none;box-shadow:none}
+}
+
+/* Target Alokasi: skala sama per kelompok, pita = rentang target */
+.ta-row{margin-bottom:14px}
+.ta-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;margin-bottom:6px}
+.ta-r{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ta-ket{font-size:12px}
+.ta-tgt{font-size:12px;color:var(--text2)}
+.ta-edit{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px}
+.ta-edit input{width:48px;padding:4px 6px;font-size:12px;border:1px solid var(--border2);border-radius:8px}
+.ta-track{position:relative;height:10px;background:var(--bg3);border-radius:5px}
+.ta-band{position:absolute;top:0;bottom:0;background:#d8ecc9;border-radius:5px}
+.ta-fill{position:absolute;left:0;top:3px;height:4px;border-radius:2px;opacity:.9;transform-origin:left center}
+.ta-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);transform:translate(-50%,-50%)}
+.ta-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin:-6px 0 4px}
+.ta-sub{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin:18px 0 10px}
+.ta-sub span{text-transform:none;letter-spacing:0;font-weight:400;color:var(--text3)}
+.ta-legend{display:flex;gap:12px;font-size:12px;font-weight:400;color:var(--text2);margin-right:auto}
+.ta-legend i{display:inline-block;vertical-align:-1px;margin-right:5px}
+.lg-band{width:18px;height:10px;border-radius:5px;background:#d8ecc9}
+.lg-dot{width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+
+/* Beli Bulanan: dana & daftar belanja di atas, pengaturan dilipat */
+.bb-warnline{background:var(--amber-bg);border:1px solid #fcd34d;color:#7A4A06;border-radius:12px;padding:9px 14px;font-size:13px;line-height:1.5;margin-bottom:10px}
+.bb-dana .bb-grid{grid-template-columns:minmax(0,320px)}
+
+/* teks kecil di tabel (selisih harga wajar, sisa hari) tetap terbaca */
+td small{font-size:11px}
+
+/* tanggal & angka di tabel */
+.td-tgl{font-size:12px;color:var(--text2);white-space:nowrap}
+.td-num{font-size:12px}
+/* angka yang bisa diklik untuk diubah (pengganti kotak isian di tabel) */
+.ce{border:1px solid transparent;background:transparent;border-radius:8px;padding:4px 8px;margin:-4px -8px;font-size:13px;color:var(--text);cursor:text;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;text-decoration:underline dotted var(--border2);text-underline-offset:4px;transition:background .12s,border-color .12s}
+.ce:hover,.ce:focus-visible{border-color:var(--border2);background:var(--bg2);text-decoration-color:transparent;outline:none}
+.ce-ph{color:var(--text3);font-style:italic}
+.ce-ro{font-variant-numeric:tabular-nums}
+.ce-in{min-width:76px}
+.ce-range{display:flex;align-items:center;gap:8px}
+.ce-range>span{color:var(--text3)}
+/* menu aksi per baris */
+.td-act{text-align:right;width:1%}
+.row-more{min-width:36px;padding:3px 10px;font-size:16px;line-height:1.2;letter-spacing:1px;color:var(--text2)}
+.row-more[aria-expanded="true"]{background:var(--bg3);color:var(--text)}
+.row-menu{position:fixed;z-index:120;min-width:150px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.16);padding:6px;display:flex;flex-direction:column}
+.row-menu button{border:none;background:none;text-align:left;font-size:13px;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--text)}
+.row-menu button:hover,.row-menu button:focus-visible{background:var(--bg3);outline:none}
+.row-menu .rm-del{color:var(--red)}
+.row-menu button:disabled{opacity:.45;cursor:not-allowed}
+
+/* tabel Saham BEI & US di HP: satu kartu per kode */
+@media(max-width:640px){
+  .table-wrap:has(>table.rt){border:none;background:transparent;overflow:visible}
+  table.rt,table.rt tbody,table.rt tfoot{display:block}
+  table.rt thead{display:none}
+  table.rt tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  table.rt td{display:block;padding:0!important;border:none!important;white-space:normal;background:none!important;font-size:13px;min-width:0}
+  table.rt td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+  table.rt .c-kode{grid-area:kode;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  table.rt .c-kode b{display:inline;font-size:16px}
+  table.rt .c-kode .pos-pill{margin-top:0}
+  table.rt .c-act{grid-area:act;text-align:right;align-self:start}
+  table.rt .c-kat{grid-area:kat;align-self:center}
+  table.rt .c-st{grid-area:st;text-align:right!important}
+  table.rt .c-nilai{grid-area:nilai}
+  table.rt .c-pl{grid-area:pl}
+  table.rt .c-pct{grid-area:pct}
+  table.rt .c-lot{grid-area:lot}
+  table.rt .c-beli{grid-area:beli}
+  table.rt .c-kini{grid-area:kini}
+  table.rt .c-modal{grid-area:modal}
+  table.rt .c-wajar{grid-area:wajar}
+  table.rt .c-tgl{grid-area:tgl;font-size:12px}
+  table.rt .c-tgl::before{display:inline!important;margin-right:6px}
+  table.rt .c-tot{grid-area:tot;font-size:13px}
+  table.rt .c-x{display:none!important}
+  table.rt .td-num{font-size:13px}
+  table.rt .pos-empty{grid-column:1/-1}
+  table.rt tbody tr:hover td{background:none}
+  table.rt tfoot tr{background:var(--bg3);border-color:var(--border2)}
+  table.rt tfoot tr{grid-template-areas:"tot tot tot" "nilai pl pct" "modal . ."}
+  .rt-saham tbody tr{grid-template-areas:"kode kode act" "nilai pl pct" "lot beli kini" "modal wajar wajar" "kat st tgl"}
+  .rt-saham .c-tgl{text-align:right}
+  .rt-saham .c-tgl::before{display:block!important;margin:0 0 2px}
+  .rt-saham .c-st{text-align:left!important;align-self:center}
+  .rt-etf tbody tr{grid-template-areas:"kode kode act" "nilai pl pct" "lot beli kini" "modal tgl tgl"}
+  .rt-etf .c-tgl::before{display:block!important;margin:0 0 2px}
+}
 </style>
 </head>
 <body>
@@ -941,6 +1113,9 @@ const Rp = n => (n==null||isNaN(n)) ? '-' : (APP.privacy ? 'Rp '+MASK : 'Rp ' + 
 const Usd = (n, d=2) => APP.privacy ? '$'+MASK : '$' + F(n, d);
 const Q = v => APP.privacy ? '•••' : v; // jumlah lot/unit/gram/koin
 const Pct = n => n==null ? '-' : (n>=0?'+':'') + F(n*100,2) + '%';
+// tanggal tampil seperti "7 Okt 2025" (data tetap disimpan YYYY-MM-DD); desimal ala Indonesia tanpa nol berlebih
+const tglID = t => t ? esc(bbTgl(t)) : '–';
+const Fd = (v, d = 3) => new Intl.NumberFormat('id-ID', {maximumFractionDigits: d}).format(+v || 0);
 const Cls = n => n > 0 ? 'pos' : n < 0 ? 'neg' : '';
 
 // ── CALCULATIONS ──────────────────────────────────────────
@@ -1101,36 +1276,36 @@ function vLogin() {
   </div></div>`;
 }
 
-function taRow(id, label, pctNow, min, max, editing, dotColor) {
+// Satu baris target alokasi. Semua baris dalam satu kelompok memakai skala yang sama (scale = % di ujung kanan),
+// rentang target tampil sebagai pita hijau muda, posisi sekarang sebagai batang + titik.
+function taRow(id, label, pctNow, min, max, editing, dotColor, scale) {
   const inRange = pctNow >= min && pctNow <= max;
   const below = pctNow < min;
   const color = inRange ? 'var(--green)' : (below ? 'var(--amber)' : 'var(--red)');
-  // Skala bar dibuat relatif terhadap target (bukan 0-100% mutlak), supaya band kecil seperti 5-10% tetap kelihatan jelas.
-  const scale = Math.max(max * 1.4, pctNow * 1.15, 1);
-  const barPct = Math.max(0, Math.min(100, (pctNow/scale)*100));
-  const markMin = Math.max(0, Math.min(100, (min/scale)*100));
-  const markMax = Math.max(0, Math.min(100, (max/scale)*100));
+  const sc = scale || 100;
+  const pos = v => Math.max(0, Math.min(100, v / sc * 100));
   const dotHtml = dotColor ? `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${dotColor};margin-right:6px"></span>` : '';
+  const ket = inRange ? 'dalam target' : below ? `kurang ${F(min - pctNow, 1)}%` : `lebih ${F(pctNow - max, 1)}%`;
   const editHtml = editing
-    ? `<span style="font-size:11px;color:var(--text2);display:flex;align-items:center;gap:4px">Target
-        <input id="ta_${id}_min" type="number" value="${min}" style="width:44px;padding:2px 4px;font-size:11px;border:1px solid var(--border2);border-radius:4px">–
-        <input id="ta_${id}_max" type="number" value="${max}" style="width:44px;padding:2px 4px;font-size:11px;border:1px solid var(--border2);border-radius:4px">%</span>`
-    : `<span style="font-size:11px;color:var(--text2)">Target ${min===max?min:min+'–'+max}%</span>`;
-  return `<div style="margin-bottom:12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:3px">
-      <span>${dotHtml}${label}</span>
-      <div style="display:flex;align-items:center;gap:8px">
-        <span style="font-weight:600;color:${color}">${pctNow.toFixed(1)}%</span>
-        ${editHtml}
-      </div>
+    ? `<span class="ta-edit">Target
+        <input id="ta_${id}_min" type="number" value="${min}" aria-label="Target minimum ${esc(label)}">–
+        <input id="ta_${id}_max" type="number" value="${max}" aria-label="Target maksimum ${esc(label)}">%</span>`
+    : `<span class="ta-tgt">target ${min===max?min:min+'–'+max}%</span>`;
+  return `<div class="ta-row">
+    <div class="ta-top">
+      <span class="ta-l">${dotHtml}${label}</span>
+      <span class="ta-r"><b style="color:${color}">${F(pctNow,1)}%</b>${editing ? '' : `<span class="ta-ket" style="color:${inRange ? 'var(--text2)' : color}">${ket}</span>`}${editHtml}</span>
     </div>
-    <div class="progress-bar" style="position:relative;overflow:visible">
-      <div class="progress-fill" style="width:${barPct}%;background:${color}"></div>
-      <div style="position:absolute;top:-2px;left:${markMin}%;width:1px;height:10px;background:var(--text2);opacity:.6"></div>
-      <div style="position:absolute;top:-2px;left:${markMax}%;width:1px;height:10px;background:var(--text2);opacity:.6"></div>
+    <div class="ta-track" role="img" aria-label="${esc(label)} ${F(pctNow,1)} persen, target ${min} sampai ${max} persen">
+      <span class="ta-band" style="left:${pos(min).toFixed(2)}%;width:${Math.max(.8, pos(max) - pos(min)).toFixed(2)}%"></span>
+      <span class="ta-fill m-bar" style="width:${pos(pctNow).toFixed(2)}%;background:${color}"></span>
+      <span class="ta-dot" style="left:${pos(pctNow).toFixed(2)}%;background:${color}"></span>
     </div>
   </div>`;
 }
+// skala bersama: kelipatan 10% di atas nilai/target terbesar
+const taScale = rows => Math.max(10, Math.ceil(Math.max(...rows.map(r => Math.max(r.max, r.pct))) * 1.08 / 10) * 10);
+const taAxis = sc => `<div class="ta-axis"><span>0%</span><span>${F(sc / 2)}%</span><span>${F(sc)}%</span></div>`;
 
 function toggleTaEdit() { APP.taEditing = !APP.taEditing; render(); }
 
@@ -1166,11 +1341,9 @@ function vTargetAlokasi(tot, ts, te, tem, tb) {
     obligasi: tObligasi(),
   };
   const tot6 = Object.values(kelasVals).reduce((a,v)=>a+v, 0) || tot || 1;
-  const kelasRows = Object.keys(DEFAULT_TARGET.kelas).map(k => {
-    const val = kelasVals[k] || 0;
-    const pct = tot6 > 0 ? (val/tot6*100) : 0;
-    return taRow('kelas_'+k, T.kelas[k].label, pct, T.kelas[k].min, T.kelas[k].max, editing);
-  }).join('');
+  const kelasData = Object.keys(DEFAULT_TARGET.kelas).map(k => ({k, pct: tot6 > 0 ? ((kelasVals[k] || 0)/tot6*100) : 0, min: +T.kelas[k].min || 0, max: +T.kelas[k].max || 0}));
+  const scK = taScale(kelasData);
+  const kelasRows = kelasData.map(r => taRow('kelas_'+r.k, T.kelas[r.k].label, r.pct, r.min, r.max, editing, null, scK)).join('');
 
   // Sub-kategori saham BEI, dihitung terhadap total investasi (bukan terhadap total saham saja)
   const sahamByKat = {};
@@ -1178,11 +1351,9 @@ function vTargetAlokasi(tot, ts, te, tem, tb) {
     const k = s.kategori || 'menengah';
     sahamByKat[k] = (sahamByKat[k]||0) + s.v;
   });
-  const subRows = Object.keys(DEFAULT_TARGET.sahamKategori).map(k => {
-    const val = sahamByKat[k] || 0;
-    const pct = tot > 0 ? (val/tot*100) : 0;
-    return taRow('sub_'+k, T.sahamKategori[k].label, pct, T.sahamKategori[k].min, T.sahamKategori[k].max, editing);
-  }).join('');
+  const subData = Object.keys(DEFAULT_TARGET.sahamKategori).map(k => ({k, pct: tot > 0 ? ((sahamByKat[k] || 0)/tot*100) : 0, min: +T.sahamKategori[k].min || 0, max: +T.sahamKategori[k].max || 0}));
+  const scS = taScale(subData);
+  const subRows = subData.map(r => taRow('sub_'+r.k, T.sahamKategori[r.k].label, r.pct, r.min, r.max, editing, null, scS)).join('');
 
   // Saran alokasi setoran bulanan untuk sub-kategori saham
   let saran = '';
@@ -1193,7 +1364,7 @@ function vTargetAlokasi(tot, ts, te, tem, tb) {
       return {k, label:T.sahamKategori[k].label, gap: T.sahamKategori[k].min - pct};
     }).sort((a,b) => b.gap - a.gap);
     if (gaps[0].gap > 0.1) {
-      saran = `💡 Setoran bulanan ke saham BEI bulan ini paling pas diarahkan ke kategori <b>${gaps[0].label}</b> — masih ${gaps[0].gap.toFixed(1)}% di bawah target minimum.`;
+      saran = `💡 Setoran bulanan ke saham BEI bulan ini paling pas diarahkan ke kategori <b>${gaps[0].label}</b> — masih ${F(gaps[0].gap,1)}% di bawah target minimum.`;
     } else {
       saran = `💡 Semua kategori saham BEI sudah berada dalam rentang target. Setoran bulan ini bebas dialokasikan sesuai keputusan sendiri, atau prioritaskan kategori dengan gap terkecil.`;
     }
@@ -1203,15 +1374,18 @@ function vTargetAlokasi(tot, ts, te, tem, tb) {
 
   return `
   <div class="donut-container" style="margin-bottom:16px">
-    <div class="donut-title" style="display:flex;justify-content:space-between;align-items:center">
+    <div class="donut-title" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <span>🎯 Target Alokasi</span>
+      <span class="ta-legend"><span><i class="lg-band"></i>rentang target</span><span><i class="lg-dot"></i>posisi sekarang</span></span>
       ${editing
         ? `<div style="display:flex;gap:6px"><button class="btn btn-sm" onclick="toggleTaEdit()">Batal</button><button class="btn btn-sm btn-primary" onclick="saveTargetAlokasi()">💾 Simpan</button></div>`
         : `<button class="btn btn-sm" onclick="toggleTaEdit()">✏️ Atur Target</button>`}
     </div>
     ${kelasRows}
-    <div style="font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin:14px 0 10px">Sub-kategori Saham BEI</div>
+    ${taAxis(scK)}
+    <div class="ta-sub">Sub-kategori Saham BEI <span>(% dari total investasi)</span></div>
     ${subRows}
+    ${taAxis(scS)}
     <div style="font-size:12px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">${saran}</div>
   </div>`;
 }
@@ -1235,6 +1409,7 @@ function vDash() {
     const m = modalKelas[i], pl = v - m, ada = m > 0 || v > 0;
     return `<tr${ada?'':' class="al-empty"'}>
       <td><span class="legend-dot" style="background:${c}"></span>${l}</td>
+      <td class="al-num al-nilai">${ada?Rp(R(v)):'–'}</td>
       <td class="al-num"><b>${tot>0?F(v/tot*100,1)+'%':'-'}</b></td>
       <td class="al-num ${ada?Cls(pl):''}">${ada?Rp(R(pl)):'–'}</td>
       <td class="al-num ${ada?Cls(pl):''}">${m>0?sPct(pl/m*100):'–'}</td>
@@ -1249,9 +1424,7 @@ function vDash() {
     cum+=p;
   });
 
-  // ── Dividen chart data ─────────────────────────────────
-  const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
-
+  // ── data dividen per bulan (grafik di Dashboard) ───────
   // Cari tahun terakhir yang ada data dividen
   function latestYear(arr) {
     if (!arr || !arr.length) return new Date().getFullYear();
@@ -1271,119 +1444,86 @@ function vDash() {
     return map;
   }
 
-  const divBeiMonthly = monthlyDiv(APP.data.divBei, 'bruto', 1, yearBei);
-  const divEtfMonthly = monthlyDiv(APP.data.divEtf, 'bruto', APP.data.kurs||17800, yearEtf);
-
-  function barChart(monthly, title, color, year) {
-    const max = Math.max(...monthly, 1);
-    const W = 560, H = 160, PAD_L = 70, PAD_R = 16, PAD_TOP = 28, PAD_BOT = 36;
-    const chartW = W - PAD_L - PAD_R;
-    const chartH = H - PAD_TOP - PAD_BOT;
-    const barW = Math.floor(chartW / 12 * 0.55);
-    const gap = chartW / 12;
-
-    // y-axis labels (3 ticks)
-    const ticks = [0, Math.round(max/2), max];
-    const yLines = ticks.map(t => {
-      const y = PAD_TOP + chartH - (t/max)*chartH;
-      return `<line x1="${PAD_L}" y1="${y}" x2="${W-PAD_R}" y2="${y}" stroke="#e5e7eb" stroke-width="1"/>
-              <text x="${PAD_L-6}" y="${y+4}" text-anchor="end" font-size="9" fill="#9ca3af">${APP.privacy?'•••':(t>=1000?F(t/1000,0)+'rb':F(t))}</text>`;
-    }).join('');
-
-    const bars = monthly.map((v, i) => {
-      const x = PAD_L + gap*i + gap/2 - barW/2;
-      const bh = max > 0 ? (v/max)*chartH : 0;
-      const y = PAD_TOP + chartH - bh;
-      const label = (v > 0 && !APP.privacy) ? `<text class="m-coltxt" style="--i:${i*35}ms" x="${x+barW/2}" y="${y-4}" text-anchor="middle" font-size="8" fill="${color}" font-weight="600">${v>=1000?F(v/1000,1)+'rb':F(v)}</text>` : '';
-      return `<rect class="m-col" style="--i:${i*35}ms" x="${x}" y="${y}" width="${barW}" height="${bh}" rx="2" fill="${color}" opacity="0.85"/>
-              ${label}
-              <text x="${PAD_L+gap*i+gap/2}" y="${PAD_TOP+chartH+14}" text-anchor="middle" font-size="9" fill="#6b7280">${MONTHS[i]}</text>`;
-    }).join('');
-
-    return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px;margin-bottom:12px">
-      <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">${title} ${year}</div>
-      <div style="overflow-x:auto">
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:320px;display:block">
-        ${yLines}
-        ${bars}
-        <line x1="${PAD_L}" y1="${PAD_TOP}" x2="${PAD_L}" y2="${PAD_TOP+chartH}" stroke="#d1d5db" stroke-width="1"/>
-        <line x1="${PAD_L}" y1="${PAD_TOP+chartH}" x2="${W-PAD_R}" y2="${PAD_TOP+chartH}" stroke="#d1d5db" stroke-width="1"/>
-      </svg>
-      </div>
-    </div>`;
-  }
-
   const hut = htTotalSisa(), net = invBersih(), jlY = jlYtd(), jlU = jlY.reduce((a,x)=>a+(+x.untung||0),0), dds = ddStatus();
   const duo = [vKonsenDash(), vKbDash()].filter(Boolean);
+  const yr = Math.max(yearBei, yearEtf);
+  const nPos = hut > 0 ? 4 : 3;
+  // pratinjau holding bertanda Hold (dilipat supaya Dashboard tidak terlalu panjang)
+  const holdRows = (() => {
+    const holdSaham = cSaham().filter(isHold).map(s=>({kode:s.kode,tipe:'BEI',lotUnit:s.lot,m:s.m,v:s.v,pl:s.pl,pct:s.pct}));
+    const holdEtf = cEtf().filter(isHold).map(e=>({kode:e.kode,tipe:'ETF',lotUnit:e.unit,m:e.mi,v:e.vi,pl:e.pl,pct:e.pct}));
+    let combined = [...holdSaham, ...holdEtf].slice(0,6);
+    if (!combined.length) combined = cSaham().slice(0,6).map(s=>({kode:s.kode,tipe:'BEI',lotUnit:s.lot,m:s.m,v:s.v,pl:s.pl,pct:s.pct}));
+    return combined;
+  })();
   return `
   ${vSetupBanner()}
   ${vBackupBanner()}
-  <div class="kurs-bar">
-    <span class="kurs-label">Kurs USD/IDR</span>
-    <span class="kurs-value">Rp ${F(APP.data.kurs)}</span>
-    <button class="btn btn-sm" onclick="openModal('kurs')">✏️ Update</button>
-  </div>
-  <div class="metric-grid dash-metrics">
-    <div class="metric-card"><div class="metric-label">Total Investasi</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">6 aset aktif</div></div>
-    <div class="metric-card"><div class="metric-label">Dana Darurat</div><div class="metric-value">${Rp(R(td))}</div><div class="metric-sub">${dds.kurang > 0 ? `<span class="neg">perlu diisi ulang ${Rp(R(dds.kurang))}</span>` : 'Liquid · tidak untuk bayar hutang'}</div></div>
+  <div class="dash-head"><span class="dash-h">Posisi keuangan</span><span class="ht-gap"></span>
+    <button class="kurs-chip" onclick="openModal('kurs')" title="Ubah kurs USD/IDR">Kurs USD <b>Rp ${F(APP.data.kurs)}</b><span aria-hidden="true">✏️</span></button></div>
+  <div class="metric-grid dash-metrics dash-pos n${nPos}">
+    <div class="metric-card"><div class="metric-label">Total Investasi</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">6 kelas aset</div></div>
+    <div class="metric-card"><div class="metric-label">Dana Darurat</div><div class="metric-value">${Rp(R(td))}</div><div class="metric-sub">${dds.kurang > 0 ? `<span class="neg">perlu diisi ulang ${Rp(R(dds.kurang))}</span>` : 'dikunci · tidak untuk bayar hutang'}</div></div>
     ${hut > 0 ? `<div class="metric-card"><div class="metric-label">Total Hutang</div><div class="metric-value neg">${Rp(R(hut))}</div><div class="metric-sub">${htAktif().length} hutang aktif</div></div>
-    <div class="metric-card kn-net"><div class="metric-label">Investasi Bersih</div><div class="metric-value ${Cls(net)}" style="${net>=0?'color:var(--blue)':''}">${Rp(R(net))}</div><div class="metric-sub">investasi − hutang · dana darurat &amp; Goals tidak dihitung</div></div>`
-    : `<div class="metric-card"><div class="metric-label">Grand Total</div><div class="metric-value">${Rp(R(tot+td))}</div><div class="metric-sub">Semua aset</div></div>`}
-    <div class="metric-card"><div class="metric-label">Dividen BEI (YTD)</div><div class="metric-value pos">${Rp(R(tDivBei()))}</div></div>
-    <div class="metric-card"><div class="metric-label">Dividen US (YTD)</div><div class="metric-value pos">${Rp(R(tDivEtf()))}</div></div>
-    ${jlY.length ? `<div class="metric-card"><div class="metric-label">Untung Jual (YTD)</div><div class="metric-value ${Cls(jlU)}">${jlU>0?'+':''}${Rp(R(jlU))}</div><div class="metric-sub">${jlY.length} penjualan</div></div>` : ''}
+    <div class="metric-card kn-net"><div class="metric-label">Investasi Bersih</div><div class="metric-value ${Cls(net)}" style="${net>=0?'color:var(--blue)':''}">${Rp(R(net))}</div><div class="metric-sub">investasi − hutang</div></div>`
+    : `<div class="metric-card"><div class="metric-label">Grand Total</div><div class="metric-value">${Rp(R(tot+td))}</div><div class="metric-sub">investasi + dana darurat</div></div>`}
   </div>
-  ${vHtDash()}
+  <div class="dash-head"><span class="dash-h">Pendapatan ${new Date().getFullYear()}</span><span class="dash-hs">sejak 1 Januari</span></div>
+  <div class="metric-grid dash-metrics mg-rows">
+    <div class="metric-card"><div class="metric-label">Dividen BEI</div><div class="metric-value pos">${Rp(R(tDivBei()))}</div></div>
+    <div class="metric-card"><div class="metric-label">Dividen US</div><div class="metric-value pos">${Rp(R(tDivEtf()))}</div></div>
+    ${jlY.length ? `<div class="metric-card"><div class="metric-label">Untung Jual</div><div class="metric-value ${Cls(jlU)}">${jlU>0?'+':''}${Rp(R(jlU))}</div><div class="metric-sub">${jlY.length} penjualan</div></div>` : ''}
+  </div>
   ${duo.length ? `<div class="dash-duo">${duo.join('')}</div>` : ''}
-  <div class="dashboard-grid">
-    <div class="donut-container">
-      <div class="donut-title">Alokasi Portofolio</div>
-      <div class="donut-wrap">
-        <svg width="96" height="96" viewBox="0 0 96 96">
-          <defs><mask id="donut-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><circle class="m-sweep" cx="48" cy="48" r="38" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="240" stroke-dashoffset="0" transform="rotate(-90 48 48)"/></mask></defs>
-          <circle cx="48" cy="48" r="38" fill="none" stroke="#e5e7eb" stroke-width="18"/>
-          <g mask="url(#donut-mask)">${donut}</g>
-          <text x="48" y="44" text-anchor="middle" font-size="9" fill="#6b7280">Total</text>
-  <text x="48" y="57" text-anchor="middle" font-size="9" font-weight="600" fill="#1a1a1a">${APP.privacy?'•••':(tot/1e6).toFixed(1)+'Jt'}</text>
-        </svg>
-        <div class="al-wrap"><table class="al-tbl">
-          <thead><tr><th>Aset</th><th class="al-num">Porsi</th><th class="al-num">P&amp;L</th><th class="al-num" title="P&L dibanding modal kelas aset itu sendiri">Thd Modal</th><th class="al-num" title="P&L dibanding total modal semua investasi. Kalau dijumlah = P&L total portofolio">Thd Total</th></tr></thead>
-          <tbody>${allocRows}</tbody>
-          <tfoot><tr><td>Total</td><td class="al-num">${tot>0?'100%':'-'}</td><td class="al-num ${Cls(totPL)}">${Rp(R(totPL))}</td><td class="al-num ${Cls(totPL)}">${totModal>0?sPct(totPL/totModal*100):'–'}</td><td class="al-num ${Cls(totPL)}">${totModal>0?sPct(totPL/totModal*100):'–'}</td></tr></tfoot>
-        </table></div>
-      </div>
-      <div class="al-note">P&amp;L belum terealisasi (nilai kini − modal), dividen tidak dihitung · Modal total ${Rp(R(totModal))}</div>
+  ${vHtDash()}
+  <div class="donut-container dash-alok">
+    <div class="donut-title">Alokasi Portofolio</div>
+    <div class="donut-wrap">
+      <svg width="120" height="120" viewBox="0 0 96 96" role="img" aria-label="Komposisi portofolio per kelas aset">
+        <defs><mask id="donut-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><circle class="m-sweep" cx="48" cy="48" r="38" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="240" stroke-dashoffset="0" transform="rotate(-90 48 48)"/></mask></defs>
+        <circle cx="48" cy="48" r="38" fill="none" stroke="#e5e7eb" stroke-width="18"/>
+        <g mask="url(#donut-mask)">${donut}</g>
+        <text x="48" y="45" text-anchor="middle" font-size="9" fill="#5f6672">Total</text>
+        <text x="48" y="57" text-anchor="middle" font-size="10" font-weight="600" fill="#1a1a1a">${APP.privacy?'•••':F(tot/1e6,1)+' jt'}</text>
+      </svg>
+      <div class="al-wrap"><table class="al-tbl">
+        <thead><tr><th>Aset</th><th class="al-num">Nilai</th><th class="al-num">Porsi</th><th class="al-num">P&amp;L</th><th class="al-num" title="P&L dibanding modal kelas aset itu sendiri">Thd Modal</th><th class="al-num" title="P&L dibanding total modal semua investasi. Kalau dijumlah = P&L total portofolio">Thd Total</th></tr></thead>
+        <tbody>${allocRows}</tbody>
+        <tfoot><tr><td>Total</td><td class="al-num">${Rp(R(tot))}</td><td class="al-num">${tot>0?'100%':'-'}</td><td class="al-num ${Cls(totPL)}">${Rp(R(totPL))}</td><td class="al-num ${Cls(totPL)}">${totModal>0?sPct(totPL/totModal*100):'–'}</td><td class="al-num ${Cls(totPL)}">${totModal>0?sPct(totPL/totModal*100):'–'}</td></tr></tfoot>
+      </table></div>
     </div>
-    <div class="donut-container">
-      <div class="donut-title">Nilai per Aset</div>
-      ${items.map(([l,v,c])=>`
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
-        <div style="display:flex;align-items:center;gap:8px"><div class="legend-dot" style="background:${c}"></div><span style="font-size:13px">${l}</span></div>
-        <span style="font-size:13px;font-weight:600">${Rp(R(v))}</span>
-      </div>`).join('')}
-      <div style="display:flex;justify-content:space-between;padding-top:8px"><span style="font-weight:600;font-size:13px">Total</span><span style="font-weight:700;font-size:14px;color:var(--blue)">${Rp(R(tot))}</span></div>
-    </div>
+    <div class="al-note">P&amp;L belum terealisasi (nilai kini − modal), dividen tidak dihitung · Modal total ${Rp(R(totModal))}</div>
   </div>
   ${vTargetAlokasi(tot, ts, te, tem, tb)}
-  <div class="chart-row">
-    ${barChart(divBeiMonthly, '📈 Dividen BEI', '#185FA5', yearBei)}
-    ${barChart(divEtfMonthly, '🌍 Dividen US (IDR)', '#3B6D11', yearEtf)}
-  </div>
-  <div class="section-header"><span class="section-title">📌 Hold Portfolio (preview)</span><button class="btn btn-sm" onclick="setTab('saham')">Lihat semua →</button></div>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Kode</th><th>Tipe</th><th>Lot/Unit</th><th>Modal</th><th>Nilai</th><th>P&L</th><th>%</th></tr></thead>
-    <tbody>${(()=>{
-      const holdSaham = cSaham().filter(isHold).map(s=>({kode:s.kode,tipe:'BEI',lotUnit:s.lot,m:s.m,v:s.v,pl:s.pl,pct:s.pct}));
-      const holdEtf = cEtf().filter(isHold).map(e=>({kode:e.kode,tipe:'ETF',lotUnit:e.unit,m:e.mi,v:e.vi,pl:e.pl,pct:e.pct}));
-      const combined = [...holdSaham, ...holdEtf].slice(0,6);
-      if (combined.length === 0) {
-        const fallback = cSaham().slice(0,6);
-        return fallback.map(s=>`<tr><td><b>${esc(s.kode)}</b></td><td><span class="badge badge-blue">BEI</span></td><td>${Q(s.lot)}</td><td>${Rp(R(s.m))}</td><td>${Rp(R(s.v))}</td><td class="${Cls(s.pl)}">${Rp(R(s.pl))}</td><td class="${Cls(s.pct)}">${Pct(s.pct)}</td></tr>`).join('');
-      }
-      return combined.map(r=>`<tr><td><b>${esc(r.kode)}</b></td><td><span class="badge ${r.tipe==='ETF'?'badge-green':'badge-blue'}">${r.tipe}</span></td><td>${Q(F(r.lotUnit,r.tipe==='ETF'?4:0))}</td><td>${Rp(R(r.m))}</td><td>${Rp(R(r.v))}</td><td class="${Cls(r.pl)}">${Rp(R(r.pl))}</td><td class="${Cls(r.pct)}">${Pct(r.pct)}</td></tr>`).join('');
-    })()}</tbody>
-  </table>
-  ${(cSaham().filter(isHold).length + cEtf().filter(isHold).length) === 0 && (cSaham().length > 0 || cEtf().length > 0) ? '<div style="font-size:11px;color:var(--text2);padding:6px 0">💡 Tip: tandai <b>Hold</b> di tab Saham BEI atau US (klik label di bawah kode) supaya muncul di sini (maks. 6)</div>' : ''}
+  ${vDivDash(monthlyDiv(APP.data.divBei, 'bruto', 1, yr), monthlyDiv(APP.data.divEtf, 'bruto', APP.data.kurs||17800, yr), yr)}
+  ${holdRows.length ? `<details class="donut-container dash-hold" ${APP.dashHoldOpen ? 'open' : ''} ontoggle="APP.dashHoldOpen=this.open">
+    <summary><span class="donut-title">Holding bertanda Hold</span><span class="bb-muted bb-small">${holdRows.length} kode teratas · klik untuk lihat</span></summary>
+    <div class="table-wrap" style="margin:12px 0 8px"><table>
+      <thead><tr><th>Kode</th><th>Tipe</th><th>Lot/Unit</th><th>Modal</th><th>Nilai</th><th>P&L</th><th>%</th></tr></thead>
+      <tbody>${holdRows.map(r=>`<tr><td><b>${esc(r.kode)}</b></td><td><span class="badge ${r.tipe==='ETF'?'badge-green':'badge-blue'}">${r.tipe}</span></td><td>${Q(F(r.lotUnit,r.tipe==='ETF'?4:0))}</td><td>${Rp(R(r.m))}</td><td>${Rp(R(r.v))}</td><td class="${Cls(r.pl)}">${Rp(R(r.pl))}</td><td class="${Cls(r.pct)}">${Pct(r.pct)}</td></tr>`).join('')}</tbody>
+    </table></div>
+    ${(cSaham().filter(isHold).length + cEtf().filter(isHold).length) === 0 ? '<div class="bb-note" style="margin:0 0 8px">Tandai <b>Hold</b> di tab Saham BEI atau US (klik label di bawah kode) supaya muncul di sini (maks. 6).</div>' : ''}
+    <button class="btn btn-sm" onclick="setTab('saham')">Lihat semua saham →</button>
+  </details>` : ''}`;
+}
+
+// grafik dividen per bulan di Dashboard: BEI dan US berdampingan, tulisan sumbu terbaca di HP
+function vDivDash(bei, us, yr) {
+  const tB = bei.reduce((a, v) => a + v, 0), tU = us.reduce((a, v) => a + v, 0);
+  if (!(tB + tU > 0)) return '';
+  const W = chartW(), H = W < 1000 ? 210 : 190, L = W < 1000 ? 44 : 64, Rr = 10, T = 14, B = 28, max = Math.max(...bei.map((v, i) => Math.max(v, us[i])), 1);
+  const slot = (W - L - Rr) / 12, bw = Math.min(24, slot * .32), Y = v => T + (1 - v / max) * (H - T - B);
+  const bars = bei.map((b, i) => {
+    const cx = L + slot * (i + .5), u = us[i];
+    return `${b > 0 ? `<rect class="m-col" style="--i:${i*35}ms" x="${(cx - bw - 1).toFixed(1)}" y="${Y(b).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(b)).toFixed(1)}" rx="3" fill="#185FA5"><title>BEI ${BULAN[i]}: ${APP.privacy ? '•••' : Rp(R(b))}</title></rect>` : ''}
+      ${u > 0 ? `<rect class="m-col" style="--i:${i*35}ms" x="${(cx + 1).toFixed(1)}" y="${Y(u).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(u)).toFixed(1)}" rx="3" fill="#F59E0B"><title>US ${BULAN[i]}: ${APP.privacy ? '•••' : Rp(R(u))}</title></rect>` : ''}
+      <text class="ht-ax" x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${W < 1000 ? BLN3[i].slice(0, 1) : BLN3[i]}</text>`;
+  }).join('');
+  const grid = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(max * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(max * f).toFixed(1)}" stroke="${f ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(max * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : f ? (max * f >= 1e6 ? F(max * f / 1e6, 1) + ' jt' : F(max * f / 1e3, 0) + ' rb') : '0'}</text>`).join('');
+  return `<div class="donut-container dash-div">
+    <div class="donut-title" style="display:flex;align-items:center;gap:8px">Dividen ${yr} per bulan<span class="ht-gap"></span><button class="link-btn" onclick="setTab('div')">Lihat Dividen →</button></div>
+    <div class="kb-head"><span class="kb-key"><i style="background:#185FA5"></i>BEI <b>${Rp(R(tB))}</b></span><span class="kb-key"><i style="background:#F59E0B"></i>US <b>${Rp(R(tU))}</b></span><span class="bb-muted bb-small">bruto, US dalam Rupiah</span></div>
+    <svg class="ht-chart" role="img" aria-label="Dividen ${yr} per bulan: BEI ${APP.privacy ? '' : Rp(R(tB))}, US ${APP.privacy ? '' : Rp(R(tU))}" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
   </div>`;
 }
 
@@ -1400,14 +1540,14 @@ function vSaham() {
       <button class="btn btn-success btn-sm" onclick="openModal('saham')">+ Tambah</button>
     </div>
   </div>
-  <div id="updateStatus" style="display:none;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:6px;background:var(--bg2);border:1px solid var(--border)"></div>
+  <div id="updateStatus" style="display:none;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:var(--bg2);border:1px solid var(--border)"></div>
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="metric-card"><div class="metric-label">Modal</div><div class="metric-value" style="font-size:15px">${Rp(R(tM))}</div></div>
-    <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value" style="font-size:15px">${Rp(R(tV))}</div></div>
-    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}" style="font-size:15px">${Rp(R(tPL))}</div></div>
+    <div class="metric-card"><div class="metric-label">Modal</div><div class="metric-value">${Rp(R(tM))}</div></div>
+    <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value">${Rp(R(tV))}</div></div>
+    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
   ${rows.length ? posChips('saham', rows, r=>r.m, r=>r.v) : ''}
-  <div class="table-wrap"><table>
+  <div class="table-wrap"><table class="rt rt-saham">
     <thead><tr><th>Tgl</th><th>Kode</th><th>Kategori</th><th>Lot</th><th>Hrg Beli</th><th>Modal</th><th>Hrg Kini</th><th>Nilai</th><th>P&L</th><th>%</th><th>Wajar (Bwh-Atas)</th><th>Status</th><th></th></tr></thead>
     <tbody>${vis.length ? '' : `<tr><td colspan="13" class="pos-empty">Belum ada saham di kelompok ini.</td></tr>`}${vis.map(({r:s,i})=>{
       const wb = s.wajarBawah||0, wa = s.wajarAtas||0;
@@ -1427,20 +1567,16 @@ function vSaham() {
         }
       }
       return `<tr>
-      <td style="font-size:11px">${esc(s.tgl)}</td><td class="kode-cell"><b>${esc(s.kode)}</b>${posPill('saham',i,s)}</td><td><span class="badge" title="${katObj.l}" style="font-size:10px;background:${katObj.bg};color:${katObj.fg}">${katObj.s||katObj.l}</span></td><td>${Q(s.lot)}</td><td>${F(s.beli)}</td><td style="font-size:11px">${Rp(R(s.m))}</td>
-      <td><input class="cell-input" type="number" value="${s.now}" onchange="upd('saham',${i},'now',+this.value)" style="width:62px"></td>
-      <td style="font-size:11px">${Rp(R(s.v))}</td><td class="${Cls(s.pl)}" style="font-size:11px">${Rp(R(s.pl))}</td><td class="${Cls(s.pct)}" style="font-size:11px">${Pct(s.pct)}</td>
-      <td>
-        <div style="display:flex;gap:2px;align-items:center">
-          <input class="cell-input" type="number" placeholder="Bwh" value="${wb||''}" onchange="upd('saham',${i},'wajarBawah',+this.value)" style="width:50px;font-size:10px;padding:5px 6px">
-          <span style="font-size:10px;color:var(--text2)">-</span>
-          <input class="cell-input" type="number" placeholder="Atas" value="${wa||''}" onchange="upd('saham',${i},'wajarAtas',+this.value)" style="width:50px;font-size:10px;padding:5px 6px">
-        </div>
+      <td class="td-tgl c-tgl" data-l="Beli">${tglID(s.tgl)}</td><td class="kode-cell c-kode"><b>${esc(s.kode)}</b>${posPill('saham',i,s)}</td><td class="c-kat"><span class="badge" title="${katObj.l}" style="background:${katObj.bg};color:${katObj.fg}">${katObj.s||katObj.l}</span></td><td class="c-lot" data-l="Lot">${Q(s.lot)}</td><td class="c-beli" data-l="Hrg beli">${F(s.beli)}</td><td class="td-num c-modal" data-l="Modal">${Rp(R(s.m))}</td>
+      <td class="c-kini" data-l="Hrg kini">${ce('saham',i,'now',s.now,s.now?F(s.now):'',{label:'harga kini '+s.kode})}</td>
+      <td class="td-num c-nilai" data-l="Nilai">${Rp(R(s.v))}</td><td class="td-num c-pl ${Cls(s.pl)}" data-l="P&amp;L">${Rp(R(s.pl))}</td><td class="td-num c-pct ${Cls(s.pct)}" data-l="%">${Pct(s.pct)}</td>
+      <td class="c-wajar" data-l="Wajar">
+        <div class="ce-range">${ce('saham',i,'wajarBawah',wb,wb?F(wb):'',{ph:'bawah',clear:1,label:'wajar bawah '+s.kode})}<span>–</span>${ce('saham',i,'wajarAtas',wa,wa?F(wa):'',{ph:'atas',clear:1,label:'wajar atas '+s.kode})}</div>
       </td>
-      <td style="text-align:center">${statusEl}</td>
-      <td><div class="row-actions"><button class="btn btn-jual" title="Jual" onclick="jlOpen('saham',${i})" ${APP.privacy?'disabled':''}>Jual</button><button class="btn btn-icon-edit" title="Edit" onclick="openEdit('saham',${i})">✏️</button><button class="btn btn-icon" onclick="del('saham',${i})">🗑</button></div></td>
+      <td class="c-st" style="text-align:center">${statusEl}</td>
+      <td class="td-act c-act">${rmBtn('saham',i,s.kode)}</td>
     </tr>`;}).join('')}</tbody>
-    <tfoot><tr class="tr-total"><td colspan="5">TOTAL${fil?' '+(APP.posFilter.saham==='hold'?'HOLD':APP.posFilter.saham==='swing'?'SWING':'BELUM DITANDAI'):''}</td><td style="font-size:11px">${Rp(R(vM))}</td><td></td><td style="font-size:11px">${Rp(R(vV))}</td><td class="${Cls(vPL)}" style="font-size:11px">${Rp(R(vPL))}</td><td class="${Cls(vPL)}" style="font-size:11px">${Pct(vM?vPL/vM:0)}</td><td colspan="3"></td></tr></tfoot>
+    <tfoot><tr class="tr-total"><td colspan="5" class="c-tot">TOTAL${fil?' '+(APP.posFilter.saham==='hold'?'HOLD':APP.posFilter.saham==='swing'?'SWING':'BELUM DITANDAI'):''}</td><td class="td-num c-modal" data-l="Modal">${Rp(R(vM))}</td><td class="c-x"></td><td class="td-num c-nilai" data-l="Nilai">${Rp(R(vV))}</td><td class="td-num c-pl ${Cls(vPL)}" data-l="P&amp;L">${Rp(R(vPL))}</td><td class="td-num c-pct ${Cls(vPL)}" data-l="%">${Pct(vM?vPL/vM:0)}</td><td colspan="3" class="c-x"></td></tr></tfoot>
   </table></div>`;
 }
 
@@ -1455,23 +1591,23 @@ function vEtf() {
       <button class="btn btn-success btn-sm" onclick="openModal('etf')">+ Tambah</button>
     </div>
   </div>
-  <div id="updateStatusEtf" style="display:none;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:6px;background:var(--bg2);border:1px solid var(--border)"></div>
+  <div id="updateStatusEtf" style="display:none;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:var(--bg2);border:1px solid var(--border)"></div>
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="metric-card"><div class="metric-label">Modal (IDR)</div><div class="metric-value" style="font-size:15px">${Rp(R(tM))}</div></div>
-    <div class="metric-card"><div class="metric-label">Nilai Kini (IDR)</div><div class="metric-value" style="font-size:15px">${Rp(R(tV))}</div></div>
-    <div class="metric-card"><div class="metric-label">P&L (IDR)</div><div class="metric-value ${Cls(tPL)}" style="font-size:15px">${Rp(R(tPL))}</div></div>
+    <div class="metric-card"><div class="metric-label">Modal (IDR)</div><div class="metric-value">${Rp(R(tM))}</div></div>
+    <div class="metric-card"><div class="metric-label">Nilai Kini (IDR)</div><div class="metric-value">${Rp(R(tV))}</div></div>
+    <div class="metric-card"><div class="metric-label">P&L (IDR)</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
   <div class="alert alert-blue" style="margin-bottom:12px">Kurs aktif: <b>1 USD = Rp ${F(k)}</b> — ubah di Dashboard</div>
   ${rows.length ? posChips('etf', rows, r=>r.mi, r=>r.vi) : ''}
-  <div class="table-wrap"><table>
+  <div class="table-wrap"><table class="rt rt-etf">
     <thead><tr><th>Tanggal</th><th>Kode</th><th>Unit</th><th>Beli (USD)</th><th>Kini (USD)</th><th>Nilai (USD)</th><th>Nilai (IDR)</th><th>P&L (IDR)</th><th>%</th><th></th></tr></thead>
     <tbody>${vis.length ? '' : `<tr><td colspan="10" class="pos-empty">Belum ada aset di kelompok ini.</td></tr>`}${vis.map(({r:e,i})=>`<tr>
-      <td>${esc(e.tgl)}</td><td class="kode-cell"><b>${esc(e.kode)}</b>${posPill('etf',i,e)}</td><td>${Q(F(e.unit,4))}</td><td>${Usd(e.beli)}</td>
-      <td><input class="cell-input" type="number" step="0.01" value="${e.now}" onchange="upd('etf',${i},'now',+this.value)"></td>
-      <td>${Usd(e.vu,2)}</td><td>${Rp(R(e.vi))}</td><td class="${Cls(e.pl)}">${Rp(R(e.pl))}</td><td class="${Cls(e.pct)}">${Pct(e.pct)}</td>
-      <td><div class="row-actions"><button class="btn btn-jual" title="Jual" onclick="jlOpen('etf',${i})" ${APP.privacy?'disabled':''}>Jual</button><button class="btn btn-icon-edit" title="Edit" onclick="openEdit('etf',${i})">✏️</button><button class="btn btn-icon" onclick="del('etf',${i})">🗑</button></div></td>
+      <td class="td-tgl c-tgl" data-l="Beli">${tglID(e.tgl)}</td><td class="kode-cell c-kode"><b>${esc(e.kode)}</b>${posPill('etf',i,e)}</td><td class="c-lot" data-l="Unit">${Q(F(e.unit,4))}</td><td class="c-beli" data-l="Beli">${Usd(e.beli)}</td>
+      <td class="c-kini" data-l="Kini">${ce('etf',i,'now',e.now,e.now?Usd(e.now):'',{step:'0.01',label:'harga kini '+e.kode})}</td>
+      <td class="c-modal" data-l="Nilai USD">${Usd(e.vu,2)}</td><td class="c-nilai" data-l="Nilai">${Rp(R(e.vi))}</td><td class="c-pl ${Cls(e.pl)}" data-l="P&amp;L">${Rp(R(e.pl))}</td><td class="c-pct ${Cls(e.pct)}" data-l="%">${Pct(e.pct)}</td>
+      <td class="td-act c-act">${rmBtn('etf',i,e.kode)}</td>
     </tr>`).join('')}</tbody>
-    <tfoot><tr class="tr-total"><td colspan="5">TOTAL${fil?' '+(APP.posFilter.etf==='hold'?'HOLD':APP.posFilter.etf==='swing'?'SWING':'BELUM DITANDAI'):''}</td><td>${Usd(vis.reduce((a,o)=>a+o.r.vu,0),2)}</td><td>${Rp(R(vV))}</td><td class="${Cls(vPL)}">${Rp(R(vPL))}</td><td class="${Cls(vPL)}">${Pct(vM?vPL/vM:0)}</td><td></td></tr></tfoot>
+    <tfoot><tr class="tr-total"><td colspan="5" class="c-tot">TOTAL${fil?' '+(APP.posFilter.etf==='hold'?'HOLD':APP.posFilter.etf==='swing'?'SWING':'BELUM DITANDAI'):''}</td><td class="c-modal" data-l="Nilai USD">${Usd(vis.reduce((a,o)=>a+o.r.vu,0),2)}</td><td class="c-nilai" data-l="Nilai">${Rp(R(vV))}</td><td class="c-pl ${Cls(vPL)}" data-l="P&amp;L">${Rp(R(vPL))}</td><td class="c-pct ${Cls(vPL)}" data-l="%">${Pct(vM?vPL/vM:0)}</td><td class="c-x"></td></tr></tfoot>
   </table></div>`;
 }
 
@@ -1482,18 +1618,17 @@ function vEmas() {
   return `
   <div class="section-header"><span class="section-title">🥇 Emas</span><button class="btn btn-success btn-sm" onclick="openModal('emas')">+ Tambah</button></div>
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="metric-card"><div class="metric-label">Modal</div><div class="metric-value" style="font-size:15px">${Rp(R(tM))}</div></div>
-    <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value" style="font-size:15px">${Rp(R(tV))}</div></div>
-    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}" style="font-size:15px">${Rp(R(tPL))}</div></div>
+    <div class="metric-card"><div class="metric-label">Modal</div><div class="metric-value">${Rp(R(tM))}</div></div>
+    <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value">${Rp(R(tV))}</div></div>
+    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
-  ${digital.length>0?`<div style="font-size:12px;font-weight:600;color:var(--text2);margin:8px 0 4px">📱 Emas Digital</div>`:''}
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Jenis</th><th>Lokasi</th><th>Gram</th><th>Beli/gr</th><th>Modal</th><th>Kini/gr</th><th>Nilai</th><th>P&L</th><th></th></tr></thead>
     <tbody>${rows.map((e,i)=>`<tr>
-      <td style="font-size:11px">${esc(e.tgl)}</td>
-      <td><span style="font-size:10px;padding:2px 6px;border-radius:4px;background:${e.jenis==='fisik'?'#fef3c7':'#eff6ff'};color:${e.jenis==='fisik'?'#92400e':'#1e40af'}">${esc(e.jenis||'digital')}</span></td>
+      <td class="td-tgl">${tglID(e.tgl)}</td>
+      <td><span style="font-size:11px;padding:2px 6px;border-radius:4px;background:${e.jenis==='fisik'?'#fef3c7':'#eff6ff'};color:${e.jenis==='fisik'?'#92400e':'#1e40af'}">${esc(e.jenis||'digital')}</span></td>
       <td>${esc(e.lokasi)}</td><td>${Q(F(e.gram,4))}</td><td>${Rp(e.beli)}</td><td>${Rp(R(e.m))}</td>
-      <td><input class="cell-input" type="number" value="${e.now}" onchange="upd('emas',${i},'now',+this.value)" style="width:80px"></td>
+      <td>${ce('emas',i,'now',e.now,e.now?Rp(e.now):'',{label:'harga emas kini per gram'})}</td>
       <td>${Rp(R(e.v))}</td><td class="${Cls(e.pl)}">${Rp(R(e.pl))}</td>
       <td><div class="row-actions"><button class="btn btn-icon-edit" onclick="openEdit('emas',${i})">✏️</button><button class="btn btn-icon" onclick="del('emas',${i})">🗑</button></div></td>
     </tr>`).join('')}</tbody>
@@ -1506,17 +1641,17 @@ function vBtc() {
   return `
   <div class="section-header"><span class="section-title">🪙 Crypto</span><button class="btn btn-success btn-sm" onclick="openModal('btc')">+ Tambah</button></div>
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="metric-card"><div class="metric-label">Modal</div><div class="metric-value" style="font-size:15px">${Rp(R(tM))}</div></div>
-    <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value" style="font-size:15px">${Rp(R(tV))}</div></div>
-    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}" style="font-size:15px">${Rp(R(tPL))}</div></div>
+    <div class="metric-card"><div class="metric-label">Modal</div><div class="metric-value">${Rp(R(tM))}</div></div>
+    <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value">${Rp(R(tV))}</div></div>
+    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Hrg Beli (Rp)</th><th>Modal</th><th>Hrg Kini (Rp)</th><th>Nilai</th><th>P&L</th><th></th></tr></thead>
     <tbody>${rows.map((b,i)=>`<tr>
-      <td style="font-size:11px">${esc(b.tgl)}</td>
+      <td class="td-tgl">${tglID(b.tgl)}</td>
       <td><b>${esc(b.jenis||'BTC')}</b></td>
       <td>${Q(F(b.jumlah,8))}</td><td>${Rp(b.beli)}</td><td>${Rp(R(b.m))}</td>
-      <td><input class="cell-input" type="number" value="${b.now}" onchange="upd('btc',${i},'now',+this.value)" style="width:90px"></td>
+      <td>${ce('btc',i,'now',b.now,b.now?Rp(b.now):'',{label:'harga kini '+(b.jenis||'BTC')})}</td>
       <td>${Rp(R(b.v))}</td><td class="${Cls(b.pl)}">${Rp(R(b.pl))}</td>
       <td><div class="row-actions"><button class="btn btn-icon-edit" onclick="openEdit('btc',${i})">✏️</button><button class="btn btn-icon" onclick="del('btc',${i})">🗑</button></div></td>
     </tr>`).join('')}</tbody>
@@ -1605,13 +1740,13 @@ function vDiv() {
   <div class="section-header"><span class="section-title">Dividen BEI <span class="fb-count">${bei.length} transaksi</span></span><button class="btn btn-success btn-sm" onclick="openModal('divBei')">+ Tambah</button></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Saham</th><th>Bruto</th><th>Pajak 10%</th><th>Bersih</th><th>Keterangan</th><th></th></tr></thead>
-    <tbody>${bei.length ? bei.map(({d,i})=>`<tr><td>${esc(d.tgl)}</td><td><b>${esc(d.saham)}</b></td><td>${Rp(d.bruto)}</td><td>${Rp(R(d.bruto*.1))}</td><td>${Rp(R(d.bruto*.9))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divBei',${i})">🗑</button></td></tr>`).join('') : empty(7)}</tbody>
+    <tbody>${bei.length ? bei.map(({d,i})=>`<tr><td class="td-tgl">${tglID(d.tgl)}</td><td><b>${esc(d.saham)}</b></td><td>${Rp(d.bruto)}</td><td>${Rp(R(d.bruto*.1))}</td><td>${Rp(R(d.bruto*.9))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divBei',${i})">🗑</button></td></tr>`).join('') : empty(7)}</tbody>
     <tfoot><tr class="tr-total"><td colspan="2">TOTAL</td><td>${Rp(R(tBei))}</td><td>${Rp(R(tBei*.1))}</td><td>${Rp(R(tBei*.9))}</td><td colspan="2"></td></tr></tfoot>
   </table></div>
   <div class="section-header" style="margin-top:16px"><span class="section-title">Dividen US <span class="fb-count">${etf.length} transaksi</span></span><button class="btn btn-success btn-sm" onclick="openModal('divEtf')">+ Tambah</button></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>ETF</th><th>Bruto USD</th><th>Bruto IDR</th><th>Pajak 30%</th><th>Bersih IDR</th><th>Keterangan</th><th></th></tr></thead>
-    <tbody>${etf.length ? etf.map(({d,i})=>`<tr><td>${esc(d.tgl)}</td><td><b>${esc(d.kode)}</b></td><td>${Usd(d.bruto,2)}</td><td>${Rp(R(d.bruto*k))}</td><td>${Rp(R(d.bruto*k*.3))}</td><td>${Rp(R(d.bruto*k*.7))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divEtf',${i})">🗑</button></td></tr>`).join('') : empty(8)}</tbody>
+    <tbody>${etf.length ? etf.map(({d,i})=>`<tr><td class="td-tgl">${tglID(d.tgl)}</td><td><b>${esc(d.kode)}</b></td><td>${Usd(d.bruto,2)}</td><td>${Rp(R(d.bruto*k))}</td><td>${Rp(R(d.bruto*k*.3))}</td><td>${Rp(R(d.bruto*k*.7))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divEtf',${i})">🗑</button></td></tr>`).join('') : empty(8)}</tbody>
     <tfoot><tr class="tr-total"><td colspan="2">TOTAL</td><td>${Usd(tEtfUsd,2)}</td><td>${Rp(R(tEtf))}</td><td>${Rp(R(tEtf*.3))}</td><td>${Rp(R(tEtf*.7))}</td><td colspan="2"></td></tr></tfoot>
   </table></div>`;
 }
@@ -1829,13 +1964,13 @@ function vDana() {
         <button class="btn btn-sm btn-primary" onclick="saveAturanDana()">💾 Simpan</button>
       </div>
     </div>` : ''}
-    <div class="m-stack" style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--bg3);margin:4px 0 10px">
+    <div class="m-stack" style="display:flex;height:14px;border-radius:8px;overflow:hidden;background:var(--bg3);margin:4px 0 10px">
       ${segs.map(r=>`<div title="${esc(r.d.item)} ${fPct(r.pct)}" style="width:${r.pct}%;background:${r.col}"></div>`).join('')}
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px">
       ${segs.map(r=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px"><span class="legend-dot" style="background:${r.col}"></span>${esc(r.d.item)} <b>${fPct(r.pct)}</b></span>`).join('')}
     </div>
-    ${saran.length ? `<div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:12.5px">${saran.map(t=>`<div>${t}</div>`).join('')}</div>` : ''}
+    ${saran.length ? `<div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px">${saran.map(t=>`<div>${t}</div>`).join('')}</div>` : ''}
     <details style="margin-top:10px;font-size:12px;color:var(--text2)">
       <summary style="cursor:pointer;font-weight:600">Aturan yang dipakai</summary>
       <ul style="margin:8px 0 0 18px;line-height:1.7">
@@ -1856,9 +1991,9 @@ function vDana() {
     <thead><tr><th>Item</th><th>Jenis</th><th>Modal Masuk</th><th>Nilai Sekarang</th><th>Keuntungan</th><th>Porsi</th><th>Status</th><th></th></tr></thead>
     <tbody>${rows.map(r=>{ const d=r.d, i=r.i, J=DANA_JENIS[r.jenis]; return `<tr>
       <td>${esc(d.item)}</td>
-      <td><span class="badge" style="font-size:10px;background:${J.bg};color:${J.c}">${J.s}</span></td>
+      <td><span class="badge" style="font-size:11px;background:${J.bg};color:${J.c}">${J.s}</span></td>
       <td>${Rp(d.masuk)}</td>
-      <td>${APP.privacy?Rp(0):`<input class="cell-input" style="width:120px" type="number" value="${d.now||d.masuk}" onchange="upd('dana',${i},'now',+this.value)">`}</td>
+      <td>${ce('dana',i,'now',d.now||d.masuk,Rp(R(d.now||d.masuk)),{label:'nilai sekarang '+d.item})}</td>
       <td class="${Cls((d.now||d.masuk)-d.masuk)}">${Rp(R((d.now||d.masuk)-d.masuk))}</td>
       <td>${porsiCell(r)}</td>
       <td><span style="font-size:12px;font-weight:600;color:${stOf(r).c}">${stOf(r).t}</span></td>
@@ -1915,9 +2050,9 @@ function vRdana() {
   return `
   <div class="section-header"><span class="section-title">📊 Reksadana</span><button class="btn btn-success btn-sm" onclick="openModal('rdana')">+ Tambah</button></div>
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="metric-card"><div class="metric-label">Modal</div><div class="metric-value" style="font-size:15px">${Rp(R(tM))}</div></div>
-    <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value" style="font-size:15px">${Rp(R(tV))}</div></div>
-    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}" style="font-size:15px">${Rp(R(tPL))}</div></div>
+    <div class="metric-card"><div class="metric-label">Modal</div><div class="metric-value">${Rp(R(tM))}</div></div>
+    <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value">${Rp(R(tV))}</div></div>
+    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
   <div class="table-wrap"><table>
     <thead><tr><th>Item / Nama RD</th><th>Modal Masuk</th><th>Nilai Sekarang</th><th>Keuntungan</th><th>%</th><th></th></tr></thead>
@@ -1925,7 +2060,7 @@ function vRdana() {
       const now = r.now||r.masuk||0, pl = now-(r.masuk||0), pct = r.masuk ? pl/r.masuk : 0;
       return `<tr>
         <td><b>${esc(r.item)}</b></td><td>${Rp(r.masuk)}</td>
-        <td>${APP.privacy?Rp(0):`<input class="cell-input" style="width:130px" type="number" value="${now}" onchange="upd('rdana',${i},'now',+this.value)">`}</td>
+        <td>${ce('rdana',i,'now',now,Rp(R(now)),{label:'nilai sekarang '+r.item})}</td>
         <td class="${Cls(pl)}">${Rp(R(pl))}</td>
         <td class="${Cls(pct)}">${Pct(pct)}</td>
         <td><div class="row-actions"><button class="btn btn-icon-edit" onclick="openEdit('rdana',${i})">✏️</button><button class="btn btn-icon" onclick="del('rdana',${i})">🗑</button></div></td>
@@ -1945,10 +2080,10 @@ function vObligasi() {
   return `
   <div class="section-header"><span class="section-title">🏦 Obligasi / SBN</span><button class="btn btn-success btn-sm" onclick="openModal('obligasi')">+ Tambah</button></div>
   <div class="metric-grid" style="grid-template-columns:repeat(4,1fr)">
-    <div class="metric-card"><div class="metric-label">Total Nominal</div><div class="metric-value" style="font-size:14px">${Rp(R(tNominal))}</div></div>
-    <div class="metric-card"><div class="metric-label">Bunga Akrual</div><div class="metric-value pos" style="font-size:14px">${Rp(R(tBunga))}</div></div>
-    <div class="metric-card"><div class="metric-label">Total Nilai</div><div class="metric-value" style="font-size:14px">${Rp(R(tTotal))}</div></div>
-    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}" style="font-size:14px">${Rp(R(tPL))}</div></div>
+    <div class="metric-card"><div class="metric-label">Total Nominal</div><div class="metric-value">${Rp(R(tNominal))}</div></div>
+    <div class="metric-card"><div class="metric-label">Bunga Akrual</div><div class="metric-value pos">${Rp(R(tBunga))}</div></div>
+    <div class="metric-card"><div class="metric-label">Total Nilai</div><div class="metric-value">${Rp(R(tTotal))}</div></div>
+    <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
   <div class="table-wrap"><table>
     <thead><tr><th>Nama/Seri</th><th>Jenis</th><th>Tgl Beli</th><th>Jatuh Tempo</th><th>Unit</th><th>Harga Beli</th><th>Modal Beli</th><th>Nominal</th><th>Kupon/th</th><th>Hari</th><th>Bunga Akrual 🔄</th><th>Total Nilai</th><th>P&L</th><th></th></tr></thead>
@@ -1964,14 +2099,14 @@ function vObligasi() {
       const sisaHari = r.jatuhTempo ? Math.max(0, Math.floor((new Date(r.jatuhTempo)-today)/(1000*60*60*24))) : null;
       return `<tr>
         <td><b>${esc(r.nama||'-')}</b></td>
-        <td><span style="font-size:10px;padding:2px 6px;border-radius:4px;background:#eff6ff;color:#1e40af">${esc(r.jenis||'SBN')}</span></td>
-        <td style="font-size:11px">${esc(r.tgl||'-')}</td>
-        <td style="font-size:11px">${r.jatuhTempo||'-'}${sisaHari!==null?`<br><small style="color:${sisaHari<90?'var(--red)':'var(--text2)'}">sisa ${sisaHari}hr</small>`:''}</td>
+        <td><span style="font-size:11px;padding:2px 6px;border-radius:4px;background:#eff6ff;color:#1e40af">${esc(r.jenis||'SBN')}</span></td>
+        <td class="td-tgl">${tglID(r.tgl)}</td>
+        <td class="td-tgl">${tglID(r.jatuhTempo)}${sisaHari!==null?`<br><small style="color:${sisaHari<90?'var(--red)':'var(--text2)'}">sisa ${sisaHari}hr</small>`:''}</td>
         <td style="font-size:12px">${Q(r.unit||0)} unit</td>
-        <td style="font-size:12px">${r.hargaPct||100}%</td>
+        <td style="font-size:12px">${Fd(r.hargaPct||100)}%</td>
         <td style="font-size:12px">${Rp(R(modal))}</td>
         <td>${Rp(R(nominal))}</td>
-        <td><span style="color:var(--green);font-weight:600">${r.kupon||0}%</span></td>
+        <td><span style="color:var(--green);font-weight:600">${Fd(r.kupon||0)}%</span></td>
         <td style="font-size:12px;color:var(--text2)">${hariJalan} hr</td>
         <td><b style="color:var(--green)">${Rp(R(bunga))}</b><br><small style="color:var(--text2)">otomatis</small></td>
         <td>${Rp(R(total))}</td>
@@ -1991,7 +2126,7 @@ function sptSimpleRow(label, value, colorText) {
   const barPct = Math.max(0, Math.min(100, value));
   return `<div style="margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
-      <span>${label}</span><span style="font-weight:600;color:${colorText||'var(--text)'}">${value.toFixed(1)}%</span>
+      <span>${label}</span><span style="font-weight:600;color:${colorText||'var(--text)'}">${F(value,1)}%</span>
     </div>
     <div class="progress-bar"><div class="progress-fill" style="width:${barPct}%;background:${colorText||'var(--blue)'}"></div></div>
   </div>`;
@@ -2044,7 +2179,7 @@ function vSpt() {
       <span>📊 Dashboard Alokasi (berbasis Modal)</span>
       <div style="display:flex;align-items:center;gap:6px">
         <label style="font-size:11px;color:var(--text2)">Umur</label>
-        <input id="spt-umur" type="number" value="${umur||''}" placeholder="38" style="width:52px;padding:3px 6px;font-size:12px;border:1px solid var(--border2);border-radius:6px">
+        <input id="spt-umur" type="number" value="${umur||''}" placeholder="38" style="width:52px;padding:3px 6px;font-size:12px;border:1px solid var(--border2);border-radius:8px">
         <button class="btn btn-sm" onclick="vSaveUmur()">Simpan</button>
       </div>
     </div>
@@ -2072,9 +2207,9 @@ function vSpt() {
 
     <div style="font-size:12px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
       Total modal: <b>${Rp(R(totalModalAlokasi))}</b> &middot;
-      🔴 Risiko: <b>${pctRisk.toFixed(1)}%</b> &middot;
-      🟡 Moderat: <b>${pctModerat.toFixed(1)}%</b> &middot;
-      🟢 Aman: <b>${pctAman.toFixed(1)}%</b>
+      🔴 Risiko: <b>${F(pctRisk,1)}%</b> &middot;
+      🟡 Moderat: <b>${F(pctModerat,1)}%</b> &middot;
+      🟢 Aman: <b>${F(pctAman,1)}%</b>
     </div>
   </div>`;
 
@@ -2198,7 +2333,7 @@ function vDdForm() {
   return `<div class="modal-overlay" onclick="if(event.target===this)ddClose()">
   <div class="modal-box ht-modal">
     <div class="modal-title" style="margin-bottom:4px">${pakai ? 'Catat pemakaian dana darurat' : 'Catat isi ulang dana darurat'}</div>
-    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px;line-height:1.5">${pakai
+    <div class="bb-muted" style="font-size:13px;margin-bottom:12px;line-height:1.5">${pakai
       ? 'Hanya untuk keperluan mendesak. Setelah dicatat, jumlah ini masuk ke daftar yang harus diisi ulang sampai dana darurat penuh lagi.'
       : st.kurang > 0 ? `Dana darurat masih perlu diisi ulang <b>${Rp(R(st.kurang))}</b>.` : 'Dana darurat sudah penuh; setoran ini tetap menambah saldo.'}</div>
     <div class="form-grid">
@@ -2387,7 +2522,7 @@ const ymAdd = (y, m, k) => { const t = y * 12 + (m - 1) + k; return {y: Math.flo
 const ymIdx = o => o.y * 12 + o.m;
 const ymTxt = o => o ? `${BLN3[o.m - 1]} ${o.y}` : '–';
 // lebar dasar grafik SVG: lebih sempit di HP supaya teks sumbu tetap terbaca
-const chartW = () => (window.innerWidth || 1000) < 640 ? 420 : 1000;
+const chartW = () => { const w = window.innerWidth || 1000; return w < 640 ? Math.round(Math.max(300, Math.min(420, w - 56))) : 1000; };
 function blnDur(n) {
   if (!isFinite(n)) return '–';
   const t = Math.floor(n / 12), b = n % 12;
@@ -2862,7 +2997,7 @@ function vHtTabung() {
   return `<div class="modal-overlay" onclick="if(event.target===this)htCloseTabung()">
   <div class="modal-box ht-modal">
     <div class="modal-title" style="margin-bottom:4px">Tambah tabungan</div>
-    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px">${esc(h.nama)} · terkumpul ${Rp(R(S.ada))} dari ${Rp(R(S.sisa))}</div>
+    <div class="bb-muted" style="font-size:13px;margin-bottom:12px">${esc(h.nama)} · terkumpul ${Rp(R(S.ada))} dari ${Rp(R(S.sisa))}</div>
     <div class="form-grid">
       <div class="form-group"><label>Tanggal</label><input id="htt_tgl" type="date" value="${bbToday()}"></div>
       <div class="form-group"><label>Jumlah ditabung</label><input id="htt_jml" type="number" min="0" step="1000" inputmode="numeric" value="${S.kurang > 0 ? R(S.kurang) : ''}"></div>
@@ -2912,7 +3047,7 @@ function vHtPay() {
   if (P.jenis === 'bayar') return `<div class="modal-overlay" onclick="if(event.target===this)htClosePay()">
   <div class="modal-box ht-modal">
     <div class="modal-title" style="margin-bottom:4px">Bayar hutang</div>
-    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px">${esc(h.nama)} · sisa ${Rp(R(sisa))}</div>
+    <div class="bb-muted" style="font-size:13px;margin-bottom:12px">${esc(h.nama)} · sisa ${Rp(R(sisa))}</div>
     <div class="form-grid">
       <div class="form-group"><label>Tanggal</label><input id="htp_tgl" type="date" value="${bbToday()}"></div>
       <div class="form-group"><label>Jumlah dibayar</label><input id="htp_nom" type="number" min="0" value="${R(sisa)}" oninput="htPayCalc()"></div>
@@ -2925,7 +3060,7 @@ function vHtPay() {
   return `<div class="modal-overlay" onclick="if(event.target===this)htClosePay()">
   <div class="modal-box ht-modal">
     <div class="modal-title" style="margin-bottom:4px">Catat pembayaran</div>
-    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px">${esc(h.nama)} · sisa pokok ${Rp(R(sisa))}</div>
+    <div class="bb-muted" style="font-size:13px;margin-bottom:12px">${esc(h.nama)} · sisa pokok ${Rp(R(sisa))}</div>
     <div class="ht-seg" role="group" aria-label="Jenis pembayaran">
       <button class="${cic ? 'on' : ''}" aria-pressed="${cic}" onclick="htPayJenis('cicilan')">Cicilan bulanan</button>
       <button class="${cic ? '' : 'on'}" aria-pressed="${!cic}" onclick="htPayJenis('pelunasan')">Pelunasan sebagian</button>
@@ -3095,7 +3230,7 @@ function vJualForm() {
   return `<div class="modal-overlay" onclick="if(event.target===this)jlClose()">
   <div class="modal-box ht-modal">
     <div class="modal-title" style="margin-bottom:4px">Jual ${esc(J.kode)}</div>
-    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px">${saham ? 'Saham BEI' : 'US'} · punya ${Q(F(pos.q, saham ? 0 : 4))} ${saham ? 'lot' : 'lembar'} · harga rata-rata ${saham ? F(pos.avg, pos.avg % 1 ? 2 : 0) : Usd(pos.avg)}</div>
+    <div class="bb-muted" style="font-size:13px;margin-bottom:12px">${saham ? 'Saham BEI' : 'US'} · punya ${Q(F(pos.q, saham ? 0 : 4))} ${saham ? 'lot' : 'lembar'} · harga rata-rata ${saham ? F(pos.avg, pos.avg % 1 ? 2 : 0) : Usd(pos.avg)}</div>
     <div class="form-grid">
       <div class="form-group"><label>Tanggal jual</label><input id="jl_tgl" type="date" value="${bbToday()}"></div>
       <div class="form-group"><label>${saham ? 'Lot dijual' : 'Lembar dijual'}</label><input id="jl_q" type="number" min="0" step="${saham ? 1 : 0.0001}" placeholder="${saham ? 'mis. 5' : 'mis. 1.5'}" oninput="jlCalc()"></div>
@@ -3188,7 +3323,7 @@ function vJual() {
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Kode</th><th>Jumlah</th><th>Harga rata-rata</th><th>Harga jual</th><th>Uang diterima</th><th>Untung / rugi</th><th></th></tr></thead>
     <tbody>${vis.length ? vis.map(s => `<tr>
-      <td>${esc(bbTgl(s.tgl))}</td><td><b>${esc(s.kode)}</b> <span class="badge ${s.k === 'saham' ? 'badge-blue' : 'badge-green'}" style="font-size:10px">${s.k === 'saham' ? 'BEI' : 'US'}</span></td>
+      <td>${esc(bbTgl(s.tgl))}</td><td><b>${esc(s.kode)}</b> <span class="badge ${s.k === 'saham' ? 'badge-blue' : 'badge-green'}" style="font-size:11px">${s.k === 'saham' ? 'BEI' : 'US'}</span></td>
       <td>${qTxt(s)}</td><td>${pTxt(s, s.avg)}</td><td>${pTxt(s, s.harga)}</td><td>${Rp(s.terima)}</td>
       <td class="${Cls(s.untung)}"><b>${s.untung > 0 ? '+' : ''}${Rp(s.untung)}</b>${s.modal > 0 ? ` · ${s.untung >= 0 ? '+' : ''}${F(s.untung / s.modal * 100, 1)}%` : ''}</td>
       <td>${lastId[s.k + ':' + s.kode] === s.id ? `<button class="link-btn bb-undo" onclick="jlUndo('${bbAttr(s.id)}')" ${APP.privacy ? 'disabled' : ''}>Batal</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="8" class="pos-empty">Tidak ada penjualan di ${lbl}.</td></tr>`}</tbody>
@@ -3489,7 +3624,7 @@ function vDivProyeksi() {
     <svg class="ht-chart" role="img" aria-label="Perkiraan dividen per bulan, terbesar di ${BULAN[big.m - 1]}" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
     <div class="table-wrap" style="margin-top:12px"><table>
       <thead><tr><th>Kode</th><th>Dipegang</th><th>Modal / lembar</th><th>Dividen / lembar (12 bln)</th><th>Perkiraan setahun</th><th>Yield on cost</th><th>Yield di harga kini</th></tr></thead>
-      <tbody>${P.rows.map(o => `<tr><td><b>${esc(o.k)}</b> <span class="badge ${o.src === 'bei' ? 'badge-blue' : 'badge-green'}" style="font-size:10px">${o.src === 'bei' ? 'BEI' : 'US'}</span></td>
+      <tbody>${P.rows.map(o => `<tr><td><b>${esc(o.k)}</b> <span class="badge ${o.src === 'bei' ? 'badge-blue' : 'badge-green'}" style="font-size:11px">${o.src === 'bei' ? 'BEI' : 'US'}</span></td>
         <td>${o.src === 'bei' ? Q(F(o.lb)) + ' lembar' : Q(F(o.lb, 4)) + ' lembar'}</td><td>${o.src === 'bei' ? Rp(R(o.mps)) : Usd(o.mps)}</td><td>${o.src === 'bei' ? Rp(R(o.dps)) : Usd(o.dps)}</td>
         <td>${Rp(R(o.rp))}</td><td><b class="${o.yoc >= .05 ? 'pos' : ''}">${pctF(o.yoc)}</b></td><td>${pctF(o.yk)}</td></tr>`).join('')}</tbody>
     </table></div>
@@ -3549,7 +3684,7 @@ function vSetBatas() {
   const B = batasCfg();
   return `<div class="set-card">
     <div class="set-title">Batas peringatan konsentrasi</div>
-    <div style="font-size:12.5px;color:var(--text2);margin:-4px 0 12px;line-height:1.5">Dipakai untuk kartu <b>Perlu perhatian</b> di Dashboard. Hanya saham BEI; ETF US tidak dihitung.</div>
+    <div style="font-size:13px;color:var(--text2);margin:-4px 0 12px;line-height:1.5">Dipakai untuk kartu <b>Perlu perhatian</b> di Dashboard. Hanya saham BEI; ETF US tidak dihitung.</div>
     <div class="form-grid">
       <div class="form-group"><label>Maksimal per saham (% total investasi)</label><input type="number" min="1" max="100" step="0.5" value="${B.saham}" onchange="setBatas('saham',this.value)"></div>
       <div class="form-group"><label>Maksimal per sektor (% saham BEI)</label><input type="number" min="1" max="100" step="0.5" value="${B.sektor}" onchange="setBatas('sektor',this.value)"></div>
@@ -3606,7 +3741,7 @@ function vRestore() {
   return `<div class="modal-overlay" onclick="if(event.target===this){APP.restore=null;render()}">
   <div class="modal-box ht-modal">
     <div class="modal-title" style="margin-bottom:4px">Pulihkan dari backup</div>
-    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px"><b>${esc(X.nama)}</b>${dibuat ? ' · dibuat ' + esc(dibuat) : ''}</div>
+    <div class="bb-muted" style="font-size:13px;margin-bottom:12px"><b>${esc(X.nama)}</b>${dibuat ? ' · dibuat ' + esc(dibuat) : ''}</div>
     <div class="bk-pills">${pills || '<span class="bk-pill">file kosong</span>'}</div>
     <div class="alert alert-red" style="margin-top:12px;line-height:1.5">Semua data sekarang akan <b>diganti</b> dengan isi file ini. Sebelum diganti, aplikasi otomatis mengunduh backup data sekarang, jadi masih bisa dikembalikan.${APP.demo ? ' (Mode Demo: hasilnya tidak disimpan.)' : ''}</div>
     <div class="modal-actions"><button class="btn" onclick="APP.restore=null;render()">Batal</button><button class="btn bk-danger" onclick="bkTerapkan()">Ganti dengan backup ini</button></div>
@@ -3750,17 +3885,17 @@ function lineChartCompound(yearly, modalAwal) {
   const ticks=[0, maxVal/2, maxVal];
   const yLines = ticks.map(t=>{
     const y=yAt(t);
-    return `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${W-PAD_R}" y2="${y.toFixed(1)}" stroke="#e5e7eb" stroke-width="1"/><text x="${PAD_L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="9" fill="#9ca3af">${APP.privacy?'•••':fAxisRp(t)}</text>`;
+    return `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${W-PAD_R}" y2="${y.toFixed(1)}" stroke="#e5e7eb" stroke-width="1"/><text x="${PAD_L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#6e7580">${APP.privacy?'•••':fAxisRp(t)}</text>`;
   }).join('');
   const step = n > 12 ? Math.ceil(n/12) : 1;
   const xLabels = points.map((p,i)=>({p,i})).filter(({i})=>i%step===0||i===n)
-    .map(({p,i})=>`<text x="${xAt(i).toFixed(1)}" y="${PAD_TOP+chartH+16}" text-anchor="middle" font-size="9" fill="#6b7280">${i===0?'Now':'Th '+p.tahunKe}</text>`).join('');
+    .map(({p,i})=>`<text x="${xAt(i).toFixed(1)}" y="${PAD_TOP+chartH+16}" text-anchor="middle" font-size="11" fill="#6b7280">${i===0?'Now':'Th '+p.tahunKe}</text>`).join('');
   return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px;margin-bottom:16px">
     <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">📈 Grafik Pertumbuhan</div>
     <div style="overflow-x:auto">
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:320px;max-height:340px;display:block">
       ${yLines}
-      <path d="${setorPath}" fill="none" stroke="#9ca3af" stroke-width="1.75" stroke-dasharray="4 3"/>
+      <path d="${setorPath}" fill="none" stroke="#6e7580" stroke-width="1.75" stroke-dasharray="4 3"/>
       <path d="${nilaiPath}" fill="none" stroke="#185FA5" stroke-width="2.5"/>
       <line x1="${PAD_L}" y1="${PAD_TOP}" x2="${PAD_L}" y2="${PAD_TOP+chartH}" stroke="#d1d5db" stroke-width="1"/>
       <line x1="${PAD_L}" y1="${PAD_TOP+chartH}" x2="${W-PAD_R}" y2="${PAD_TOP+chartH}" stroke="#d1d5db" stroke-width="1"/>
@@ -3769,7 +3904,7 @@ function lineChartCompound(yearly, modalAwal) {
     </div>
     <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--text2)">
       <span><span style="display:inline-block;width:14px;height:2px;background:#185FA5;vertical-align:middle;margin-right:4px"></span>Nilai Portfolio</span>
-      <span><span style="display:inline-block;width:14px;height:0;border-top:2px dashed #9ca3af;vertical-align:middle;margin-right:4px"></span>Total Disetor</span>
+      <span><span style="display:inline-block;width:14px;height:0;border-top:2px dashed #6e7580;vertical-align:middle;margin-right:4px"></span>Total Disetor</span>
     </div>
   </div>`;
 }
@@ -3805,9 +3940,9 @@ function vCompound() {
   </div>
 
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="metric-card"><div class="metric-label">Nilai Akhir (Th ${tahun})</div><div class="metric-value" style="font-size:16px">${Rp(R(last.nilai))}</div></div>
-    <div class="metric-card"><div class="metric-label">Total Disetor</div><div class="metric-value" style="font-size:16px">${Rp(R(last.totalSetor))}</div></div>
-    <div class="metric-card"><div class="metric-label">Growth dari Bunga Majemuk</div><div class="metric-value pos" style="font-size:16px">${Rp(R(last.growth))}</div><div class="metric-sub">${Pct(totalGrowthPct)}</div></div>
+    <div class="metric-card"><div class="metric-label">Nilai Akhir (Th ${tahun})</div><div class="metric-value">${Rp(R(last.nilai))}</div></div>
+    <div class="metric-card"><div class="metric-label">Total Disetor</div><div class="metric-value">${Rp(R(last.totalSetor))}</div></div>
+    <div class="metric-card"><div class="metric-label">Growth dari Bunga Majemuk</div><div class="metric-value pos">${Rp(R(last.growth))}</div><div class="metric-sub">${Pct(totalGrowthPct)}</div></div>
   </div>
 
   ${lineChartCompound(yearly, modalAwal)}
@@ -3943,6 +4078,61 @@ function upd(arr, i, field, val) {
   // re-render only the cell calculation parts
   render();
 }
+// angka yang bisa diubah langsung di tabel: tampil rapi berformat, berubah jadi kotak isian saat diklik
+// (Enter / klik di luar = simpan, Esc = batal). Mode privasi: hanya tampil.
+function ce(arr, i, field, val, txt, o = {}) {
+  const shown = txt || `<span class="ce-ph">${o.ph || 'isi'}</span>`;
+  if (APP.privacy) return `<span class="ce-ro">${txt || '–'}</span>`;
+  return `<button type="button" class="ce" data-a="${arr}" data-i="${i}" data-f="${field}" data-v="${val == null ? '' : +val || ''}" data-step="${o.step || 'any'}" data-clr="${o.clear ? 1 : ''}" title="Klik untuk mengubah" aria-label="Ubah ${esc(o.label || field)}">${shown}</button>`;
+}
+function ceOpen(btn) {
+  const inp = document.createElement('input');
+  inp.type = 'number'; inp.step = btn.dataset.step; inp.min = '0'; inp.inputMode = 'decimal';
+  inp.className = 'cell-input ce-in'; inp.value = btn.dataset.v;
+  inp.setAttribute('aria-label', btn.getAttribute('aria-label') || 'Ubah angka');
+  inp.style.width = Math.max(btn.offsetWidth + 12, 76) + 'px';
+  let done = false;
+  const fin = save => {
+    if (done) return; done = true;
+    const v = inp.value.trim(), old = btn.dataset.v;
+    if (save && v !== '' && +v !== +old && +v >= 0) return upd(btn.dataset.a, +btn.dataset.i, btn.dataset.f, +v);
+    if (save && v === '' && old !== '' && btn.dataset.clr) return upd(btn.dataset.a, +btn.dataset.i, btn.dataset.f, 0);
+    inp.replaceWith(btn);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') { e.preventDefault(); fin(false); } });
+  inp.addEventListener('blur', () => fin(true));
+  btn.replaceWith(inp); inp.focus(); inp.select();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button.ce'); if (b) ceOpen(b); });
+
+// menu aksi per baris (Jual / Ubah / Hapus) supaya tabel tidak melebar
+function rmOpen(ev, arr, i) {
+  ev.stopPropagation();
+  rmClose();
+  const btn = ev.currentTarget, r = btn.getBoundingClientRect();
+  const m = document.createElement('div');
+  m.className = 'row-menu'; m.setAttribute('role', 'menu');
+  const items = [];
+  if (arr === 'saham' || arr === 'etf') items.push(['Jual', `jlOpen('${arr}',${i})`, APP.privacy]);
+  items.push(['Ubah', `openEdit('${arr}',${i})`, false], ['Hapus', `del('${arr}',${i})`, false]);
+  m.innerHTML = items.map(([l, fn, dis]) => `<button type="button" role="menuitem" class="${l === 'Hapus' ? 'rm-del' : ''}" ${dis ? 'disabled' : ''} onclick="rmClose();${fn}">${l}</button>`).join('');
+  document.body.appendChild(m);
+  const w = m.offsetWidth, h = m.offsetHeight;
+  const top = r.bottom + 4 + h > innerHeight ? r.top - h - 4 : r.bottom + 4;
+  m.style.top = Math.max(8, top) + 'px';
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+  btn.setAttribute('aria-expanded', 'true'); APP._rmBtn = btn;
+  const first = m.querySelector('button:not([disabled])'); if (first) first.focus();
+}
+function rmClose() {
+  document.querySelectorAll('.row-menu').forEach(x => x.remove());
+  if (APP._rmBtn) { APP._rmBtn.setAttribute('aria-expanded', 'false'); APP._rmBtn = null; }
+}
+document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.row-menu')) rmClose(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') rmClose(); });
+window.addEventListener('scroll', rmClose, true);
+window.addEventListener('resize', rmClose);
+const rmBtn = (arr, i, nama) => `<button type="button" class="btn btn-sm row-more" aria-haspopup="menu" aria-expanded="false" aria-label="Aksi ${bbAttr(nama || '')}" onclick="rmOpen(event,'${arr}',${i})">⋯</button>`;
 function del(arr, i) {
   if (!confirm('Hapus data ini?')) return;
   APP.data[arr].splice(i, 1);
@@ -3995,7 +4185,7 @@ async function updateHargaOtomatis() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Mengambil...'; }
   if (statusEl) {
     statusEl.innerHTML = '⏳ Mengambil harga semua saham...';
-    statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
+    statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
   }
 
   const kodes = [...new Set(saham.map(s => s.kode.toUpperCase()))];
@@ -4039,7 +4229,7 @@ async function updateHargaOtomatis() {
     if (gagal.length > 0) msg += ` &nbsp;|&nbsp; ⚠️ Gagal: <b>${gagal.map(esc).join(', ')}</b>`;
     msg += ` &nbsp;—&nbsp; ${new Date().toLocaleTimeString('id-ID')}`;
     el.innerHTML = msg;
-    el.style.cssText = `display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:6px;background:${bg};border:1px solid ${border};color:${color}`;
+    el.style.cssText = `display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:${bg};border:1px solid ${border};color:${color}`;
   }
   const b = document.getElementById('btnUpdateHarga');
   if (b) { b.disabled = false; b.textContent = '🔄 Update Harga'; }
@@ -4168,7 +4358,7 @@ async function updateHargaEtf() {
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Mengambil...'; }
   if (statusEl) {
     statusEl.innerHTML = '⏳ Mengambil harga US/ETF...';
-    statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:6px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
+    statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
   }
 
   const kodes = [...new Set(etf.map(e => e.kode.toUpperCase()))];
@@ -4211,7 +4401,7 @@ async function updateHargaEtf() {
     if (gagal.length > 0) msg += ` &nbsp;|&nbsp; ⚠️ Gagal: <b>${gagal.map(esc).join(', ')}</b>`;
     msg += ` &nbsp;—&nbsp; ${new Date().toLocaleTimeString('id-ID')}`;
     el.innerHTML = msg;
-    el.style.cssText = `display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:6px;background:${bg};border:1px solid ${border};color:${color}`;
+    el.style.cssText = `display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:${bg};border:1px solid ${border};color:${color}`;
   }
   const b = document.getElementById('btnUpdateEtf');
   if (b) { b.disabled = false; b.textContent = '🔄 Update Harga'; }
@@ -4397,7 +4587,7 @@ function vExportModal() {
   return `<div class="modal-overlay" onclick="if(event.target===this)closeExport()">
   <div class="modal-box ex-box">
     <div class="modal-title" style="margin-bottom:4px">Export CSV</div>
-    <div style="font-size:12.5px;color:var(--text2);margin-bottom:14px">Pilih bagian yang mau di-export. Semua bagian yang dipilih digabung dalam 1 file CSV.</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:14px">Pilih bagian yang mau di-export. Semua bagian yang dipilih digabung dalam 1 file CSV.</div>
     <label class="ex-all-row"><input type="checkbox" id="ex-all" onchange="exportToggleAll(this.checked)"> <b>Pilih semua</b></label>
     ${groups.map(g=>`
       <div class="ex-group">${g}</div>
@@ -4816,20 +5006,27 @@ function vBeli() {
   const bannerSudah = sudah ? `<div class="bb-done">✅ Pembelian ${new Date().toLocaleDateString('id-ID',{month:'long',year:'numeric'})} sudah dicatat tanggal ${esc(bbTgl(sudah.tgl))} (terpakai ${Rp(R(sudah.spent))}). Daftar di bawah dihitung ulang dari holding terbaru.</div>` : '';
   const head = `<div class="section-header"><span class="section-title">🛒 Beli Bulanan</span></div>`;
 
+  // dana bulan ini + mode: dipakai tiap bulan, jadi selalu di atas
+  const panelDana = `
+  <div class="bb-panel bb-dana">
+    <div class="bb-grid">
+      <div class="form-group bb-wide"><label>Dana bulan ini (Rp)</label><input type="${APP.privacy?'password':'number'}" inputmode="numeric" autocomplete="off" min="0" step="100000" value="${S.dana||''}" placeholder="contoh 5000000" onchange="bbSetNum('dana',this)"></div>
+    </div>
+    <div class="bb-mode">
+      <button class="${S.mode!=='dca'?'on':''}" onclick="bbSet('mode','rebal')">Rebalance <span>isi yang paling kurang</span></button>
+      <button class="${S.mode==='dca'?'on':''}" onclick="bbSet('mode','dca')">DCA rata <span>bagi sesuai target</span></button>
+    </div>
+  </div>`;
+  // pengaturan yang jarang diubah
   const panelSet = `
   <div class="bb-panel">
     <div class="bb-grid">
-      <div class="form-group bb-wide"><label>Dana bulan ini (Rp)</label><input type="${APP.privacy?'password':'number'}" inputmode="numeric" autocomplete="off" min="0" step="100000" value="${S.dana||''}" placeholder="contoh 5000000" onchange="bbSetNum('dana',this)"></div>
       <div class="form-group bb-wide"><label>Jatah aset yang di-skip</label><select onchange="bbSet('skipMode',this.value)"><option value="kas" ${S.skipMode!=='alih'?'selected':''}>Tahan jadi kas</option><option value="alih" ${S.skipMode==='alih'?'selected':''}>Alihkan ke aset aktif</option></select></div>
       <div class="form-group bb-wide"><label>Saham ⚠️ Mahal</label><select onchange="bbSet('mahal',this.value)"><option value="lewati" ${S.mahal==='lewati'?'selected':''}>Lewati otomatis</option><option value="kurangi" ${S.mahal==='kurangi'?'selected':''}>Kurangi porsi ½</option><option value="beli" ${S.mahal==='beli'?'selected':''}>Tetap dibeli</option></select></div>
       <div class="form-group"><label>Fee beli BEI (%)</label><input type="number" min="0" step="0.01" value="${S.feeBei}" onchange="bbSetNum('feeBei',this)"></div>
       <div class="form-group"><label>Fee beli US (%)</label><input type="number" min="0" step="0.01" value="${S.feeUs}" onchange="bbSetNum('feeUs',this)"></div>
       <div class="form-group"><label>ETF US</label><select onchange="bbSet('frac',this.value)"><option value="1" ${S.frac==='1'?'selected':''}>Bisa fraksional</option><option value="0" ${S.frac!=='1'?'selected':''}>Per lembar</option></select></div>
       <div class="form-group"><label>Kurs USD/IDR</label><div class="bb-kurs">Rp ${F(R0.kurs)} <span class="bb-muted bb-small">· ubah di Dashboard</span></div></div>
-    </div>
-    <div class="bb-mode">
-      <button class="${S.mode!=='dca'?'on':''}" onclick="bbSet('mode','rebal')">Rebalance <span>isi yang paling kurang</span></button>
-      <button class="${S.mode==='dca'?'on':''}" onclick="bbSet('mode','dca')">DCA rata <span>bagi sesuai target</span></button>
     </div>
   </div>`;
 
@@ -4850,14 +5047,13 @@ function vBeli() {
   <details class="bb-set" ${APP.bbSetOpen ? 'open' : ''} ontoggle="APP.bbSetOpen=this.open">
     <summary>⚙️ Pengaturan &amp; target</summary>
     <div class="bb-note" style="margin:0 0 10px">Rencana yang terkunci tidak ikut berubah. Pengaturan ini dipakai saat <b>Hitung ulang sisa</b> dan untuk rencana berikutnya.</div>
-    ${panelSet}${panelTarget}
+    ${panelDana}${panelSet}${panelTarget}
   </details>
   ${vBbRiwayat()}`;
 
   return `${head}
   <div class="bb-intro">Isi dana bulan ini. Dana dibagi ke kelas aset yang paling jauh di bawah target, lalu ke kode di dalamnya, dan dibulatkan ke lot, lembar, gram, atau kelipatan Rp 1.000. Nilai dan harga diambil dari holding; klik <b>Update Harga</b> di tab Saham BEI dan US dulu supaya harganya terbaru.</div>
-  ${panelSet}
-  ${panelTarget}
+  ${panelDana}
 
   <div class="bb-panel">
     <div class="bb-phead"><b>Daftar belanja</b><span class="bb-badge">${S.mode==='dca'?'Mode DCA rata':'Mode Rebalance'}</span></div>
@@ -4866,6 +5062,13 @@ function vBeli() {
     ${bannerSudah}
     ${hasil}
   </div>
+
+  ${sumOk ? '' : `<div class="bb-warnline">Total target beli per kelas ${F(R0.sumT,1)}%, seharusnya 100% (sementara dihitung proporsional). Atur di <b>Pengaturan &amp; target</b> di bawah.</div>`}
+  <details class="bb-set" ${APP.bbSetOpen ? 'open' : ''} ontoggle="APP.bbSetOpen=this.open">
+    <summary>⚙️ Pengaturan &amp; target per kelas</summary>
+    <div class="bb-note" style="margin:0 0 10px">Fee, aturan saham Mahal, aset yang di-skip, dan target beli per kelas/kode. Jarang perlu diubah; daftar belanja di atas langsung menyesuaikan.</div>
+    ${panelSet}${panelTarget}
+  </details>
 
   ${vBbRiwayat()}`;
 }
@@ -4986,7 +5189,7 @@ function vBbConfirm() {
   return `<div class="modal-overlay" onclick="if(event.target===this)bbCloseConfirm()">
   <div class="modal-box bbc-box">
     <div class="modal-title" style="margin-bottom:4px">${P ? 'Sudah dibeli' : 'Tandai sudah dibeli'}</div>
-    <div class="bb-muted" style="font-size:12.5px;margin-bottom:12px;line-height:1.5">${P
+    <div class="bb-muted" style="font-size:13px;margin-bottom:12px;line-height:1.5">${P
       ? 'Isi jumlah dan harga yang benar-benar dibeli (dari aplikasi broker); angka awal diambil dari rencana. Setelah disimpan, holding di tab asetnya langsung bertambah. Centang bisa dibatalkan lagi kalau keliru.'
       : 'Sesuaikan dengan yang benar-benar dibeli (jumlah dan harga dari aplikasi broker). Hapus centang untuk yang tidak jadi dibeli. Setiap pembelian ditambahkan sebagai baris baru di tab asetnya; reksadana ditambahkan ke produk yang sama.'}</div>
     <div class="form-group" style="max-width:190px"><label>Tanggal beli</label><input type="date" id="bbc_tgl" value="${bbToday()}"></div>

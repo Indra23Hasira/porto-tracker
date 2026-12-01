@@ -97,7 +97,7 @@
 
 <div align="center">
 <img src="docs/mobile.webp" alt="Tampilan di HP" width="620" />
-<br/><sub>Tampilan di HP: Dashboard dan Beli Bulanan</sub>
+<br/><sub>Tampilan di HP: Dashboard dan Saham BEI (satu kartu per kode)</sub>
 </div>
 
 ---
