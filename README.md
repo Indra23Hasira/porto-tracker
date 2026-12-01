@@ -58,6 +58,7 @@
 - **Dividen**: catatan dividen BEI dan US, **perkiraan dividen 12 bulan ke depan**, dan **yield on cost** per aset.
 - **🏠 Hutang**: KPR, kendaraan, kartu kredit, atau pinjaman lain. Sisa pokok dihitung dari riwayat pembayaran (porsi pokok/bunga otomatis), simulasi **"Kapan lunas?"** cicilan saja vs dengan pelunasan sebagian tahunan (bank menurunkan cicilan atau memperpendek tenor). Bisa diisi dari dua arah: **nominal per tahun** → kapan lunas, atau **target tahun lunas** → berapa yang perlu disiapkan tiap tahun (grafik dan rencana ikut berubah otomatis). Dana pelunasan bisa dijadikan Goal.
 - **Dana Darurat**: komposisi Bank / RDPU / USD dengan target yang **saling terkait** — USD tetap 10%, target Bank bisa digeser dan target RDPU menyesuaikan otomatis (total selalu 100%), lalu dibagi rata ke tiap RDPU. Aplikasi memberi saran ke mana setoran berikutnya.
+  - **Pemakaian & isi ulang**: dana darurat tetap dihitung sebagai harta, tapi tidak dipakai untuk melunasi hutang. Kalau terpakai untuk keperluan mendesak, catat pemakaiannya (keperluan, kategori, diambil dari mana); saldonya langsung berkurang dan aplikasi menghitung berapa yang harus diisi ulang, berapa per bulan, dan kapan penuh lagi. Rekap per tahun dan riwayatnya bisa diexport.
 - **Goals keuangan** dengan progres terkumpul vs target.
 
 ### Kalkulator
@@ -68,12 +69,13 @@
   - Estimasi **USD** per kode US, siap diketik di aplikasi broker.
   - **Tandai sudah dibeli** → holding bertambah otomatis, tersimpan di riwayat, dan bisa dibatalkan.
   - **🔒 Kunci rencana** untuk beli bertahap: daftar dibekukan walau harga berubah, tiap item dicentang setelah dibeli (jumlah & harga aktual) dan langsung masuk holding, sisa dana terpantau, dan sisa item bisa dihitung ulang.
+  - Kalau dana darurat sedang terpakai, **isi ulangnya disisihkan dulu** dari dana bulan ini sebelum sisanya dibagi ke investasi (bisa dilewati per bulan).
 - **Compounding**: proyeksi bunga majemuk + setoran rutin per tahun.
 
 ### Laporan & lainnya
 - **📈 Perkembangan**: snapshot bulanan otomatis, grafik nilai vs **modal disetor** (pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru), return *time-weighted*, dan pembanding **IHSG** serta **S&P 500** (dalam Rupiah).
 - **🧾 Jual & Riwayat Jual**: tombol Jual di Saham BEI dan US memakai harga rata-rata, menghitung **untung/rugi terealisasi** setelah fee, dan bisa dibatalkan.
-- **Rekap Harta**: ringkasan modal dan nilai per kelompok harta plus **daftar utang** dan harta bersih, membantu saat mengisi SPT tahunan.
+- **Rekap Harta**: ringkasan modal dan nilai per kelompok harta plus **daftar utang**, membantu saat mengisi SPT tahunan. Angka **investasi bersih** (investasi − utang) sama dengan Dashboard: dana darurat dan Goals tidak dipakai untuk mengurangi utang.
 - **Backup & pulihkan** data ke file JSON, dengan pengingat kalau sudah 30 hari belum backup.
 - **Export CSV** per bagian.
 - **Sembunyikan nominal** (mode privasi) untuk dipakai di tempat umum.
