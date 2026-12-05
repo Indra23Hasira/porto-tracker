@@ -164,17 +164,102 @@ test('jual sebagian lalu batal mengembalikan holding persis', async ({ page }) =
   expect(await page.evaluate(() => JSON.stringify(APP.data.saham))).toBe(awal);
 });
 
-test('Beli Bulanan: kunci rencana lalu centang item menambah holding', async ({ page }) => {
+test('Beli Bulanan: kunci rencana lalu centang item menambah ke baris kode yang sama, dan bisa dibatalkan', async ({ page }) => {
   await bukaDemo(page);
   await page.evaluate(() => { const S = bbState(); S.dana = 5000000; });
   await keMenu(page, 'beli');
   await page.getByRole('button', { name: /Kunci rencana/ }).click();
   const item = await page.evaluate(() => APP.data.rencanaBeli.items.find(x => x.k === 'saham'));
-  const n0 = await page.evaluate(() => APP.data.saham.length);
+  const awal = await page.evaluate(() => JSON.stringify(APP.data.saham));
+  const info = k => page.evaluate(k => {
+    const r = APP.data.saham.filter(x => x.kode === k);
+    return { baris: APP.data.saham.length, lot: r.reduce((a, x) => a + x.lot, 0), ada: r.length };
+  }, k);
+  const s0 = await info(item.n);
   await page.evaluate(u => bbPlanOpen(u), item.u);
+  const lot = Number(await page.locator('#bbc_0_lot').inputValue());
   await page.getByRole('button', { name: /Simpan ke holding/ }).click();
-  expect(await page.evaluate(() => APP.data.saham.length)).toBe(n0 + 1);
+  const s1 = await info(item.n);
+  expect(s1.lot).toBe(s0.lot + lot);
+  expect(s1.baris).toBe(s0.ada ? s0.baris : s0.baris + 1);
   expect(await page.evaluate(u => !!APP.data.rencanaBeli.items.find(x => x.u === u).done, item.u)).toBe(true);
+  await page.evaluate(u => bbPlanUndoItem(u), item.u);
+  expect(await page.evaluate(() => JSON.stringify(APP.data.saham))).toBe(awal);
+});
+
+test('isian angka menerima koma maupun titik sebagai desimal', async ({ page }) => {
+  await bukaDemo(page);
+  const hasil = await page.evaluate(() => [
+    normAngka('0,105', 'dec'), normAngka('37.78', 'dec'), normAngka('1.234,5', 'rp'),
+    normAngka('484.000', 'rp'), normAngka('Rp 2.000.000', 'rp'), normAngka('1,234.56', 'dec'),
+  ]);
+  expect(hasil).toEqual(['0.105', '37.78', '1234.5', '484000', '2000000', '1234.56']);
+  await keMenu(page, 'btc');
+  const n0 = await page.evaluate(() => APP.data.btc.length);
+  await page.evaluate(() => openModal('btc'));
+  await page.locator('#mf_jenis').fill('SOL');
+  await page.locator('#mf_jumlah').fill('0,5');
+  await page.locator('#mf_beli').fill('2.500.000');
+  await page.locator('#mf_now').fill('2.600.000');
+  await page.locator('.modal-box').getByRole('button', { name: /Simpan/ }).click();
+  const baru = await page.evaluate(() => APP.data.btc[APP.data.btc.length - 1]);
+  expect(await page.evaluate(() => APP.data.btc.length)).toBe(n0 + 1);
+  expect(baru.jumlah).toBe(0.5);
+  expect(baru.beli).toBe(2500000);
+});
+
+test('crypto dari Beli Bulanan masuk ke baris yang sama dengan harga rata-rata, dan baris kembar bisa digabung', async ({ page }) => {
+  await bukaDemo(page);
+  const btc = () => page.evaluate(() => APP.data.btc.filter(x => x.jenis === 'BTC'));
+  const [b0] = await btc();
+  await page.evaluate(() => { const S = bbState(); S.dana = 5000000; S.target = { saham: 0, etf: 0, emas: 0, btc: 100, rdana: 0, obligasi: 0 }; });
+  await keMenu(page, 'beli');
+  await page.evaluate(() => bbOpenConfirm());
+  const k = await page.evaluate(() => APP.bbConfirm.rows.findIndex(r => r.n === 'BTC'));
+  await page.evaluate(() => APP.bbConfirm.rows.forEach((r, i) => { if (r.n !== 'BTC') document.getElementById(`bbc_${i}_on`).checked = false; }));
+  await page.locator(`#bbc_${k}_rp`).fill('200.000');
+  await page.locator(`#bbc_${k}_koin`).fill('0,0002');
+  await page.getByRole('button', { name: /Simpan ke holding/ }).click();
+  const b1 = await btc();
+  expect(b1.length).toBe(1);
+  expect(b1[0].jumlah).toBeCloseTo(b0.jumlah + 0.0002, 10);
+  expect(b1[0].beli).toBe(Math.round((b0.jumlah * b0.beli + 200000) / (b0.jumlah + 0.0002)));
+  expect(b1[0].log.length).toBe(2);
+  const id = await page.evaluate(() => APP.data.riwayatBeli[0].id);
+  await page.evaluate(id => bbUndo(id), id);
+  expect(await btc()).toEqual([b0]);
+
+  // dua baris BTC yang sudah terlanjur terpisah bisa digabung, lalu dibatalkan
+  await page.evaluate(() => { APP.data.btc.push({ tgl: '2026-12-04', jenis: 'BTC', jumlah: 0.0002, beli: 1000000000, now: 1100000000, ket: '' }); });
+  await keMenu(page, 'btc');
+  const sebelum = await page.evaluate(() => JSON.stringify(APP.data.btc));
+  await page.locator('.hb-gabung').getByRole('button', { name: 'Gabungkan' }).click();
+  const g = await btc();
+  expect(g.length).toBe(1);
+  expect(g[0].jumlah).toBeCloseTo(b0.jumlah + 0.0002, 10);
+  await page.getByRole('button', { name: 'Batalkan' }).click();
+  expect(await page.evaluate(() => JSON.stringify(APP.data.btc))).toBe(sebelum);
+  await page.locator('.hb-gabung').getByRole('button', { name: 'Gabungkan' }).click();
+  await page.locator('.hb-badge').first().click();
+  await expect(page.locator('.modal-box')).toContainText('Riwayat beli BTC');
+  await expect(page.locator('.modal-box .hb-log tbody tr')).toHaveCount(2);
+});
+
+test('jual setelah pembelian digabung, lalu batal jual tetap menyimpan pembelian sesudahnya', async ({ page }) => {
+  await bukaDemo(page);
+  await keMenu(page, 'saham');
+  const lot = () => page.evaluate(() => APP.data.saham.filter(x => x.kode === 'BBRI').reduce((a, x) => a + x.lot, 0));
+  const l0 = await lot();
+  await page.evaluate(() => jlOpen('saham', APP.data.saham.findIndex(x => x.kode === 'BBRI')));
+  await page.locator('#jl_q').fill('10');
+  await page.locator('#jl_h').fill('3.600');
+  await page.getByRole('button', { name: 'Simpan penjualan' }).click();
+  const sid = await page.evaluate(() => APP.data.jual[APP.data.jual.length - 1].id);
+  await page.evaluate(() => hbBeli('saham', { kode: 'BBRI', posisi: 'hold', lot: 2, beli: 3500 }, 2, 2 * 3500, { tgl: '2026-12-05', bb: 'bbTes' }));
+  expect(await lot()).toBe(l0 - 10 + 2);
+  await page.evaluate(id => jlUndo(id), sid);
+  expect(await lot()).toBe(l0 + 2);
+  expect(await page.evaluate(() => APP.data.saham.filter(x => x.kode === 'BBRI').length)).toBe(1);
 });
 
 test('investasi bersih tidak dikurangi dana darurat di Dashboard maupun Rekap Harta', async ({ page }) => {
