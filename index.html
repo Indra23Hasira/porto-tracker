@@ -764,6 +764,27 @@ tbody tr:hover td{background:var(--bg3)}
 /* teks kecil di tabel (selisih harga wajar, sisa hari) tetap terbaca */
 td small{font-size:11px}
 
+/* satu baris per kode: ajakan gabung & penanda riwayat beli */
+.hb-gabung{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.5}
+.hb-gabung>div{flex:1 1 320px;min-width:0}
+.hb-badge{display:inline-block;margin-left:6px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);border-radius:20px;padding:1px 8px;font-size:11px;font-weight:600;cursor:pointer;vertical-align:1px;white-space:nowrap}
+.hb-badge:hover{border-color:var(--blue);color:var(--blue)}
+@media(max-width:640px){
+  .hb-badge{padding:5px 10px}
+  .hb-log thead{display:none}
+  .hb-log tr{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:10px 14px;border-bottom:1px solid var(--border)}
+  .hb-log tr:last-child{border-bottom:0}
+  .hb-log td{display:block;padding:0!important;border:0;white-space:normal}
+  .hb-log td:nth-child(1){grid-area:1/1;font-size:12px}
+  .hb-log td:nth-child(5){grid-area:1/2;text-align:right;font-size:12px;color:var(--text2)}
+  .hb-log td:nth-child(2){grid-area:2/1;font-weight:600}
+  .hb-log td:nth-child(4){grid-area:2/2;text-align:right;font-weight:600}
+  .hb-log td:nth-child(3){grid-area:3/1/3/3;font-size:12px;color:var(--text2)}
+  .hb-log td:nth-child(3)::before{content:'Harga '}
+  .hb-log .tr-total{background:var(--bg3);border-top:2px solid var(--border2)}
+  .hb-log .tr-total td{background:transparent!important;border-top:0}
+}
+
 /* tanggal & angka di tabel */
 .td-tgl{font-size:12px;color:var(--text2);white-space:nowrap}
 .td-num{font-size:12px}
@@ -1547,6 +1568,7 @@ function vSaham() {
     <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
   ${rows.length ? posChips('saham', rows, r=>r.m, r=>r.v) : ''}
+  ${vHbGabung('saham')}
   <div class="table-wrap"><table class="rt rt-saham">
     <thead><tr><th>Tgl</th><th>Kode</th><th>Kategori</th><th>Lot</th><th>Hrg Beli</th><th>Modal</th><th>Hrg Kini</th><th>Nilai</th><th>P&L</th><th>%</th><th>Wajar (Bwh-Atas)</th><th>Status</th><th></th></tr></thead>
     <tbody>${vis.length ? '' : `<tr><td colspan="13" class="pos-empty">Belum ada saham di kelompok ini.</td></tr>`}${vis.map(({r:s,i})=>{
@@ -1567,7 +1589,7 @@ function vSaham() {
         }
       }
       return `<tr>
-      <td class="td-tgl c-tgl" data-l="Beli">${tglID(s.tgl)}</td><td class="kode-cell c-kode"><b>${esc(s.kode)}</b>${posPill('saham',i,s)}</td><td class="c-kat"><span class="badge" title="${katObj.l}" style="background:${katObj.bg};color:${katObj.fg}">${katObj.s||katObj.l}</span></td><td class="c-lot" data-l="Lot">${Q(s.lot)}</td><td class="c-beli" data-l="Hrg beli">${F(s.beli)}</td><td class="td-num c-modal" data-l="Modal">${Rp(R(s.m))}</td>
+      <td class="td-tgl c-tgl" data-l="Beli">${tglID(s.tgl)}</td><td class="kode-cell c-kode"><b>${esc(s.kode)}</b>${posPill('saham',i,s)}${hbBadge('saham',i)}</td><td class="c-kat"><span class="badge" title="${katObj.l}" style="background:${katObj.bg};color:${katObj.fg}">${katObj.s||katObj.l}</span></td><td class="c-lot" data-l="Lot">${Q(s.lot)}</td><td class="c-beli" data-l="Hrg beli">${F(s.beli)}</td><td class="td-num c-modal" data-l="Modal">${Rp(R(s.m))}</td>
       <td class="c-kini" data-l="Hrg kini">${ce('saham',i,'now',s.now,s.now?F(s.now):'',{label:'harga kini '+s.kode})}</td>
       <td class="td-num c-nilai" data-l="Nilai">${Rp(R(s.v))}</td><td class="td-num c-pl ${Cls(s.pl)}" data-l="P&amp;L">${Rp(R(s.pl))}</td><td class="td-num c-pct ${Cls(s.pct)}" data-l="%">${Pct(s.pct)}</td>
       <td class="c-wajar" data-l="Wajar">
@@ -1599,10 +1621,11 @@ function vEtf() {
   </div>
   <div class="alert alert-blue" style="margin-bottom:12px">Kurs aktif: <b>1 USD = Rp ${F(k)}</b> — ubah di Dashboard</div>
   ${rows.length ? posChips('etf', rows, r=>r.mi, r=>r.vi) : ''}
+  ${vHbGabung('etf')}
   <div class="table-wrap"><table class="rt rt-etf">
     <thead><tr><th>Tanggal</th><th>Kode</th><th>Unit</th><th>Beli (USD)</th><th>Kini (USD)</th><th>Nilai (USD)</th><th>Nilai (IDR)</th><th>P&L (IDR)</th><th>%</th><th></th></tr></thead>
     <tbody>${vis.length ? '' : `<tr><td colspan="10" class="pos-empty">Belum ada aset di kelompok ini.</td></tr>`}${vis.map(({r:e,i})=>`<tr>
-      <td class="td-tgl c-tgl" data-l="Beli">${tglID(e.tgl)}</td><td class="kode-cell c-kode"><b>${esc(e.kode)}</b>${posPill('etf',i,e)}</td><td class="c-lot" data-l="Unit">${Q(F(e.unit,4))}</td><td class="c-beli" data-l="Beli">${Usd(e.beli)}</td>
+      <td class="td-tgl c-tgl" data-l="Beli">${tglID(e.tgl)}</td><td class="kode-cell c-kode"><b>${esc(e.kode)}</b>${posPill('etf',i,e)}${hbBadge('etf',i)}</td><td class="c-lot" data-l="Unit">${Q(F(e.unit,4))}</td><td class="c-beli" data-l="Beli">${Usd(e.beli)}</td>
       <td class="c-kini" data-l="Kini">${ce('etf',i,'now',e.now,e.now?Usd(e.now):'',{step:'0.01',label:'harga kini '+e.kode})}</td>
       <td class="c-modal" data-l="Nilai USD">${Usd(e.vu,2)}</td><td class="c-nilai" data-l="Nilai">${Rp(R(e.vi))}</td><td class="c-pl ${Cls(e.pl)}" data-l="P&amp;L">${Rp(R(e.pl))}</td><td class="c-pct ${Cls(e.pct)}" data-l="%">${Pct(e.pct)}</td>
       <td class="td-act c-act">${rmBtn('etf',i,e.kode)}</td>
@@ -1622,12 +1645,13 @@ function vEmas() {
     <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value">${Rp(R(tV))}</div></div>
     <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
+  ${vHbGabung('emas')}
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Jenis</th><th>Lokasi</th><th>Gram</th><th>Beli/gr</th><th>Modal</th><th>Kini/gr</th><th>Nilai</th><th>P&L</th><th></th></tr></thead>
     <tbody>${rows.map((e,i)=>`<tr>
       <td class="td-tgl">${tglID(e.tgl)}</td>
       <td><span style="font-size:11px;padding:2px 6px;border-radius:4px;background:${e.jenis==='fisik'?'#fef3c7':'#eff6ff'};color:${e.jenis==='fisik'?'#92400e':'#1e40af'}">${esc(e.jenis||'digital')}</span></td>
-      <td>${esc(e.lokasi)}</td><td>${Q(F(e.gram,4))}</td><td>${Rp(e.beli)}</td><td>${Rp(R(e.m))}</td>
+      <td>${esc(e.lokasi)}${hbBadge('emas',i)}</td><td>${Q(F(e.gram,4))}</td><td>${Rp(e.beli)}</td><td>${Rp(R(e.m))}</td>
       <td>${ce('emas',i,'now',e.now,e.now?Rp(e.now):'',{label:'harga emas kini per gram'})}</td>
       <td>${Rp(R(e.v))}</td><td class="${Cls(e.pl)}">${Rp(R(e.pl))}</td>
       <td><div class="row-actions"><button class="btn btn-icon-edit" onclick="openEdit('emas',${i})">✏️</button><button class="btn btn-icon" onclick="del('emas',${i})">🗑</button></div></td>
@@ -1645,11 +1669,12 @@ function vBtc() {
     <div class="metric-card"><div class="metric-label">Nilai Kini</div><div class="metric-value">${Rp(R(tV))}</div></div>
     <div class="metric-card"><div class="metric-label">P&L</div><div class="metric-value ${Cls(tPL)}">${Rp(R(tPL))}</div></div>
   </div>
+  ${vHbGabung('btc')}
   <div class="table-wrap"><table>
     <thead><tr><th>Tanggal</th><th>Jenis</th><th>Jumlah</th><th>Hrg Beli (Rp)</th><th>Modal</th><th>Hrg Kini (Rp)</th><th>Nilai</th><th>P&L</th><th></th></tr></thead>
     <tbody>${rows.map((b,i)=>`<tr>
       <td class="td-tgl">${tglID(b.tgl)}</td>
-      <td><b>${esc(b.jenis||'BTC')}</b></td>
+      <td><b>${esc(b.jenis||'BTC')}</b>${hbBadge('btc',i)}</td>
       <td>${Q(F(b.jumlah,8))}</td><td>${Rp(b.beli)}</td><td>${Rp(R(b.m))}</td>
       <td>${ce('btc',i,'now',b.now,b.now?Rp(b.now):'',{label:'harga kini '+(b.jenis||'BTC')})}</td>
       <td>${Rp(R(b.v))}</td><td class="${Cls(b.pl)}">${Rp(R(b.pl))}</td>
@@ -3267,6 +3292,10 @@ function jlSave() {
     base.beli = +pos.avg.toFixed(saham ? 2 : 4);
     base.now = pos.now || base.now;
     base.jualSisa = id;
+    // riwayat beli semua baris ikut, lalu penjualannya
+    const qx = x => saham ? +x.lot || 0 : +x.unit || 0;
+    base.log = [...orig.flatMap(x => x.log ? x.log.map(e => ({...e})) : [{tgl: x.tgl || '', q: qx(x), h: +x.beli || 0, ...(x.bb ? {bb: x.bb} : {awal: 1}), ...(x.bbi ? {bbi: x.bbi} : {})}]),
+      {tgl: (document.getElementById('jl_tgl') || {}).value || bbToday(), q: -v.q, h: v.harga, jual: id}];
     arr.splice(Math.min(first, arr.length), 0, base);
   }
   APP.data[J.k] = arr;
@@ -3287,11 +3316,19 @@ function jlUndo(id) {
   if (!confirm(`Batalkan penjualan ${s.kode} tanggal ${bbTgl(s.tgl)}? ${s.k === 'saham' ? 'Lot' : 'Lembar'} yang dijual dikembalikan ke holding seperti sebelum dijual.`)) return;
   const arr = APP.data[s.k] || [];
   let pos = arr.findIndex(x => x.jualSisa === id);
+  // pembelian yang masuk ke baris sisa SETELAH penjualan ini ikut dipindah ke baris yang dikembalikan
+  const sisaRow = pos >= 0 ? arr[pos] : null, sl = sisaRow && sisaRow.log ? sisaRow.log : [];
+  const ji = sl.findIndex(e => e.jual === id), lanjut = ji >= 0 ? sl.slice(ji + 1).filter(e => !e.jual) : [];
   const rest = arr.filter(x => x.jualSisa !== id);
   if (pos < 0) pos = s.pos != null ? Math.min(s.pos, rest.length) : rest.length;
   if (pos > rest.length) pos = rest.length;
-  rest.splice(pos, 0, ...s.rows.map(x => JSON.parse(JSON.stringify(x))));
+  const back = s.rows.map(x => JSON.parse(JSON.stringify(x)));
+  rest.splice(pos, 0, ...back);
   APP.data[s.k] = rest;
+  lanjut.forEach(e => {
+    const key = hbKey(s.k, sisaRow), tgt = back.find(x => hbKey(s.k, x) === key) || back[0];
+    if (tgt) hbAdd(s.k, tgt, e.q, e.q * e.h, {tgl: e.tgl, bb: e.bb, bbi: e.bbi});
+  });
   if (s.keDana) { const S = bbState(); S.dana = Math.max(0, R((+S.dana || 0) - s.terima)); }
   APP.data.jual = L.filter(x => x.id !== id);
   APP.flash = `↩︎ Penjualan ${esc(s.kode)} dibatalkan.`;
@@ -4023,7 +4060,7 @@ function vEditModal() {
     <div class="modal-title">${m.t}</div>
     <div class="form-grid">${m.f.map(f=>f.type==='select'
       ? `<div class="form-group"><label>${f.l}</label><select id="ef_${f.id}">${f.opts.map(o=>`<option value="${o.v}" ${(f.get?f.get(row):row[f.id])===o.v?'selected':''}>${o.l}</option>`).join('')}</select></div>`
-      : `<div class="form-group"><label>${f.l}</label><input id="ef_${f.id}" type="${f.type}" placeholder="${f.ph||''}" ${f.step?'step='+f.step:''} value="${esc(row[f.id]!==undefined?row[f.id]:'')}"></div>`
+      : `<div class="form-group"><label>${f.l}</label><input id="ef_${f.id}" type="${f.type}" placeholder="${f.ph||''}" ${f.step?`step="${f.step}"`:''} value="${esc(row[f.id]!==undefined?row[f.id]:'')}"></div>`
     ).join('')}</div>
     <div class="modal-actions">
       <button class="btn" onclick="closeEdit()">Batal</button>
@@ -4040,7 +4077,7 @@ function vModal() {
     <div class="modal-title">${m.t}</div>
     <div class="form-grid">${m.f.map(f=>f.type==='select'
       ? `<div class="form-group"><label>${f.l}</label><select id="mf_${f.id}">${f.opts.map(o=>`<option value="${o.v}">${o.l}</option>`).join('')}</select></div>`
-      : `<div class="form-group"><label>${f.l}</label><input id="mf_${f.id}" type="${f.type}" placeholder="${f.ph||''}" ${f.step?'step='+f.step:''} ${APP.modal==='kurs'&&f.id==='kurs'?'value='+APP.data.kurs:''}></div>`
+      : `<div class="form-group"><label>${f.l}</label><input id="mf_${f.id}" type="${f.type}" placeholder="${f.ph||''}" ${f.step?`step="${f.step}"`:''} ${APP.modal==='kurs'&&f.id==='kurs'?`value="${APP.data.kurs}"`:''}></div>`
     ).join('')}</div>
     <div class="modal-actions">
       <button class="btn" onclick="closeModal()">Batal</button>
@@ -4078,16 +4115,61 @@ function upd(arr, i, field, val) {
   // re-render only the cell calculation parts
   render();
 }
+// ── Isian angka: koma dan titik sama-sama boleh ─────────────
+// Keyboard angka di HP (bahasa Indonesia) sering hanya punya koma, padahal <input type="number"> menolak koma.
+// Semua isian angka dijadikan teks (data-num) dan dibaca lewat normAngka():
+//   • ada titik dan koma → yang paling belakang desimal, yang lain pemisah ribuan ("1.234,5" / "1,234.5")
+//   • satu jenis pemisah muncul lebih dari sekali → pemisah ribuan ("1.250.000")
+//   • satu pemisah → desimal ("0,105" = "0.105"), kecuali di kolom Rupiah/lot (data-num="rp")
+//     yang diikuti tepat 3 angka → ribuan ("484.000" = 484000)
+function normAngka(v, mode) {
+  let s = String(v == null ? '' : v).replace(/[\s\u00a0]|rp|\$/gi, '');
+  if (!s) return '';
+  const d = s.includes('.'), c = s.includes(',');
+  if (d && c) {
+    const dec = s.lastIndexOf('.') > s.lastIndexOf(',') ? '.' : ',';
+    s = s.split(dec === '.' ? ',' : '.').join('').replace(dec, '.');
+  } else if (d || c) {
+    const parts = s.split(d ? '.' : ',');
+    if (parts.length > 2 || (mode === 'rp' && parts[1].length === 3)) s = parts.join('');
+    else s = parts[0] + '.' + parts[1];
+  }
+  return s;
+}
+// value pada isian data-num selalu dibaca sebagai angka berformat titik (seluruh kode lama tetap jalan),
+// dan angka desimal yang diisi lewat kode tampil dengan koma.
+(() => {
+  const P = window.HTMLInputElement && HTMLInputElement.prototype, D = P && Object.getOwnPropertyDescriptor(P, 'value');
+  if (!D || !D.get || !D.set || !D.configurable) return;
+  Object.defineProperty(P, 'value', {
+    configurable: true, enumerable: D.enumerable,
+    get() { const v = D.get.call(this), m = this.getAttribute('data-num'); return m ? normAngka(v, m) : v; },
+    set(v) { const m = this.getAttribute('data-num'); if (m === 'dec' && v != null && /^-?\d+\.\d+$/.test(String(v))) v = String(v).replace('.', ','); D.set.call(this, v); },
+  });
+})();
+// ubah semua <input type="number"> di HTML hasil render: step desimal (0.01, any, …) → mode desimal, selain itu → Rupiah/bilangan
+function numInputs(html) {
+  return html.replace(/<input\b[^>]*\btype="number"[^>]*>/g, tag => {
+    const st = (tag.match(/\bstep="([^"]*)"/) || [])[1] || '';
+    const dec = /^(any|0?\.\d+)$/.test(st);
+    let t = tag.replace(/\btype="number"/, `type="text" data-num="${dec ? 'dec' : 'rp'}" autocomplete="off"`);
+    if (!/\binputmode=/.test(t)) t = t.replace('<input', '<input inputmode="decimal"');
+    if (dec) t = t.replace(/\bvalue="(-?\d+)\.(\d+)"/, 'value="$1,$2"');
+    return t;
+  });
+}
+
 // angka yang bisa diubah langsung di tabel: tampil rapi berformat, berubah jadi kotak isian saat diklik
 // (Enter / klik di luar = simpan, Esc = batal). Mode privasi: hanya tampil.
 function ce(arr, i, field, val, txt, o = {}) {
   const shown = txt || `<span class="ce-ph">${o.ph || 'isi'}</span>`;
   if (APP.privacy) return `<span class="ce-ro">${txt || '–'}</span>`;
-  return `<button type="button" class="ce" data-a="${arr}" data-i="${i}" data-f="${field}" data-v="${val == null ? '' : +val || ''}" data-step="${o.step || 'any'}" data-clr="${o.clear ? 1 : ''}" title="Klik untuk mengubah" aria-label="Ubah ${esc(o.label || field)}">${shown}</button>`;
+  return `<button type="button" class="ce" data-a="${arr}" data-i="${i}" data-f="${field}" data-v="${val == null ? '' : +val || ''}" data-step="${o.step || '1'}" data-clr="${o.clear ? 1 : ''}" title="Klik untuk mengubah" aria-label="Ubah ${esc(o.label || field)}">${shown}</button>`;
 }
 function ceOpen(btn) {
   const inp = document.createElement('input');
-  inp.type = 'number'; inp.step = btn.dataset.step; inp.min = '0'; inp.inputMode = 'decimal';
+  inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off';
+  inp.setAttribute('data-num', /^(any|0?\.\d+)$/.test(btn.dataset.step) ? 'dec' : 'rp');
   inp.className = 'cell-input ce-in'; inp.value = btn.dataset.v;
   inp.setAttribute('aria-label', btn.getAttribute('aria-label') || 'Ubah angka');
   inp.style.width = Math.max(btn.offsetWidth + 12, 76) + 'px';
@@ -4113,6 +4195,7 @@ function rmOpen(ev, arr, i) {
   const m = document.createElement('div');
   m.className = 'row-menu'; m.setAttribute('role', 'menu');
   const items = [];
+  if (((APP.data[arr] || [])[i] || {}).log) items.push(['Riwayat beli', `hbOpen('${arr}',${i})`, false]);
   if (arr === 'saham' || arr === 'etf') items.push(['Jual', `jlOpen('${arr}',${i})`, APP.privacy]);
   items.push(['Ubah', `openEdit('${arr}',${i})`, false], ['Hapus', `del('${arr}',${i})`, false]);
   m.innerHTML = items.map(([l, fn, dis]) => `<button type="button" role="menuitem" class="${l === 'Hapus' ? 'rm-del' : ''}" ${dis ? 'disabled' : ''} onclick="rmClose();${fn}">${l}</button>`).join('');
@@ -4133,6 +4216,151 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') rmClose(); }
 window.addEventListener('scroll', rmClose, true);
 window.addEventListener('resize', rmClose);
 const rmBtn = (arr, i, nama) => `<button type="button" class="btn btn-sm row-more" aria-haspopup="menu" aria-expanded="false" aria-label="Aksi ${bbAttr(nama || '')}" onclick="rmOpen(event,'${arr}',${i})">⋯</button>`;
+
+// ══ SATU BARIS PER KODE ═════════════════════════════════════
+// Keputusan Indra (5 Des 2026): pembelian kode yang sudah ada digabung ke barisnya seperti di broker —
+// jumlah bertambah, harga beli dirata-rata tertimbang. Tanggal & harga tiap pembelian tetap tersimpan di row.log:
+//   [{tgl, q, h, bb?, bbi?, awal?, jual?}]  q = jumlah (lot/unit/koin/gram; negatif = jual), h = harga per satuan,
+//   awal = baris yang dicatat manual sebelumnya, bb/bbi = dari Beli Bulanan (untuk dibatalkan), jual = id penjualan.
+// Berlaku untuk Saham BEI, US, Crypto, dan Emas digital. Hold dan Swing tidak digabung; emas fisik tetap per baris.
+const HB_Q = {saham: 'lot', etf: 'unit', btc: 'jumlah', emas: 'gram'};
+const HB_DEC = {saham: 0, etf: 4, btc: 8, emas: 4};
+const hbRoundQ = (a, v) => +(+v).toFixed(HB_DEC[a]);
+const hbRoundH = (a, v) => a === 'saham' ? Math.round(v * 100) / 100 : a === 'etf' ? +(+v).toFixed(4) : Math.round(v);
+const hbQty = (a, x) => +x[HB_Q[a]] || 0;
+function hbKey(a, x) {
+  if (a === 'saham' || a === 'etf') return (x.kode || '').trim().toUpperCase() + '|' + (posisiOf(x) === 'swing' ? 'swing' : 'hold');
+  if (a === 'btc') return (x.jenis || 'BTC').trim().toUpperCase();
+  if (a === 'emas') return /fisik/i.test(x.jenis || '') ? null : 'digital|' + (x.lokasi || '').trim().toLowerCase();
+  return null;
+}
+const hbLg = (a, q, cost, m) => ({tgl: m.tgl || '', q, h: hbRoundH(a, cost / q), ...(m.bb ? {bb: m.bb} : {}), ...(m.bbi ? {bbi: m.bbi} : {})});
+// baris lama tanpa log: posisinya sekarang jadi entri pertama
+function hbSeed(a, row) {
+  if (row.log) return;
+  const e = {tgl: row.tgl || '', q: hbQty(a, row), h: +row.beli || 0};
+  if (row.bb) { e.bb = row.bb; if (row.bbi) e.bbi = row.bbi; } else e.awal = 1;
+  row.log = [e]; delete row.bb; delete row.bbi;
+}
+function hbAdd(a, row, q, cost, m) {
+  hbSeed(a, row);
+  const q0 = hbQty(a, row), q1 = hbRoundQ(a, q0 + q);
+  row.beli = hbRoundH(a, (q0 * (+row.beli || 0) + cost) / q1);
+  row[HB_Q[a]] = q1;
+  row.log.push(hbLg(a, q, cost, m));
+}
+function hbKurangi(a, row, e) {
+  const q0 = hbQty(a, row), q1 = hbRoundQ(a, q0 - e.q);
+  row.log = (row.log || []).filter(x => x !== e);
+  if (!(q1 > 1e-9)) { row[HB_Q[a]] = 0; return; }
+  row.beli = hbRoundH(a, (q0 * (+row.beli || 0) - e.q * e.h) / q1);
+  row[HB_Q[a]] = q1;
+  if (row.log.length === 1 && row.log[0].awal) { row[HB_Q[a]] = row.log[0].q; row.beli = row.log[0].h; delete row.log; }
+}
+// pembelian dari Beli Bulanan: masuk ke baris kode yang sama (utamakan yang bertanda Hold), atau baris baru
+function hbBeli(a, row, q, cost, m) {
+  if (!APP.data[a]) APP.data[a] = [];
+  const key = hbKey(a, row), L = APP.data[a];
+  const tgt = key && (L.find(x => hbKey(a, x) === key && posisiOf(x) === 'hold') || L.find(x => hbKey(a, x) === key));
+  if (tgt) { hbAdd(a, tgt, q, cost, m); return; }
+  const r = {...row}; delete r.bb; delete r.bbi;
+  r.log = [hbLg(a, q, cost, m)];
+  L.push(r);
+}
+// batalkan pembelian dari Beli Bulanan (id riwayat, u = item rencana terkunci). Yang sudah ikut terjual tidak diubah.
+function hbBatal(id, u) {
+  let terjual = 0;
+  Object.keys(HB_Q).forEach(a => {
+    const arr = APP.data[a]; if (!arr) return;
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const row = arr[i], L = row.log || [];
+      const jualIdx = row.jualSisa ? L.findIndex(e => e.jual === row.jualSisa) : -1;
+      const hits = L.filter((e, k) => e.bb === id && (u == null || e.bbi === u) && k > jualIdx);
+      L.forEach((e, k) => { if (k <= jualIdx && e.bb === id && (u == null || e.bbi === u)) { delete e.bb; delete e.bbi; terjual++; } });
+      if (!hits.length) continue;
+      hits.forEach(e => hbKurangi(a, row, e));
+      if (!(hbQty(a, row) > 1e-9) || (row.log && !row.log.length)) arr.splice(i, 1);
+    }
+  });
+  return terjual;
+}
+// kode yang tercatat di lebih dari satu baris (bisa digabung)
+function hbGrup(a) {
+  const g = {};
+  (APP.data[a] || []).forEach((x, i) => { const k = hbKey(a, x); if (k) (g[k] = g[k] || []).push(i); });
+  return Object.entries(g).filter(([, v]) => v.length > 1);
+}
+const hbNama = (a, x) => a === 'btc' ? (x.jenis || 'BTC').toUpperCase() : a === 'emas' ? (x.lokasi || 'Emas') : (x.kode || '').toUpperCase() + (posisiOf(x) === 'swing' ? ' (Swing)' : '');
+function hbGabung(a) {
+  if (APP.privacy) return;
+  const G = hbGrup(a); if (!G.length) return;
+  const before = JSON.parse(JSON.stringify(APP.data[a]));
+  const arr = APP.data[a], buang = new Set(), nama = [];
+  G.forEach(([, idx]) => {
+    // baris sisa penjualan (kalau ada) jadi baris utama, supaya pembatalan jual tetap benar
+    const rows = idx.map(i => arr[i]).sort((p, q) => (q.jualSisa ? 1 : 0) - (p.jualSisa ? 1 : 0));
+    const q = rows.reduce((t, x) => t + hbQty(a, x), 0); if (!(q > 0)) return;
+    const cost = rows.reduce((t, x) => t + hbQty(a, x) * (+x.beli || 0), 0);
+    rows.forEach(x => hbSeed(a, x));
+    const latest = idx.map(i => arr[i]).slice(-1)[0], m = rows[0];
+    ['now', 'wajarBawah', 'wajarAtas', 'eps', 'pbvRatio'].forEach(f => { if (latest[f] != null && latest[f] !== '' && +latest[f] !== 0) m[f] = latest[f]; });
+    m.log = rows.flatMap(x => x.log);
+    m.tgl = rows.map(x => x.tgl || '').filter(Boolean).sort()[0] || m.tgl || '';
+    m[HB_Q[a]] = hbRoundQ(a, q); m.beli = hbRoundH(a, cost / q);
+    if ((a === 'saham' || a === 'etf') && rows.some(x => posisiOf(x) === 'hold')) m.posisi = 'hold';
+    const kets = [...new Set(rows.map(x => (x.ket || '').trim()).filter(Boolean))]; if (kets.length) m.ket = kets.join(' · ');
+    rows.slice(1).forEach(x => buang.add(x));
+    nama.push(`${hbNama(a, m)} (${rows.length} baris)`);
+  });
+  APP.data[a] = arr.filter(x => !buang.has(x));
+  APP._hbUndo = {a, before};
+  APP.flash = `✅ Digabung: ${nama.map(esc).join(', ')}. Harga beli sekarang rata-rata; tanggal tiap pembelian ada di <b>Riwayat beli</b>. <button class="link-btn" onclick="hbGabungUndo()">Batalkan</button>`;
+  scheduleSave(); render();
+}
+function hbGabungUndo() {
+  const U = APP._hbUndo; if (!U) return;
+  APP.data[U.a] = U.before; APP._hbUndo = null;
+  APP.flash = '↩︎ Penggabungan dibatalkan.';
+  scheduleSave(); render();
+}
+function vHbGabung(a) {
+  const G = hbGrup(a); if (!G.length) return '';
+  const arr = APP.data[a] || [];
+  const daftar = G.map(([, idx]) => `<b>${esc(hbNama(a, arr[idx[0]]))}</b> ${idx.length} baris`).join(', ');
+  return `<div class="hb-gabung"><div>${daftar}. Gabungkan jadi satu baris per kode supaya harga beli rata-rata dan untung-ruginya terlihat, seperti di aplikasi broker. Tanggal dan harga tiap pembelian tetap tersimpan di <b>Riwayat beli</b>.</div>
+    <button class="btn btn-sm btn-primary" onclick="hbGabung('${a}')" ${APP.privacy ? 'disabled' : ''}>Gabungkan</button></div>`;
+}
+// penanda "3× beli" di baris yang punya riwayat
+function hbBadge(a, i) {
+  const x = (APP.data[a] || [])[i], L = x && x.log; if (!L || !L.length) return '';
+  const n = L.filter(e => e.q > 0).length, j = L.some(e => e.q < 0);
+  if (n < 2 && !j) return '';
+  return `<button type="button" class="hb-badge" onclick="hbOpen('${a}',${i})" title="Riwayat beli">${n}× beli${j ? ' · jual' : ''}</button>`;
+}
+function hbOpen(a, i) { rmClose(); APP.hbLog = {a, i}; render(); }
+function hbClose() { APP.hbLog = null; render(); }
+function vHbLog() {
+  const H = APP.hbLog; if (!H) return '';
+  const a = H.a, x = (APP.data[a] || [])[H.i]; if (!x || !x.log) return '';
+  const sat = a === 'saham' ? ' lot' : a === 'etf' ? ' lembar' : a === 'btc' ? ' ' + esc((x.jenis || 'BTC').toUpperCase()) : ' gr';
+  const fq = q => Q(F(Math.abs(q), a === 'saham' ? 0 : a === 'btc' ? 8 : 4)) + sat;
+  const fh = h => a === 'etf' ? Usd(h) : APP.privacy ? 'Rp ' + MASK : 'Rp ' + F(h, a === 'saham' ? 2 : 0);
+  const fv = e => a === 'etf' ? Usd(Math.abs(e.q) * e.h, 2) : Rp(R(Math.abs(e.q) * e.h * (a === 'saham' ? 100 : 1)));
+  const L = [...x.log].map((e, k) => ({e, k})).sort((p, q) => (p.e.tgl || '').localeCompare(q.e.tgl || '') || p.k - q.k).map(o => o.e);
+  const ket = e => e.jual ? '<span class="neg">Jual</span>' : e.awal ? 'Dicatat manual' : e.bb ? 'Beli Bulanan' : 'Beli';
+  const qTot = hbQty(a, x);
+  return `<div class="modal-overlay" onclick="if(event.target===this)hbClose()">
+  <div class="modal-box ht-modal">
+    <div class="modal-title" style="margin-bottom:4px">Riwayat beli ${esc(hbNama(a, x))}</div>
+    <div class="bb-muted" style="font-size:13px;margin-bottom:12px;line-height:1.5">Harga beli di tabel adalah rata-rata tertimbang semua pembelian (seperti di aplikasi broker). Penjualan memakai harga rata-rata itu, jadi tidak mengubahnya.</div>
+    <div class="table-wrap hb-log"><table>
+      <thead><tr><th>Tanggal</th><th>Jumlah</th><th>Harga</th><th>Nilai</th><th>Keterangan</th></tr></thead>
+      <tbody>${L.map(e => `<tr><td class="td-tgl">${tglID(e.tgl)}</td><td>${e.q < 0 ? '−' : '+'}${fq(e.q)}</td><td>${fh(e.h)}</td><td>${fv(e)}</td><td>${ket(e)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr class="tr-total"><td>Sekarang</td><td>${fq(qTot)}</td><td>${fh(+x.beli || 0)}</td><td>${a === 'etf' ? Usd(qTot * (+x.beli || 0), 2) : Rp(R(qTot * (+x.beli || 0) * (a === 'saham' ? 100 : 1)))}</td><td>rata-rata</td></tr></tfoot>
+    </table></div>
+    <div class="modal-actions"><button class="btn" onclick="hbClose()">Tutup</button></div>
+  </div></div>`;
+}
 function del(arr, i) {
   if (!confirm('Hapus data ini?')) return;
   APP.data[arr].splice(i, 1);
@@ -5159,7 +5387,7 @@ function vBbConfirm() {
   const S = bbState();
   const fld = (i, f, l, v, o={}) => {
     const num = !o.type || o.type === 'number';
-    return `<label class="bbc-f${o.w?' w':''}"><span>${l}</span><input id="bbc_${i}_${f}" type="${o.type||'number'}" ${num?`step="${o.step||'any'}" min="0" inputmode="decimal"`:''} value="${v===''||v==null?'':v}" placeholder="${o.ph||''}" oninput="${o.sync ? `bbcUsdSync(${i},'${f}');` : ''}bbcTotal()"></label>`;
+    return `<label class="bbc-f${o.w?' w':''}"><span>${l}</span><input id="bbc_${i}_${f}" type="${o.type||'number'}" ${num?`step="${o.step||'1'}" min="0" inputmode="decimal"`:''} value="${v===''||v==null?'':v}" placeholder="${o.ph||''}" oninput="${o.sync ? `bbcUsdSync(${i},'${f}');` : ''}bbcTotal()"></label>`;
   };
   const rowsHtml = C.rows.map((r, i) => {
     const est = d => r.p ? +(r.units / r.p).toFixed(d) : '';
@@ -5173,7 +5401,7 @@ function vBbConfirm() {
     }
     else if (r.kind === 'lot')  f = fld(i,'lot','Lot',r.units,{step:'1'}) + fld(i,'harga','Harga/lembar',r.p);
     else if (r.kind === 'etf')  f = fld(i,'usd','Total USD',+(r.units*r.p).toFixed(2),{step:'0.01',sync:1}) + fld(i,'unit','Lembar',r.units,{step:'0.0001',sync:1}) + fld(i,'harga','Harga USD',r.p,{step:'0.01',sync:1});
-    else if (r.kind === 'gram') f = fld(i,'gram','Gram',r.units) + fld(i,'harga','Harga/gram',r.p);
+    else if (r.kind === 'gram') f = fld(i,'gram','Gram',r.units,{step:'0.0001'}) + fld(i,'harga','Harga/gram',r.p);
     else if (r.kind === 'sbn')  f = fld(i,'unit','Unit (Rp 1 jt)',r.units,{step:'1'}) + fld(i,'seri','Seri','',{type:'text',ph:'ORI027'}) + fld(i,'kupon','Kupon %/th','',{step:'0.01'}) + fld(i,'jt','Jatuh tempo','',{type:'date'});
     else if (r.k === 'emas')    f = fld(i,'rp','Rupiah',R(r.units)) + fld(i,'gram','Gram didapat',est(4),{step:'0.0001'});
     else if (r.k === 'btc')     f = fld(i,'rp','Rupiah',R(r.units)) + fld(i,'koin','Jumlah koin',est(8),{step:'0.00000001'});
@@ -5191,7 +5419,7 @@ function vBbConfirm() {
     <div class="modal-title" style="margin-bottom:4px">${P ? 'Sudah dibeli' : 'Tandai sudah dibeli'}</div>
     <div class="bb-muted" style="font-size:13px;margin-bottom:12px;line-height:1.5">${P
       ? 'Isi jumlah dan harga yang benar-benar dibeli (dari aplikasi broker); angka awal diambil dari rencana. Setelah disimpan, holding di tab asetnya langsung bertambah. Centang bisa dibatalkan lagi kalau keliru.'
-      : 'Sesuaikan dengan yang benar-benar dibeli (jumlah dan harga dari aplikasi broker). Hapus centang untuk yang tidak jadi dibeli. Setiap pembelian ditambahkan sebagai baris baru di tab asetnya; reksadana ditambahkan ke produk yang sama.'}</div>
+      : 'Sesuaikan dengan yang benar-benar dibeli (jumlah dan harga dari aplikasi broker). Hapus centang untuk yang tidak jadi dibeli. Pembelian kode yang sudah ada digabung ke barisnya (harga beli dirata-rata, tanggalnya tersimpan di Riwayat beli); reksadana ditambahkan ke produk yang sama.'}</div>
     <div class="form-group" style="max-width:190px"><label>Tanggal beli</label><input type="date" id="bbc_tgl" value="${bbToday()}"></div>
     ${rowsHtml}
     <div id="bbc-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
@@ -5214,6 +5442,8 @@ function bbConfirmSave() {
   const tag = P ? {bbi: C.plan} : {};
   const items = [], ops = [], errs = [], rdAdds = [];
   const push = (arr, row) => ops.push(() => { if (!APP.data[arr]) APP.data[arr] = []; APP.data[arr].push({...row, ...tag}); });
+  // Saham, US, crypto, emas digital: masuk ke baris kode yang sama (harga beli dirata-rata), tercatat di riwayat beli baris itu
+  const masuk = (arr, row, q, cost) => ops.push(() => hbBeli(arr, row, q, cost, {tgl, bb: id, bbi: C.plan || ''}));
 
   C.rows.forEach((r, i) => {
     const on = document.getElementById(`bbc_${i}_on`); if (!on || !on.checked) return;
@@ -5227,13 +5457,14 @@ function bbConfirmSave() {
         wajarBawah: tp ? (tp.wajarBawah||0) : 0, wajarAtas: tp ? (tp.wajarAtas||0) : 0, posisi: tp ? posisiOf(tp) : 'hold', ket: '', bb: id};
       if (tp && tp.eps != null) row.eps = tp.eps;
       if (tp && tp.pbvRatio != null) row.pbvRatio = tp.pbvRatio;
-      push('saham', row);
+      row.posisi = 'hold';
+      masuk('saham', row, lot, lot * harga);
       items.push({k:'saham', n:kode, kind:'lot', qty:lot, harga, extra:0, cost: lot*100*harga*feeB});
     } else if (r.k === 'etf') {
       const kode = (r.placeholder ? t('kode') : base).toUpperCase(), unit = +g('unit').toFixed(4), harga = g('harga');
       if (!kode || unit <= 0 || harga <= 0) return errs.push(`${label}: isi ${r.placeholder?'kode, ':''}jumlah lembar dan harga.`);
       const tp = bbLastRow('etf', x => (x.kode||'').toUpperCase() === kode);
-      push('etf', {tgl, kode, unit, beli: harga, now: tp && tp.now ? tp.now : harga, posisi: tp ? posisiOf(tp) : 'hold', ket: '', bb: id});
+      masuk('etf', {tgl, kode, unit, beli: harga, now: tp && tp.now ? tp.now : harga, posisi: 'hold', ket: ''}, unit, unit * harga);
       items.push({k:'etf', n:kode, kind:'etf', qty:unit, harga, extra:0, cost: unit*harga*kurs*feeU});
     } else if (r.k === 'emas') {
       const [lok0, jen0] = base.split('|');
@@ -5249,7 +5480,7 @@ function bbConfirmSave() {
         if (!lokasi || rp <= 0 || gram <= 0) return errs.push(`${label}: isi ${r.placeholder?'platform, ':''}rupiah dan gram yang didapat.`);
         const beli = Math.round(rp / gram);
         const tp = bbLastRow('emas', x => (x.lokasi||'Emas') === lokasi && (x.jenis||'digital') === jenis);
-        push('emas', {tgl, jenis, lokasi, gram, beli, now: tp && tp.now ? tp.now : beli, bb: id});
+        masuk('emas', {tgl, jenis, lokasi: tp ? tp.lokasi : lokasi, gram, beli, now: tp && tp.now ? tp.now : beli}, gram, rp);
         items.push({k:'emas', n:lokasi, kind:'rpgram', qty:rp, harga:beli, extra:gram, cost: rp});
       }
     } else if (r.k === 'btc') {
@@ -5257,7 +5488,7 @@ function bbConfirmSave() {
       if (!jenis || rp <= 0 || koin <= 0) return errs.push(`${label}: isi ${r.placeholder?'jenis, ':''}rupiah dan jumlah koin.`);
       const beli = Math.round(rp / koin);
       const tp = bbLastRow('btc', x => (x.jenis||'BTC').toUpperCase() === jenis);
-      push('btc', {tgl, jenis: tp ? (tp.jenis||jenis) : jenis, jumlah: koin, beli, now: tp && tp.now ? tp.now : beli, ket: '', bb: id});
+      masuk('btc', {tgl, jenis: tp ? (tp.jenis||jenis) : jenis, jumlah: koin, beli, now: tp && tp.now ? tp.now : beli, ket: ''}, koin, rp);
       items.push({k:'btc', n:jenis, kind:'rpkoin', qty:rp, harga:beli, extra:koin, cost: rp});
     } else if (r.k === 'rdana') {
       const nama = r.placeholder ? t('nama') : base, rp = Math.round(g('rp'));
@@ -5304,8 +5535,9 @@ function bbConfirmSave() {
 function bbUndo(id) {
   const H = APP.data.riwayatBeli || [], e = H.find(x => x.id === id);
   if (!e) return;
-  const terjual = jlArr().some(j => (j.rows || []).some(r => r.bb === id));
-  if (!confirm('Batalkan pencatatan ini? Baris holding yang ditambahkan dari pencatatan ini akan dihapus, dan tambahan modal reksadananya dikurangi lagi.' + (terjual ? '\n\nSebagian aset dari pembelian ini sudah dijual dan digabung; baris gabungan itu tidak ikut dihapus.' : ''))) return;
+  const terjual = jlArr().some(j => (j.rows || []).some(r => r.bb === id || (r.log || []).some(e => e.bb === id)));
+  if (!confirm('Batalkan pencatatan ini? Pembelian dari pencatatan ini dikurangi lagi dari holding (jumlah dan harga beli rata-rata kembali seperti sebelumnya), dan tambahan modal reksadananya dikurangi lagi.' + (terjual ? '\n\nSebagian aset dari pembelian ini sudah dijual; bagian yang sudah terjual tidak diubah.' : ''))) return;
+  hbBatal(id);
   ['saham','etf','emas','btc','obligasi','rdana'].forEach(a => { if (APP.data[a]) APP.data[a] = APP.data[a].filter(x => x.bb !== id); });
   bbRdKurangi(e.rd);
   APP.data.riwayatBeli = H.filter(x => x.id !== id);
@@ -5359,7 +5591,8 @@ function bbPlanUndoItem(u) {
   if (APP.privacy) return;
   const P = bbPlan(), x = P && P.items.find(y => y.u === u);
   if (!x || !x.done) return;
-  if (!confirm(`Batalkan centang ${x.done.n}? Baris holding dari pembelian ini akan dihapus${x.k === 'rdana' ? ' dan tambahan modal reksadananya dikurangi lagi' : ''}.`)) return;
+  if (!confirm(`Batalkan centang ${x.done.n}? Pembelian ini dikurangi lagi dari holding${x.k === 'rdana' ? ' dan tambahan modal reksadananya dikurangi lagi' : ''}.`)) return;
+  hbBatal(P.id, u);
   ['saham','etf','emas','btc','obligasi','rdana'].forEach(a => { if (APP.data[a]) APP.data[a] = APP.data[a].filter(r => !(r.bb === P.id && r.bbi === u)); });
   bbRdKurangi(x.done.rd);
   const n = x.done.n;
@@ -6034,7 +6267,7 @@ function render() {
   // simpan posisi scroll sidebar supaya tidak loncat ke atas setiap render
   const prevSb = document.querySelector('.sb-scroll');
   const sbTop = prevSb ? prevSb.scrollTop : 0;
-  root.innerHTML = `
+  root.innerHTML = numInputs(`
   <div class="app">
     <div class="header">
       <div class="header-left">
@@ -6058,7 +6291,7 @@ function render() {
   ${vExportModal()}
   ${vEditModal()}
   ${vBbConfirm()}
-  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}${vHtTabung()}`;
+  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}${vHtTabung()}${vHbLog()}`);
   const newSb = document.querySelector('.sb-scroll');
   if (newSb) newSb.scrollTop = sbTop;
   if (APP.exportOpen) exportRefresh();
