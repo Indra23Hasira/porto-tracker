@@ -877,13 +877,30 @@ html[data-ui=glass] body::before{content:'';position:fixed;inset:0;z-index:-1;po
   linear-gradient(135deg,#e0e7ff 0%,#ecfeff 50%,#fdf2f8 100%)}
 html[data-ui=glass] :is(.header,.sidebar){background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border-color:rgba(255,255,255,.7)}
 html[data-ui=glass] .sb-scroll{background:transparent}
-html[data-ui=glass] :is(.modal-box,.row-menu){background:rgba(255,255,255,.9)}
-html[data-ui=glass] :is(.bbc-actions,.ex-actions){background:rgba(255,255,255,.96)}
-html[data-ui=glass] .modal-overlay{background:rgba(30,35,70,.28);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 html[data-ui=glass] th{background:rgba(255,255,255,.32)}
 html[data-ui=glass] tbody tr:hover td{background:rgba(255,255,255,.4)}
 html[data-ui=glass] :is(.btn:not(.btn-primary):not(.btn-success):not(.btn-danger),.hamburger,.kurs-chip,.pos-chip,.dd-chip){background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(40,50,110,.08)}
 html[data-ui=glass] :is(input,select,textarea){background-color:rgba(255,255,255,.72)!important}
+/* Kaca: popup & menu ⋯ ala iPhone — panel bening di atas latar yang diburamkan, tepi berkilau, isian & tombol ikut transparan.
+   Buram diletakkan di lapisan gelap (.modal-overlay), bukan di panel: panel yang bisa digulir di HP tidak selalu ikut memburamkan isi di belakangnya. */
+html[data-ui=glass] .modal-overlay{background:rgba(25,30,70,.14);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
+html[data-ui=glass] .modal-box{background:linear-gradient(150deg,rgba(255,255,255,.64),rgba(255,255,255,.38));
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  border:1px solid rgba(255,255,255,.65);border-radius:28px;
+  box-shadow:0 30px 80px rgba(25,35,90,.28),0 2px 6px rgba(25,35,90,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
+html[data-ui=glass] .modal-box :is(input,select,textarea){background-color:rgba(255,255,255,.42)!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:12px;box-shadow:inset 0 1px 2px rgba(25,35,90,.08)}
+html[data-ui=glass] .modal-box :is(input,select,textarea):focus{border-color:rgba(24,95,165,.55)!important;box-shadow:0 0 0 3px rgba(24,95,165,.18),inset 0 1px 2px rgba(25,35,90,.08)!important}
+html[data-ui=glass] .modal-box .modal-actions{border-top-color:rgba(255,255,255,.6)}
+html[data-ui=glass] .modal-box .btn{border-radius:999px}
+html[data-ui=glass] .modal-box .btn:not(.btn-primary):not(.btn-success):not(.btn-danger){background:rgba(255,255,255,.5);border-color:rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(25,35,90,.08),inset 0 1px 0 #fff}
+html[data-ui=glass] .modal-box :is(.btn-primary,.btn-success,.btn-danger){box-shadow:0 6px 16px rgba(25,35,90,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-ui=glass] .modal-box .btn-primary{background:linear-gradient(rgba(44,124,206,.95),rgba(24,95,165,.95));border-color:rgba(255,255,255,.35)}
+html[data-ui=glass] :is(.bbc-actions,.ex-actions){background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+html[data-ui=glass] :is(.form-group,.modal-box) select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%234e5562' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px;padding-right:34px}
+html[data-ui=glass] .row-menu{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+  border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:0 20px 50px rgba(25,35,90,.22),inset 0 1px 0 rgba(255,255,255,.9)}
+html[data-ui=glass] .row-menu button{border-radius:12px}
+html[data-ui=glass] .row-menu button:is(:hover,:focus-visible){background:rgba(255,255,255,.6)}
 @media(max-width:768px){html[data-ui=glass] .sidebar{background:rgba(255,255,255,.86)}}
 @media(max-width:640px){html[data-ui=glass]{--ui-blur:blur(12px) saturate(160%)}}
 
