@@ -331,3 +331,52 @@ test('teks dari pengguna tidak dijalankan sebagai kode', async ({ page }) => {
   expect(await page.evaluate(() => window.__xss)).toBe(0);
   expect(errors).toEqual([]);
 });
+
+test('gaya tampilan dipilih di Pengaturan, ikut data akun, dan halaman login tetap Standar', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const ui = () => page.evaluate(() => document.documentElement.getAttribute('data-ui'));
+  await keMenu(page, 'setting');
+  await expect(page.locator('.gy-opt')).toHaveCount(5);
+  await page.locator('.gy-opt', { hasText: 'Kaca' }).click();
+  expect(await ui()).toBe('glass');
+  expect(await page.evaluate(() => APP.data.gaya)).toBe('glass');
+  await expect(page.locator('.gy-opt[aria-checked="true"]')).toContainText('Kaca');
+  await page.locator('.gy-opt', { hasText: 'Standar' }).click();
+  expect(await ui()).toBe(null);
+  expect(await page.evaluate(() => 'gaya' in APP.data)).toBe(false);
+
+  // akun login (database diganti tiruan): pilihan ikut tersimpan di dokumen akun
+  await page.evaluate(() => {
+    window.__saved = null;
+    APP.db = { collection: () => ({ doc: () => ({ set: async d => { window.__saved = JSON.parse(JSON.stringify(d)); } }) }) };
+    APP.demo = false;
+    APP.user = { uid: 'tes', email: 'tes@contoh.id', metadata: {}, providerData: [] };
+    APP.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    APP.data.gaya = 'neu';
+    APP.tab = 'setting';
+    render();
+  });
+  expect(await ui()).toBe('neu');
+  await page.locator('.gy-opt', { hasText: 'Clay' }).click();
+  await page.waitForFunction(() => window.__saved && window.__saved.gaya === 'clay');
+  expect(await page.evaluate(() => document.fonts.check('600 14px Nunito') && getComputedStyle(document.body).fontFamily.startsWith('Nunito'))).toBe(true);
+
+  // keluar akun → halaman login memakai Standar
+  await page.evaluate(() => { APP.user = null; APP.data = null; render(); });
+  expect(await ui()).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test('keempat gaya tampilan tidak membuat layar HP bergeser ke samping', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const errors = await bukaDemo(page);
+  for (const g of ['glass', 'neu', 'clay', 'skeuo']) {
+    await page.evaluate(g => setGaya(g), g);
+    for (const tab of ['dash', 'saham', 'etf', 'beli', 'hutang', 'setting']) {
+      await page.evaluate(t => { APP.tab = t; render(); }, tab);
+      const geser = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+      expect(geser, `${g} / ${tab}`).toBe(false);
+    }
+  }
+  expect(errors).toEqual([]);
+});
