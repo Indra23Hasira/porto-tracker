@@ -380,3 +380,20 @@ test('keempat gaya tampilan tidak membuat layar HP bergeser ke samping', async (
   }
   expect(errors).toEqual([]);
 });
+
+test('form tambah data di HP satu kolom, kotak tanggal tidak menabrak kotak lain', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  const errors = await bukaDemo(page);
+  for (const a of ['saham', 'etf', 'emas', 'btc']) {
+    await page.evaluate(a => openModal(a), a);
+    const hasil = await page.evaluate(() => {
+      const g = document.querySelector('.modal-box .form-grid');
+      const tgl = document.querySelector('.modal-box input[type="date"]');
+      const r = tgl.getBoundingClientRect(), p = tgl.closest('.form-group').getBoundingClientRect();
+      return { kolom: getComputedStyle(g).gridTemplateColumns.split(' ').length, keluar: r.right > p.right + 1 };
+    });
+    expect(hasil, a).toEqual({ kolom: 1, keluar: false });
+    await page.evaluate(() => { APP.modal = null; render(); });
+  }
+  expect(errors).toEqual([]);
+});

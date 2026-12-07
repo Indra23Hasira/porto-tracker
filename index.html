@@ -526,6 +526,16 @@ tbody tr:hover td{background:var(--bg3)}
 .modal-box{background:var(--bg2);border-radius:var(--radius2);padding:1.5rem;width:100%;max-width:500px;border:1px solid var(--border);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
 .modal-title{font-size:16px;font-weight:600;margin-bottom:1.25rem}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+/* form di HP: kotak tanggal di iPhone punya lebar minimum sendiri dan bisa menabrak kotak di sebelahnya,
+   jadi isian tidak boleh melebar keluar kolomnya, dan di layar ≤ 480px form jadi satu kolom */
+.form-grid>*{min-width:0}
+input[type=date]{min-width:0;max-width:100%}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+@media(max-width:480px){.form-grid{grid-template-columns:minmax(0,1fr)}}
+@supports (-webkit-touch-callout:none){
+  .form-group input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:40px;text-align:left}
+}
+.fb-dates input[type=date]{flex:1 1 0}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
 
 /* DONUT */
