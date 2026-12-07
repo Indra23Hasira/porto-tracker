@@ -82,6 +82,7 @@
 - **Sembunyikan nominal** (mode privasi) untuk dipakai di tempat umum.
 - **Responsif** di HP, bisa ditambahkan ke layar utama (web app manifest).
 - Transisi halus yang otomatis mati bila perangkat meminta *reduce motion*.
+- **Gaya tampilan**: Standar, Kaca (*glassmorphism*), Neumorfik, Clay (*claymorphism*), atau Skeuo (*skeuomorphism*), dipilih di Pengaturan › Tampilan. Pilihan disimpan di akun, jadi sama di semua perangkat.
 
 ---
 
@@ -98,6 +99,11 @@
 <div align="center">
 <img src="docs/mobile.webp" alt="Tampilan di HP" width="620" />
 <br/><sub>Tampilan di HP: Dashboard dan Saham BEI (satu kartu per kode)</sub>
+</div>
+
+<div align="center">
+<img src="docs/gaya-tampilan.webp" alt="Empat gaya tampilan" width="820" />
+<br/><sub>Empat gaya tampilan: Kaca, Neumorfik, Clay, dan Skeuo</sub>
 </div>
 
 ---
@@ -152,6 +158,7 @@ porto-tracker/
 ├── .firebaserc         # proyek Firebase default
 ├── manifest.json       # web app manifest (ikon, nama, warna)
 ├── icon-*.png, favicon # ikon aplikasi
+├── fonts/              # huruf Nunito untuk gaya Clay (lisensi SIL OFL)
 ├── tests/              # tes Playwright (Mode Demo)
 ├── playwright.config.js, package.json
 ├── .github/workflows/  # GitHub Actions: jalankan tes di setiap push & pull request
