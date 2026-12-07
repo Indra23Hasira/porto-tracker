@@ -397,3 +397,21 @@ test('form tambah data di HP satu kolom, kotak tanggal tidak menabrak kotak lain
   }
   expect(errors).toEqual([]);
 });
+
+test('selama popup terbuka halaman di belakang terkunci, dan posisi gulir kembali saat ditutup', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 760 });
+  const errors = await bukaDemo(page);
+  await keMenu(page, 'saham');
+  await page.evaluate(() => scrollTo(0, 300));
+  await page.evaluate(() => openModal('saham'));
+  expect(await page.evaluate(() => document.body.classList.contains('modal-open'))).toBe(true);
+  await page.mouse.move(5, 400);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => Math.round(document.body.getBoundingClientRect().top))).toBe(-300);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('.modal-box')).overscrollBehaviorY)).toBe('contain');
+  await page.evaluate(() => { APP.modal = null; render(); });
+  expect(await page.evaluate(() => document.body.classList.contains('modal-open'))).toBe(false);
+  expect(await page.evaluate(() => scrollY)).toBe(300);
+  expect(errors).toEqual([]);
+});

@@ -523,7 +523,12 @@ tbody tr:hover td{background:var(--bg3)}
 
 /* MODAL */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+/* popup: hanya isi popup yang bisa digulir. Halaman di belakang dikunci selama popup terbuka (body.modal-open),
+   karena di iPhone gulungan di pinggir popup bisa "nyasar" ke halaman lalu popup macet tidak bisa digulir */
+.modal-overlay{overscroll-behavior:contain}
+body.modal-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .modal-box{background:var(--bg2);border-radius:var(--radius2);padding:1.5rem;width:100%;max-width:500px;border:1px solid var(--border);max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-box{max-height:90dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .modal-title{font-size:16px;font-weight:600;margin-bottom:1.25rem}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 /* form di HP: kotak tanggal di iPhone punya lebar minimum sendiri dan bisa menabrak kotak di sebelahnya,
@@ -6431,7 +6436,23 @@ function mModalPop() {
   APP._mSig = sig;
 }
 
+// Kunci gulir halaman selama ada popup: body dibuat fixed di posisi gulir sekarang, lalu dikembalikan saat popup ditutup
+function kunciGulir() {
+  const b = document.body, buka = !!document.querySelector('#root .modal-overlay'), terkunci = b.classList.contains('modal-open');
+  if (buka && !terkunci) {
+    APP._gulirY = window.scrollY;
+    const sb = window.innerWidth - document.documentElement.clientWidth;
+    b.style.top = -APP._gulirY + 'px';
+    if (sb > 0) b.style.paddingRight = sb + 'px';
+    b.classList.add('modal-open');
+  } else if (!buka && terkunci) {
+    b.classList.remove('modal-open');
+    b.style.top = ''; b.style.paddingRight = '';
+    window.scrollTo(0, APP._gulirY || 0);
+  }
+}
 function mAfterRender(o) {
+  kunciGulir();
   const rev = mRevealSplash();
   const base = rev >= 0 ? rev : 0;
   const animate = motionOn() && (o.enter || rev >= 0);
