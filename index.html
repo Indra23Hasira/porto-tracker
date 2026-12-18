@@ -841,6 +841,52 @@ td small{font-size:11px}
   .hb-log .tr-total td{background:transparent!important;border-top:0}
 }
 
+/* saldo sekuritas (RDN / broker) */
+.sd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:0 0 14px}
+.sd-grid .sd-card{margin:0;display:flex;flex-direction:column;gap:2px;min-width:0}
+.sd-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sd-top b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd-cur{flex-shrink:0;font-size:11px;font-weight:600;color:var(--text2);border:1px solid var(--border2);border-radius:20px;padding:1px 8px}
+.sd-kelas{font-size:12px;color:var(--text3)}
+.sd-val{font-size:22px;font-weight:700;letter-spacing:-.3px;margin-top:8px;font-variant-numeric:tabular-nums}
+.sd-val.neg{color:var(--red)}
+.sd-sub{font-size:12px;color:var(--text2)}
+.sd-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:12px}
+.sd-act .btn{flex:1 1 auto}
+.sd-kosong p{font-size:13px;line-height:1.55;color:var(--text2);margin:6px 0 8px}
+.sd-cara{margin:0 0 14px;padding-left:18px;font-size:13px;line-height:1.7;color:var(--text2)}
+.sd-kl-h{font-size:12px;font-weight:600;color:var(--text2);margin:2px 0 6px}
+.sd-kl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sd-chk{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;cursor:pointer;min-width:0}
+.sd-chk input{width:16px;height:16px;margin:0;flex-shrink:0}
+.sd-chk:has(input:checked){border-color:var(--blue);background:var(--blue-bg)}
+.sd-mut .r{text-align:right;white-space:nowrap}
+.sd-filter .fb-presets{overflow-x:auto;scrollbar-width:none}
+.sd-filter .fb-p{white-space:nowrap}
+.sd-mut td:nth-child(3){min-width:180px}
+.bb-sd-hint{font-size:12px;color:var(--text2);margin-top:6px}
+.bb-sd-hint .link-btn{font-size:12px}
+.bbc-sd{margin:12px 0 0}
+.bbc-sd .bb-muted{display:block;font-size:12px;margin-top:2px}
+@media(max-width:480px){.sd-kl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .sd-grid{grid-template-columns:1fr}
+  .sd-metrics .metric-card:first-child{grid-column:1/-1}
+  .sd-act .btn{padding:8px 10px}
+  .sd-mut thead{display:none}
+  .sd-mut table{min-width:0!important}
+  .sd-mut tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:10px 14px;border-bottom:1px solid var(--border)}
+  .sd-mut tr:last-child{border-bottom:0}
+  .sd-mut td{display:block;padding:0!important;border:0!important;white-space:normal;min-width:0!important}
+  .sd-mut td:nth-child(1){grid-area:1/1;font-size:12px}
+  .sd-mut td:nth-child(2){grid-area:1/2;text-align:right;font-size:12px;color:var(--text2)}
+  .sd-mut td:nth-child(3){grid-area:2/1}
+  .sd-mut td:nth-child(4){grid-area:2/2;text-align:right;font-weight:600}
+  .sd-mut td:nth-child(5){grid-area:3/2;text-align:right;font-size:12px}
+  .sd-mut td:nth-child(5)::before{content:'saldo '}
+  .sd-mut td:nth-child(6){grid-area:3/1;text-align:left}
+}
+
 /* tanggal & angka di tabel */
 .td-tgl{font-size:12px;color:var(--text2);white-space:nowrap}
 .td-num{font-size:12px}
@@ -1719,7 +1765,7 @@ function vDash() {
     return map;
   }
 
-  const hut = htTotalSisa(), net = invBersih(), jlY = jlYtd(), jlU = jlY.reduce((a,x)=>a+(+x.untung||0),0), dds = ddStatus();
+  const sdT = sdTotal(), hut = htTotalSisa(), net = invBersih(), jlY = jlYtd(), jlU = jlY.reduce((a,x)=>a+(+x.untung||0),0), dds = ddStatus();
   const duo = [vKonsenDash(), vKbDash()].filter(Boolean);
   const yr = Math.max(yearBei, yearEtf);
   const nPos = hut > 0 ? 4 : 3;
@@ -1737,11 +1783,11 @@ function vDash() {
   <div class="dash-head"><span class="dash-h">Posisi keuangan</span><span class="ht-gap"></span>
     <button class="kurs-chip" onclick="openModal('kurs')" title="Ubah kurs USD/IDR">Kurs USD <b>Rp ${F(APP.data.kurs)}</b><span aria-hidden="true">✏️</span></button></div>
   <div class="metric-grid dash-metrics dash-pos n${nPos}">
-    <div class="metric-card"><div class="metric-label">Total Investasi</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">6 kelas aset</div></div>
+    <div class="metric-card"><div class="metric-label">Total Investasi</div><div class="metric-value">${Rp(R(tot + sdT))}</div><div class="metric-sub">${sdT ? `aset ${Rp(R(tot))} + saldo ${Rp(R(sdT))}` : '6 kelas aset'}</div></div>
     <div class="metric-card"><div class="metric-label">Dana Darurat</div><div class="metric-value">${Rp(R(td))}</div><div class="metric-sub">${dds.kurang > 0 ? `<span class="neg">perlu diisi ulang ${Rp(R(dds.kurang))}</span>` : 'dikunci · tidak untuk bayar hutang'}</div></div>
     ${hut > 0 ? `<div class="metric-card"><div class="metric-label">Total Hutang</div><div class="metric-value neg">${Rp(R(hut))}</div><div class="metric-sub">${htAktif().length} hutang aktif</div></div>
-    <div class="metric-card kn-net"><div class="metric-label">Investasi Bersih</div><div class="metric-value ${Cls(net)}" style="${net>=0?'color:var(--blue)':''}">${Rp(R(net))}</div><div class="metric-sub">investasi − hutang</div></div>`
-    : `<div class="metric-card"><div class="metric-label">Grand Total</div><div class="metric-value">${Rp(R(tot+td))}</div><div class="metric-sub">investasi + dana darurat</div></div>`}
+    <div class="metric-card kn-net"><div class="metric-label">Investasi Bersih</div><div class="metric-value ${Cls(net)}" style="${net>=0?'color:var(--blue)':''}">${Rp(R(net))}</div><div class="metric-sub">${sdT ? 'investasi + saldo − hutang' : 'investasi − hutang'}</div></div>`
+    : `<div class="metric-card"><div class="metric-label">Grand Total</div><div class="metric-value">${Rp(R(tot+sdT+td))}</div><div class="metric-sub">investasi${sdT ? ' + saldo' : ''} + dana darurat</div></div>`}
   </div>
   <div class="dash-head"><span class="dash-h">Pendapatan ${new Date().getFullYear()}</span><span class="dash-hs">sejak 1 Januari</span></div>
   <div class="metric-grid dash-metrics mg-rows">
@@ -2423,6 +2469,7 @@ function vSpt() {
     {kat:'HARTA',        item:'Crypto',               modal:cBtc().reduce((a,r)=>a+r.m,0),    nilai:tBtc()},
     {kat:'INVESTASI',    item:'Reksadana',            modal:(APP.data.rdana||[]).reduce((a,r)=>a+(r.masuk||0),0), nilai:tRdana()},
     {kat:'INVESTASI',    item:'Obligasi / SBN',       modal:ob.reduce((a,r)=>a+getModalBeli(r),0), nilai:tNominalOb+tBungaOb},
+    ...sdAkun().map(a => { const v = sdKeRp(a, sdSaldo(a.id)); return {kat: a.cur === 'USD' ? 'KAS ASING' : 'KAS', item: `Saldo ${a.nama}${a.cur === 'USD' ? ` (${Usd(sdSaldo(a.id))})` : ''}`, modal: v, nilai: v}; }),
     {kat:'DANA DARURAT', item:'Dana Darurat (Cash & RDPU)', modal:(APP.data.dana||[]).reduce((a,r)=>a+r.masuk,0), nilai:tDana()},
     {kat:'GOALS',        item:'Tujuan Keuangan',      modal:(APP.data.goals||[]).reduce((a,g)=>a+g.terkumpul,0),  nilai:(APP.data.goals||[]).reduce((a,g)=>a+g.terkumpul,0)},
   ];
@@ -2508,11 +2555,12 @@ function vSpt() {
   <div class="table-wrap"><table class="sp-net">
     <tbody>
       <tr><td>Investasi (saham, US, emas, crypto, reksadana, obligasi)</td><td class="r">${Rp(R(totInvest()))}</td></tr>
+      ${sdAkun().length ? `<tr><td>Saldo sekuritas (uang di RDN / broker)</td><td class="r">${Rp(R(sdTotal()))}</td></tr>` : ''}
       <tr><td>Total utang</td><td class="r neg">− ${Rp(R(htTotalSisa()))}</td></tr>
       <tr class="bb-muted"><td>Dana darurat (dikunci, tidak untuk bayar utang)</td><td class="r">${Rp(R(tDana()))}</td></tr>
       <tr class="bb-muted"><td>Goals (tidak dihitung)</td><td class="r">${Rp(R(mGoals))}</td></tr>
     </tbody>
-    <tfoot><tr class="tr-total"><td>INVESTASI BERSIH (investasi − utang)</td><td class="r ${Cls(invBersih())}">${Rp(R(invBersih()))}</td></tr></tfoot>
+    <tfoot><tr class="tr-total"><td>INVESTASI BERSIH (investasi${sdAkun().length ? ' + saldo' : ''} − utang)</td><td class="r ${Cls(invBersih())}">${Rp(R(invBersih()))}</td></tr></tfoot>
   </table></div>
   <div class="bb-note" style="margin:-8px 0 16px">Untuk SPT, harta (termasuk dana darurat dan Goals) dan utang per 31 Desember diisi di bagiannya masing-masing, jadi tidak ada yang dikurangkan. Investasi bersih di sini sama dengan di Dashboard: dana darurat dan Goals tidak dipakai untuk mengurangi utang.</div>` : ''}
   ${alokasiCard}`;
@@ -3533,6 +3581,7 @@ function vJualForm() {
     <button class="btn btn-sm" onclick="jlSemua()" style="margin-bottom:10px">Jual semua (${Q(F(pos.q, saham ? 0 : 4))})</button>
     ${saham ? '<div class="bb-note" style="margin:0 0 10px">Isi salah satu: <b>Fee jual (%)</b>, atau salin angka bersih yang diterima dari aplikasi sekuritas ke <b>Uang diterima</b> (fee dihitung otomatis). Fee jual BEI biasanya 0,15–0,3% dan sudah termasuk PPh final 0,1%.</div>' : `<div class="bb-note" style="margin:0 0 10px">Isi salah satu: <b>Fee jual (%)</b>, atau salin <b>Total Diterima</b> dari aplikasi broker ke <b>Uang diterima</b> (biaya transaksi + pajak dihitung otomatis). Dihitung ke Rupiah dengan kurs ${F(APP.data.kurs)}, sama seperti modal di tab US.</div>`}
     <div class="ht-prev" id="jl-prev"></div>
+    ${sdAkun().length ? `<div class="form-group" style="margin-top:12px"><label>Uang diterima masuk ke saldo</label>${sdPilihan('jl_akun', J.k, 'Tidak masuk saldo')}</div>` : ''}
     <label class="ht-chk"><input type="checkbox" id="jl_dana" checked><span>Tambahkan uang hasil jual ke dana <b>Beli Bulanan</b> berikutnya</span></label>
     <div id="jl-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
     <div class="modal-actions"><button class="btn" onclick="jlClose()">Batal</button><button class="btn btn-primary" onclick="jlSave()">Simpan penjualan</button></div>
@@ -3556,7 +3605,7 @@ function jlSave() {
   const arr = APP.data[J.k].filter((x, i) => !idxs.has(i));
   if (sisa > 1e-9) {
     const base = {...orig[0]};
-    delete base.bb; delete base.bbi; delete base.jualSisa;
+    delete base.bb; delete base.bbi; delete base.jualSisa; delete base.sid;
     base.tgl = orig.map(x => x.tgl || '').filter(Boolean).sort()[0] || base.tgl || '';
     base[saham ? 'lot' : 'unit'] = sisa;
     base.beli = +pos.avg.toFixed(saham ? 2 : 4);
@@ -3572,11 +3621,15 @@ function jlSave() {
   const keDana = !!(document.getElementById('jl_dana') || {}).checked;
   const s = {id, tgl: (document.getElementById('jl_tgl') || {}).value || bbToday(), k: J.k, kode: J.kode, q: v.q, avg: +pos.avg.toFixed(4), harga: v.harga, fee: +v.fee.toFixed(4),
     bruto: R(v.bruto), feeRp: R(v.feeRp), terima: R(v.terima), modal: R(v.modal), untung: R(v.untung), kurs: saham ? 0 : v.kurs, keDana, pos: first, rows: orig};
+  // uang diterima masuk ke saldo akun yang dipilih (dalam mata uang transaksinya, dikonversi kalau mata uang akun berbeda)
+  const akun = sdPilih('jl_akun'), sm = akun ? sdTambah(akun, 'jual', saham ? v.terima : v.netN, saham ? 'IDR' : 'USD',
+    `${J.kode} ${saham ? F(v.q) : String(+v.q.toFixed(4)).replace('.', ',')} ${saham ? 'lot' : 'lembar'}`, {jual: id}, s.tgl) : null;
+  if (sm) s.akun = akun;
   APP.data.jual = [...jlArr(), s];
   APP.data.jualFee = {...(APP.data.jualFee || {}), [J.k]: +v.fee.toFixed(2)};
   if (keDana) { const S = bbState(); S.dana = R((+S.dana || 0) + s.terima); }
   APP.jualForm = null;
-  APP.flash = `✅ Penjualan ${esc(J.kode)} dicatat: ${s.untung >= 0 ? 'untung' : 'rugi'} ${Rp(Math.abs(s.untung))}.${keDana ? ` Dana Beli Bulanan bertambah ${Rp(s.terima)}.` : ''} Rekapnya ada di <button class="link-btn" onclick="setTab('jual')">Riwayat Jual</button>.`;
+  APP.flash = `✅ Penjualan ${esc(J.kode)} dicatat: ${s.untung >= 0 ? 'untung' : 'rugi'} ${Rp(Math.abs(s.untung))}.${sm ? ` Saldo ${esc(sdCari(akun).nama)} bertambah ${sdFmt(sdCari(akun), sm.jumlah)}.` : ''}${keDana ? ` Dana Beli Bulanan bertambah ${Rp(s.terima)}.` : ''} Rekapnya ada di <button class="link-btn" onclick="setTab('jual')">Riwayat Jual</button>.`;
   scheduleSave(); render();
 }
 function jlUndo(id) {
@@ -3600,8 +3653,9 @@ function jlUndo(id) {
     if (tgt) hbAdd(s.k, tgt, e.q, e.q * e.h, {tgl: e.tgl, bb: e.bb, bbi: e.bbi});
   });
   if (s.keDana) { const S = bbState(); S.dana = Math.max(0, R((+S.dana || 0) - s.terima)); }
+  const sdBalik = sdHapusRef(r => r.jual === id);
   APP.data.jual = L.filter(x => x.id !== id);
-  APP.flash = `↩︎ Penjualan ${esc(s.kode)} dibatalkan.`;
+  APP.flash = `↩︎ Penjualan ${esc(s.kode)} dibatalkan.${sdBalik.length ? ' Uang hasil jualnya dikeluarkan lagi dari saldo.' : ''}`;
   scheduleSave(); render();
 }
 const jlTahun = () => [...new Set(jlArr().map(s => (s.tgl || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
@@ -3639,6 +3693,238 @@ function vJual() {
   : `<div class="donut-container ht-empty"><b>Belum ada penjualan.</b><p>Klik tombol <b>Jual</b> di baris tabel Saham BEI atau US. Untung atau rugi yang terealisasi tercatat di sini dan ikut dihitung di Perkembangan.</p></div>`}`;
 }
 
+// ══ SALDO SEKURITAS ════════════════════════════════════════
+// Keputusan Indra (18 Des 2026): saldo RDN / broker dicatat sendiri (sekuritas tidak membuka API), per akun dengan mata uangnya
+// (Rp atau USD), dan ikut dihitung di Investasi Bersih, Total Harta, dan Perkembangan.
+// APP.data.saldo = {akun: [{id, nama, cur: 'IDR'|'USD', kelas: ['saham','etf',…]}], mutasi: [{id, tgl, akun, jenis, jumlah, ket, ref?}]}
+//   jenis: awal | setor | tarik | jual | beli | dividen | sesuai — jumlah bertanda (+ masuk, − keluar) dalam mata uang akun
+//   ref: {jual: id penjualan} | {bb: id Beli Bulanan, bbi?: id item rencana} | {row: kelas} (form Tambah; barisnya menyimpan sid = id mutasi)
+//        | {div: 'divBei'|'divEtf'} (barisnya menyimpan sid)
+// Saldo akun = jumlah semua mutasinya (tidak disimpan terpisah), jadi membatalkan satu mutasi mengembalikan saldo persis.
+// kelas = kelas aset yang otomatis memakai akun ini (hasil jual masuk, pembelian dipotong, dividen masuk); kalau satu kelas
+// dicentang di beberapa akun, yang dipakai akun paling atas — di form tetap bisa dipilih akun lain atau "tidak".
+const SD_KELAS = [['saham', 'Saham BEI'], ['etf', 'US'], ['emas', 'Emas'], ['btc', 'Crypto'], ['rdana', 'Reksadana'], ['obligasi', 'Obligasi']];
+const SD_JENIS = {awal: 'Saldo awal', setor: 'Setor', tarik: 'Tarik', jual: 'Hasil jual', beli: 'Beli', dividen: 'Dividen', sesuai: 'Penyesuaian'};
+const sdData = () => { if (!APP.data.saldo) APP.data.saldo = {akun: [], mutasi: []}; return APP.data.saldo; };
+const sdAkun = () => (APP.data && APP.data.saldo && APP.data.saldo.akun) || [];
+const sdMutasi = () => (APP.data && APP.data.saldo && APP.data.saldo.mutasi) || [];
+const sdCari = id => sdAkun().find(a => a.id === id);
+// dijumlah dalam sen supaya saldo USD tidak jadi 279.53999…
+const sdSaldo = id => sdMutasi().reduce((t, m) => m.akun === id ? t + Math.round((+m.jumlah || 0) * 100) : t, 0) / 100;
+const sdKeRp = (a, v) => a && a.cur === 'USD' ? v * (APP.data.kurs || 17800) : v;
+const sdTotal = () => sdAkun().reduce((t, a) => t + sdKeRp(a, sdSaldo(a.id)), 0);
+const sdFmt = (a, v) => a && a.cur === 'USD' ? (v < 0 ? '−' : '') + Usd(Math.abs(v)) : (v < 0 ? '−' : '') + Rp(R(Math.abs(v)));
+const sdCurTxt = a => a && a.cur === 'USD' ? 'USD' : 'Rp';
+function sdDefault(k) { const a = sdAkun().find(x => (x.kelas || []).includes(k)); return a ? a.id : ''; }
+// jumlah dalam mata uang transaksi (cur) → mata uang akun, memakai kurs aplikasi
+function sdKonversi(a, v, cur) { const kurs = APP.data.kurs || 17800; return !a || a.cur === cur ? v : a.cur === 'USD' ? v / kurs : v * kurs; }
+function sdTambah(akunId, jenis, jumlah, cur, ket, ref, tgl) {
+  const a = sdCari(akunId); if (!a || !jumlah) return null;
+  const v = sdKonversi(a, jumlah, cur), m = {id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tgl: tgl || bbToday(),
+    akun: a.id, jenis, jumlah: a.cur === 'USD' ? +v.toFixed(2) : R(v), ket: ket || ''};
+  if (!m.jumlah) return null;
+  if (ref) m.ref = ref;
+  sdData().mutasi.push(m);
+  return m;
+}
+function sdHapus(fn) { const S = APP.data.saldo; if (!S) return []; const out = S.mutasi.filter(fn); S.mutasi = S.mutasi.filter(m => !fn(m)); return out; }
+const sdHapusRef = fn => sdHapus(m => !!m.ref && fn(m.ref));
+// pilihan akun di form lain; bawaannya akun untuk kelas k, atau "tidak" kalau belum ada
+function sdPilihan(id, k, tidak) {
+  const A = sdAkun(); if (!A.length) return '';
+  const def = sdDefault(k);
+  return `<select id="${id}">${A.map(a => `<option value="${a.id}"${a.id === def ? ' selected' : ''}>${esc(a.nama)} (${sdCurTxt(a)})</option>`).join('')}<option value=""${def ? '' : ' selected'}>${tidak}</option></select>`;
+}
+const sdPilih = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+// biaya beli satu baris dari form Tambah, dalam mata uang aslinya
+function sdBiayaBaris(k, r) {
+  if (k === 'saham') return {v: (+r.lot || 0) * 100 * (+r.beli || 0), cur: 'IDR', n: r.kode};
+  if (k === 'etf') return {v: (+r.unit || 0) * (+r.beli || 0), cur: 'USD', n: r.kode};
+  if (k === 'emas') return {v: (+r.gram || 0) * (+r.beli || 0), cur: 'IDR', n: `emas ${r.lokasi || r.jenis || ''}`.trim()};
+  if (k === 'btc') return {v: (+r.jumlah || 0) * (+r.beli || 0), cur: 'IDR', n: r.jenis};
+  if (k === 'rdana') return {v: +r.masuk || 0, cur: 'IDR', n: r.item};
+  if (k === 'obligasi') return {v: getModalBeli(r), cur: 'IDR', n: r.nama};
+  return {v: 0, cur: 'IDR', n: ''};
+}
+const SD_DIV = {divBei: {k: 'saham', cur: 'IDR', net: .9, kode: 'saham'}, divEtf: {k: 'etf', cur: 'USD', net: .7, kode: 'kode'}};
+
+// ── tampilan menu Saldo ──
+function vSaldo() {
+  const A = sdAkun(), tot = sdTotal(), kurs = APP.data.kurs || 17800, priv = APP.privacy;
+  const head = `<div class="section-header"><span class="section-title">💼 Saldo Sekuritas</span><button class="btn btn-primary btn-sm" onclick="sdBuka({t:'akun'})"${priv ? ' disabled' : ''}>+ Akun</button></div>`;
+  const cara = `<ul class="sd-cara"><li>Hasil jual otomatis masuk ke saldo akunnya.</li><li>Pembelian dari <b>Beli Bulanan</b> dan form <b>Tambah</b> memotong saldo.</li><li>Dividen yang dicatat masuk ke saldo.</li><li>Saldo ikut dihitung di Investasi Bersih dan Rekap Harta.</li></ul>`;
+  if (!A.length) return head + `<div class="goal-card sd-kosong"><b>Belum ada akun saldo.</b>
+    <p>Catat saldo RDN dan saldo broker di sini, satu kartu per akun. Contohnya <b>RDN Stockbit</b> (Rupiah) untuk saham BEI dan <b>Gotrade</b> (USD) untuk saham US. Jadi tidak perlu membuka akun sekuritas satu per satu.</p>
+    ${cara}<button class="btn btn-primary" onclick="sdBuka({t:'akun'})"${priv ? ' disabled' : ''}>+ Tambah akun pertama</button></div>`;
+  const now = blnKey(new Date()), M = sdMutasi();
+  const bulan = M.filter(m => (m.tgl || '').slice(0, 7) === now).map(m => sdKeRp(sdCari(m.akun), +m.jumlah || 0));
+  const masuk = bulan.filter(v => v > 0).reduce((a, v) => a + v, 0), keluar = -bulan.filter(v => v < 0).reduce((a, v) => a + v, 0);
+  const adaUsd = A.some(a => a.cur === 'USD');
+  const kartu = A.map(a => {
+    const s = sdSaldo(a.id), kl = (a.kelas || []).map(k => (SD_KELAS.find(x => x[0] === k) || [, k])[1]);
+    return `<div class="goal-card sd-card">
+      <div class="sd-top"><b>${esc(a.nama)}</b><span class="sd-cur">${sdCurTxt(a)}</span></div>
+      <div class="sd-kelas">${kl.length ? 'Otomatis untuk ' + kl.join(' · ') : 'Belum dipakai otomatis'}</div>
+      <div class="sd-val${s < 0 ? ' neg' : ''}">${sdFmt(a, s)}</div>
+      ${a.cur === 'USD' ? `<div class="sd-sub">≈ ${Rp(R(s * kurs))}</div>` : ''}
+      <div class="sd-act">
+        <button class="btn btn-sm" onclick="sdBuka({t:'mut',akun:'${a.id}',jenis:'setor'})"${priv ? ' disabled' : ''}>+ Setor</button>
+        <button class="btn btn-sm" onclick="sdBuka({t:'mut',akun:'${a.id}',jenis:'tarik'})"${priv ? ' disabled' : ''}>− Tarik</button>
+        <button class="btn btn-sm" onclick="sdBuka({t:'mut',akun:'${a.id}',jenis:'cocok'})"${priv ? ' disabled' : ''}>Cocokkan</button>
+        <button class="btn btn-sm" onclick="sdBuka({t:'akun',id:'${a.id}'})"${priv ? ' disabled' : ''}>Ubah</button>
+      </div></div>`;
+  }).join('');
+  // saldo berjalan per akun (urut tanggal, lalu urutan dicatat)
+  const run = {}, jalan = {};
+  M.map((m, i) => ({m, i})).sort((p, q) => (p.m.tgl || '').localeCompare(q.m.tgl || '') || p.i - q.i)
+    .forEach(({m}) => { run[m.akun] = (run[m.akun] || 0) + (+m.jumlah || 0); jalan[m.id] = run[m.akun]; });
+  const f = APP.sdFilter && sdCari(APP.sdFilter) ? APP.sdFilter : '';
+  const list = M.map((m, i) => ({m, i})).filter(o => !f || o.m.akun === f)
+    .sort((p, q) => (q.m.tgl || '').localeCompare(p.m.tgl || '') || q.i - p.i).map(o => o.m);
+  const aksi = m => m.jenis === 'jual' ? `<button class="link-btn" onclick="setTab('jual')">Riwayat Jual</button>`
+    : m.ref && m.ref.bb ? `<button class="link-btn" onclick="setTab('beli')">Beli Bulanan</button>`
+    : `<button class="link-btn" onclick="sdBatal('${m.id}')"${priv ? ' disabled' : ''}>Batalkan</button>`;
+  const baris = list.map(m => { const a = sdCari(m.akun); return `<tr>
+      <td class="td-tgl">${tglID(m.tgl)}</td><td>${esc(a ? a.nama : '?')}</td>
+      <td><b>${SD_JENIS[m.jenis] || esc(m.jenis)}</b>${m.ket ? ` <span class="bb-muted">· ${esc(m.ket)}</span>` : ''}</td>
+      <td class="r ${m.jumlah < 0 ? 'neg' : 'pos'}">${m.jumlah > 0 ? '+' : ''}${sdFmt(a, m.jumlah)}</td>
+      <td class="r bb-muted">${sdFmt(a, jalan[m.id] || 0)}</td><td class="r">${aksi(m)}</td></tr>`; }).join('');
+  return head + `
+  <div class="metric-grid sd-metrics">
+    <div class="metric-card"><div class="metric-label">Total saldo</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">${A.length} akun${adaUsd ? ` · USD × kurs ${F(kurs)}` : ''}</div></div>
+    <div class="metric-card"><div class="metric-label">Masuk bulan ini</div><div class="metric-value pos">${Rp(R(masuk))}</div></div>
+    <div class="metric-card"><div class="metric-label">Keluar bulan ini</div><div class="metric-value${keluar > 0 ? ' neg' : ''}">${Rp(R(keluar))}</div></div>
+  </div>
+  <div class="sd-grid">${kartu}</div>
+  <div class="section-header" style="margin-top:6px"><span class="section-title">Mutasi <span class="fb-count">${list.length} catatan</span></span></div>
+  ${A.length > 1 ? `<div class="filter-bar sd-filter"><div class="fb-presets">
+    <button class="fb-p${f ? '' : ' active'}" onclick="sdFilter('')">Semua</button>${A.map(a => `<button class="fb-p${f === a.id ? ' active' : ''}" onclick="sdFilter('${a.id}')">${esc(a.nama)}</button>`).join('')}</div></div>` : ''}
+  ${list.length ? `<div class="table-wrap sd-mut"><table>
+    <thead><tr><th>Tanggal</th><th>Akun</th><th>Keterangan</th><th class="r">Jumlah</th><th class="r">Saldo</th><th></th></tr></thead>
+    <tbody>${baris}</tbody></table></div>` : `<div class="bb-note">Belum ada mutasi.</div>`}
+  <div class="bb-note">Cocokkan saldo sesekali dengan aplikasi sekuritas: isi saldo yang sebenarnya, selisihnya (biaya kecil, bunga RDN, dan lain-lain) dicatat sebagai penyesuaian. Catatan hasil jual dan Beli Bulanan dibatalkan dari menunya masing-masing, supaya holding ikut kembali.</div>`;
+}
+function sdFilter(id) { APP.sdFilter = id; render(); }
+
+// ── form akun & mutasi ──
+function sdBuka(f) { if (APP.privacy) return; APP.sdForm = f; render(); }
+function sdTutup() { APP.sdForm = null; render(); }
+function vSdForm() {
+  const F0 = APP.sdForm; if (!F0) return '';
+  const wrap = (judul, isi, tombol) => `<div class="modal-overlay" onclick="if(event.target===this)sdTutup()">
+  <div class="modal-box"><div class="modal-title">${judul}</div>${isi}
+    <div id="sd-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions">${tombol}</div></div></div>`;
+  if (F0.t === 'akun') {
+    const a = F0.id ? sdCari(F0.id) : null, adaMut = !!a && sdMutasi().some(m => m.akun === a.id);
+    const kelas = a ? a.kelas || [] : SD_KELAS.filter(([k]) => !sdDefault(k)).slice(0, 1).map(([k]) => k);
+    return wrap(a ? `Ubah akun ${esc(a.nama)}` : 'Tambah akun saldo', `
+    <div class="form-grid">
+      <div class="form-group ht-full"><label>Nama akun</label><input id="sd_nama" type="text" maxlength="40" value="${esc(a ? a.nama : '')}" placeholder="RDN Stockbit / Gotrade / Indodax"></div>
+      <div class="form-group"><label>Mata uang</label><select id="sd_cur"${adaMut ? ' disabled' : ''} onchange="const l=document.getElementById('sd_awal_l');if(l)l.textContent='Saldo sekarang ('+(this.value==='USD'?'USD':'Rp')+')'"><option value="IDR"${a && a.cur === 'USD' ? '' : ' selected'}>Rupiah (Rp)</option><option value="USD"${a && a.cur === 'USD' ? ' selected' : ''}>Dolar AS (USD)</option></select></div>
+      ${a ? '' : `<div class="form-group"><label id="sd_awal_l">Saldo sekarang (Rp)</label><input id="sd_awal" type="number" min="0" step="1" placeholder="0"></div>`}
+    </div>
+    ${adaMut ? '<div class="bb-note" style="margin:0 0 10px">Mata uang tidak bisa diubah karena akun ini sudah punya mutasi.</div>' : ''}
+    <div class="sd-kl-h">Dipakai otomatis untuk</div>
+    <div class="sd-kl">${SD_KELAS.map(([k, l]) => `<label class="sd-chk"><input type="checkbox" id="sd_k_${k}"${kelas.includes(k) ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div>
+    <div class="bb-note" style="margin:8px 0 0">Hasil jual, pembelian, dan dividen dari kelas yang dicentang otomatis masuk atau dipotong dari akun ini. Di setiap form tetap bisa memilih akun lain atau tidak memakai saldo.</div>`,
+      `${a ? `<button class="btn btn-danger" style="margin-right:auto" onclick="sdHapusAkun('${a.id}')">Hapus akun</button>` : ''}<button class="btn" onclick="sdTutup()">Batal</button><button class="btn btn-primary" onclick="sdSimpanAkun()">Simpan</button>`);
+  }
+  const a = sdCari(F0.akun); if (!a) return '';
+  const s = sdSaldo(a.id), usd = a.cur === 'USD', cocok = F0.jenis === 'cocok';
+  const judul = cocok ? `Cocokkan saldo ${esc(a.nama)}` : F0.jenis === 'tarik' ? `Tarik dari ${esc(a.nama)}` : `Setor ke ${esc(a.nama)}`;
+  return wrap(judul, `
+    <div class="bb-muted" style="font-size:13px;margin:-6px 0 12px">Saldo di aplikasi ini: <b>${sdFmt(a, s)}</b></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Tanggal</label><input id="sd_tgl" type="date" value="${bbToday()}"></div>
+      <div class="form-group"><label>${cocok ? `Saldo sebenarnya (${sdCurTxt(a)})` : `Jumlah (${sdCurTxt(a)})`}</label><input id="sd_jml" type="number" min="0" step="1" placeholder="${cocok ? 'lihat di aplikasi sekuritas' : usd ? 'mis. 100' : 'mis. 2000000'}" oninput="sdPrev()"></div>
+      <div class="form-group ht-full"><label>Keterangan</label><input id="sd_ket" type="text" maxlength="60" placeholder="${cocok ? 'biaya, bunga RDN, dll. (opsional)' : F0.jenis === 'tarik' ? 'mis. tarik ke rekening' : 'mis. dana DCA Desember'}"></div>
+    </div>
+    <div class="ht-prev" id="sd-prev"></div>`,
+    `<button class="btn" onclick="sdTutup()">Batal</button><button class="btn btn-primary" onclick="sdSimpanMut()">Simpan</button>`);
+}
+function sdPrev() {
+  const F0 = APP.sdForm, el = document.getElementById('sd-prev'); if (!F0 || !el || F0.t !== 'mut') return;
+  const a = sdCari(F0.akun), s = sdSaldo(a.id), j = document.getElementById('sd_jml'), raw = j ? j.value : '', v = parseFloat(raw) || 0;
+  if (raw === '') { el.innerHTML = ''; return; }
+  if (F0.jenis === 'cocok') {
+    const d = v - s;
+    el.innerHTML = `<div class="ht-prev-row line"><b>Selisih dicatat sebagai penyesuaian</b><b class="${Cls(d)}">${d > 0 ? '+' : ''}${sdFmt(a, d)}</b></div>`;
+  } else {
+    const n = F0.jenis === 'tarik' ? s - v : s + v;
+    el.innerHTML = `<div class="ht-prev-row line"><b>Saldo setelah ${F0.jenis === 'tarik' ? 'tarik' : 'setor'}</b><b class="${n < 0 ? 'neg' : ''}">${sdFmt(a, n)}</b></div>`;
+  }
+}
+const sdErr = t => { const el = document.getElementById('sd-err'); if (el) { el.textContent = t; el.style.display = 'block'; } };
+function sdSimpanAkun() {
+  const F0 = APP.sdForm; if (!F0) return;
+  const nama = ((document.getElementById('sd_nama') || {}).value || '').trim();
+  if (!nama) return sdErr('Isi nama akun, mis. RDN Stockbit.');
+  const kelas = SD_KELAS.map(([k]) => k).filter(k => (document.getElementById('sd_k_' + k) || {}).checked);
+  const S = sdData();
+  if (F0.id) {
+    const a = sdCari(F0.id); if (!a) return sdTutup();
+    a.nama = nama; a.kelas = kelas;
+    if (!sdMutasi().some(m => m.akun === a.id)) a.cur = sdPilih('sd_cur') === 'USD' ? 'USD' : 'IDR';
+    APP.flash = `✅ Akun ${esc(nama)} diperbarui.`;
+  } else {
+    const a = {id: 'a' + Date.now().toString(36), nama, cur: sdPilih('sd_cur') === 'USD' ? 'USD' : 'IDR', kelas};
+    S.akun.push(a);
+    const awal = parseFloat((document.getElementById('sd_awal') || {}).value) || 0;
+    if (awal > 0) sdTambah(a.id, 'awal', awal, a.cur, '', null, bbToday());
+    APP.flash = `✅ Akun ${esc(nama)} ditambahkan${awal > 0 ? ` dengan saldo ${sdFmt(a, awal)}` : ''}.`;
+  }
+  APP.sdForm = null; scheduleSave(); render();
+}
+function sdHapusAkun(id) {
+  const a = sdCari(id); if (!a) return;
+  const n = sdMutasi().filter(m => m.akun === id).length;
+  if (!confirm(`Hapus akun ${a.nama}${n ? ` beserta ${n} catatan mutasinya` : ''}? Saldonya tidak lagi dihitung. Holding, Riwayat Jual, dan Beli Bulanan tidak berubah.`)) return;
+  const S = sdData(), ids = new Set(S.mutasi.filter(m => m.akun === id).map(m => m.id));
+  S.akun = S.akun.filter(x => x.id !== id);
+  S.mutasi = S.mutasi.filter(m => m.akun !== id);
+  sdLepasSid(ids);
+  if (APP.sdFilter === id) APP.sdFilter = '';
+  APP.sdForm = null; APP.flash = `🗑 Akun ${esc(a.nama)} dihapus.`;
+  scheduleSave(); render();
+}
+function sdSimpanMut() {
+  const F0 = APP.sdForm; if (!F0) return;
+  const a = sdCari(F0.akun); if (!a) return sdTutup();
+  const el = document.getElementById('sd_jml'), raw = el ? el.value : '', v = parseFloat(raw) || 0;
+  const tgl = (document.getElementById('sd_tgl') || {}).value || bbToday(), ket = ((document.getElementById('sd_ket') || {}).value || '').trim();
+  const s = sdSaldo(a.id), eps = a.cur === 'USD' ? 0.005 : 0.5;
+  if (F0.jenis === 'cocok') {
+    if (raw === '' || v < 0) return sdErr('Isi saldo yang tertera di aplikasi sekuritas.');
+    const d = v - s;
+    if (Math.abs(d) < eps) APP.flash = `✅ Saldo ${esc(a.nama)} sudah cocok.`;
+    else { sdTambah(a.id, 'sesuai', d, a.cur, ket || 'Cocokkan dengan aplikasi sekuritas', null, tgl); APP.flash = `✅ Saldo ${esc(a.nama)} disesuaikan ${d > 0 ? '+' : ''}${sdFmt(a, d)}.`; }
+  } else {
+    if (!(v > 0)) return sdErr('Isi jumlahnya.');
+    if (F0.jenis === 'tarik' && v > s + eps) return sdErr(`Melebihi saldo di aplikasi ini (${sdFmt(a, s)}). Kalau saldo di sekuritas memang lebih besar, pakai Cocokkan dulu.`);
+    sdTambah(a.id, F0.jenis, F0.jenis === 'tarik' ? -v : v, a.cur, ket, null, tgl);
+    APP.flash = `✅ ${F0.jenis === 'tarik' ? 'Tarik' : 'Setor'} ${sdFmt(a, v)} ${F0.jenis === 'tarik' ? 'dari' : 'ke'} ${esc(a.nama)} dicatat.`;
+  }
+  APP.sdForm = null; scheduleSave(); render();
+}
+// lepas tautan sid di baris aset/dividen yang mutasinya sudah tidak ada
+function sdLepasSid(ids) {
+  if (!ids || !ids.size) return;
+  ['saham', 'etf', 'emas', 'btc', 'rdana', 'obligasi', 'divBei', 'divEtf'].forEach(k => (APP.data[k] || []).forEach(r => { if (r.sid && ids.has(r.sid)) delete r.sid; }));
+}
+function sdBatal(mid) {
+  if (APP.privacy) return;
+  const m = sdMutasi().find(x => x.id === mid), a = m && sdCari(m.akun); if (!m) return;
+  const tetap = m.ref && m.ref.row ? '\n\nAsetnya tetap tercatat; yang dibatalkan hanya potongan saldonya.' : m.ref && m.ref.div ? '\n\nCatatan dividennya tetap ada; yang dibatalkan hanya uang masuk ke saldo.' : '';
+  if (!confirm(`Batalkan catatan ${SD_JENIS[m.jenis] || m.jenis} ${sdFmt(a, m.jumlah)}${m.ket ? ` (${m.ket})` : ''}? Saldo ${a ? a.nama : ''} kembali seperti sebelum catatan ini.${tetap}`)) return;
+  sdHapus(x => x.id === mid);
+  sdLepasSid(new Set([mid]));
+  APP.flash = '↩︎ Catatan saldo dibatalkan.';
+  scheduleSave(); render();
+}
+// Beli Bulanan: pakai total saldo sebagai dana bulan ini
+function bbPakaiSaldo() { if (APP.privacy) return; const S = bbState(); S.dana = R(sdTotal()); scheduleSave(); render(); }
+
 // ══ PERKEMBANGAN ═══════════════════════════════════════════
 // APP.data.snapshot = [{bln:'YYYY-MM', nilai, modal, tgl, manual?}] — nilai & modal (harga beli) semua aset investasi.
 // Bulan berjalan diperbarui otomatis; bulan yang sudah lewat jadi catatan akhir bulan.
@@ -3651,7 +3937,10 @@ function kbNow() {
   const nilai = tSaham() + tEtf() + tEmas() + tBtc() + tRdana() + tObligasi();
   const modal = sumBy(cSaham(), x => x.m) + sumBy(cEtf(), x => x.mi) + sumBy(cEmas(), x => x.m) + sumBy(cBtc(), x => x.m)
     + sumBy(APP.data.rdana || [], x => +x.masuk || 0) + sumBy(APP.data.obligasi || [], getModalBeli);
-  return {nilai: R(nilai), modal: R(modal)};
+  // saldo sekuritas dihitung di nilai dan modal: hasil jual / dividen yang masuk saldo tidak dianggap uang keluar,
+  // setor & tarik tercatat sebagai aliran uang dari/ke kantong
+  const sd = sdTotal();
+  return {nilai: R(nilai + sd), modal: R(modal + sd)};
 }
 // dipanggil setelah setiap render: simpan nilai bulan berjalan kalau berubah
 function snapUpdate() {
@@ -3808,7 +4097,7 @@ function kbTabel(ser) {
       <td>${Rp(R(s.nilai))}</td><td>${Rp(R(s.modal))}</td><td class="${Cls(s.ret)}">${s.ret == null ? '–' : pctS(s.ret)}</td>
       <td>${s.live ? '' : `<div class="row-actions"><button class="btn btn-icon-edit" title="Ubah" onclick="kbOpenEdit('${s.bln}')">✏️</button><button class="btn btn-icon" title="Hapus" onclick="kbDel('${s.bln}')">🗑</button></div>`}</td></tr>`).join('')}</tbody>
   </table></div>
-  <div class="bb-note">Setoran bersih = perubahan modal − dividen − untung jual, jadi pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru. Dividen dihitung bersih setelah pajak (BEI 10%, US 30%, sama seperti di tab Dividen).</div>`;
+  <div class="bb-note">Setoran bersih = perubahan modal − dividen − untung jual, jadi pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru. Dividen dihitung bersih setelah pajak (BEI 10%, US 30%, sama seperti di tab Dividen).${sdAkun().length ? ' Saldo sekuritas ikut dihitung sebagai modal: setor ke saldo = uang baru, sedangkan beli aset dari saldo dan hasil jual yang tetap di saldo bukan uang baru maupun uang keluar.' : ''}</div>`;
 }
 function kbOpenEdit(bln) { APP.kbEdit = {bln: bln || null}; render(); }
 function kbCloseEdit() { APP.kbEdit = null; render(); }
@@ -3947,10 +4236,11 @@ function batasCfg() {
   return {saham: +b.saham > 0 ? +b.saham : 15, sektor: +b.sektor > 0 ? +b.sektor : 35, lewatiBb: !!b.lewatiBb};
 }
 const totInvest = () => tSaham() + tEtf() + tEmas() + tBtc() + tRdana() + tObligasi();
-// Investasi bersih = investasi − hutang. Dana darurat dan Goals TIDAK dipakai untuk mengurangi hutang
-// (keputusan Indra: dana darurat itu bantalan pengaman, bukan aset untuk melunasi hutang).
+// Investasi bersih = investasi + saldo sekuritas − hutang. Dana darurat dan Goals TIDAK dipakai untuk mengurangi hutang
+// (keputusan Indra: dana darurat itu bantalan pengaman, bukan aset untuk melunasi hutang). Saldo sekuritas (uang di RDN/broker
+// yang belum dibelikan) ikut dihitung — keputusan Indra 18 Des 2026. totInvest() tetap hanya aset (dipakai alokasi & konsentrasi).
 // Dipakai sama di Dashboard, Rekap Harta, dan export.
-const invBersih = () => totInvest() - htTotalSisa();
+const invBersih = () => totInvest() + sdTotal() - htTotalSisa();
 function konsenKode(kode) {
   const tot = totInvest(); if (!(tot > 0)) return 0;
   return cSaham().filter(s => jlKode(s) === kode).reduce((a, s) => a + s.v, 0) / tot * 100;
@@ -4349,6 +4639,7 @@ function vModal() {
       ? `<div class="form-group"><label>${f.l}</label><select id="mf_${f.id}">${f.opts.map(o=>`<option value="${o.v}">${o.l}</option>`).join('')}</select></div>`
       : `<div class="form-group"><label>${f.l}</label><input id="mf_${f.id}" type="${f.type}" placeholder="${f.ph||''}" ${f.step?`step="${f.step}"`:''} ${APP.modal==='kurs'&&f.id==='kurs'?`value="${APP.data.kurs}"`:''}></div>`
     ).join('')}</div>
+    ${vModalSaldo(APP.modal)}
     <div class="modal-actions">
       <button class="btn" onclick="closeModal()">Batal</button>
       <button class="btn btn-primary" onclick="saveModal()">💾 Simpan</button>
@@ -4356,6 +4647,15 @@ function vModal() {
   </div></div>`;
 }
 
+// form Tambah: aset baru bisa langsung memotong saldo akunnya, dividen langsung masuk saldo (keputusan Indra: aktif bawaan)
+function vModalSaldo(type) {
+  if (!sdAkun().length) return '';
+  if (SD_DIV[type]) return `<div class="form-group sd-mf"><label>Dividen bersih masuk ke saldo</label>${sdPilihan('mf_sdakun', SD_DIV[type].k, 'Tidak masuk saldo')}</div>
+    <div class="bb-note" style="margin:0 0 10px">Yang masuk saldo dividen bersih: ${type === 'divBei' ? 'bruto − pajak 10%' : 'bruto − pajak 30%, dalam USD'}.</div>`;
+  if (!SD_KELAS.some(([k]) => k === type)) return '';
+  return `<div class="form-group sd-mf"><label>Potong dari saldo</label>${sdPilihan('mf_sdakun', type, 'Tidak dipotong (mis. mencatat aset lama)')}</div>
+    <div class="bb-note" style="margin:0 0 10px">Yang dipotong nilai belinya${type === 'etf' ? ' dalam USD (unit × harga beli)' : type === 'rdana' ? ' (modal masuk)' : type === 'obligasi' ? ' (unit × harga beli)' : ''}. Biaya beli bisa dicocokkan nanti di menu Saldo.</div>`;
+}
 function saveModal() {
   const type = APP.modal;
   const m = MODAL_DEF[type];
@@ -4373,6 +4673,18 @@ function saveModal() {
     obj[f.id] = f.type==='number' ? (parseFloat(el.value)||0) : el.value;
   });
   if (!APP.data[type]) APP.data[type] = [];
+  const akun = sdPilih('mf_sdakun'), a = akun && sdCari(akun);
+  if (a) {
+    let m = null;
+    if (SD_DIV[type]) {
+      const D = SD_DIV[type], net = (+obj.bruto || 0) * D.net;
+      m = sdTambah(akun, 'dividen', net, D.cur, `${(obj[D.kode] || '').toUpperCase()} (bersih)`, {div: type}, obj.tgl || bbToday());
+    } else {
+      const b = sdBiayaBaris(type, obj);
+      if (b.v > 0) m = sdTambah(akun, 'beli', -b.v, b.cur, String(b.n || '').toUpperCase(), {row: type}, obj.tgl || bbToday());
+    }
+    if (m) { obj.sid = m.id; APP.flash = `✅ Tersimpan. Saldo ${esc(a.nama)} ${m.jumlah > 0 ? '+' : ''}${sdFmt(a, m.jumlah)}.`; }
+  }
   APP.data[type].push(obj);
   scheduleSave();
   closeModal();
@@ -4575,6 +4887,7 @@ function hbGabung(a) {
     const latest = idx.map(i => arr[i]).slice(-1)[0], m = rows[0];
     ['now', 'wajarBawah', 'wajarAtas', 'eps', 'pbvRatio'].forEach(f => { if (latest[f] != null && latest[f] !== '' && +latest[f] !== 0) m[f] = latest[f]; });
     m.log = rows.flatMap(x => x.log);
+    delete m.sid;
     m.tgl = rows.map(x => x.tgl || '').filter(Boolean).sort()[0] || m.tgl || '';
     m[HB_Q[a]] = hbRoundQ(a, q); m.beli = hbRoundH(a, cost / q);
     if ((a === 'saham' || a === 'etf') && rows.some(x => posisiOf(x) === 'hold')) m.posisi = 'hold';
@@ -4632,8 +4945,11 @@ function vHbLog() {
   </div></div>`;
 }
 function del(arr, i) {
-  if (!confirm('Hapus data ini?')) return;
+  const row = (APP.data[arr] || [])[i], m = row && row.sid ? sdMutasi().find(x => x.id === row.sid) : null, a = m && sdCari(m.akun);
+  const ext = m && a ? `\n\n${m.jenis === 'dividen' ? 'Dividen' : 'Potongan saldo'} ${sdFmt(a, Math.abs(m.jumlah))} di ${a.nama} dari catatan ini juga dibatalkan.` : '';
+  if (!confirm('Hapus data ini?' + ext)) return;
   APP.data[arr].splice(i, 1);
+  if (m) sdHapus(x => x.id === m.id);
   scheduleSave();
   render();
 }
@@ -4953,6 +5269,15 @@ const EXPORT_SECTIONS = [
         return [x.nama||'',x.jenis||'',x.tgl||'',x.jatuhTempo||'',x.unit||0,x.hargaPct||100,R(mod),R(nom),x.kupon||0,R(b),R(nom+b),R(nom+b-mod)];}),
       ['TOTAL','','','',sumBy(r,x=>x.unit),'',R(tMod),R(tNom),'',R(tB),R(tNom+tB),R(tNom+tB-tMod)]];
   }},
+  {id:'saldo', l:'Saldo Sekuritas', g:'Aset', n:()=>sdAkun().length, rows:()=>{
+    const A = sdAkun(), M = [...sdMutasi()].sort((a,b)=>(a.tgl||'').localeCompare(b.tgl||''));
+    return [['Akun','Mata uang','Saldo','Saldo (Rp)','Otomatis untuk'],
+      ...A.map(a=>[a.nama, a.cur==='USD'?'USD':'IDR', a.cur==='USD'?+sdSaldo(a.id).toFixed(2):R(sdSaldo(a.id)), R(sdKeRp(a,sdSaldo(a.id))), (a.kelas||[]).map(k=>(SD_KELAS.find(x=>x[0]===k)||[,k])[1]).join(', ')]),
+      ['TOTAL','','',R(sdTotal())],
+      [],
+      ['Tanggal','Akun','Jenis','Keterangan','Jumlah'],
+      ...M.map(m=>{const a=sdCari(m.akun);return [m.tgl,a?a.nama:'',SD_JENIS[m.jenis]||m.jenis,m.ket||'',m.jumlah];})];
+  }},
   {id:'divBei', l:'Dividen BEI', g:'Pendapatan', n:()=>(APP.data.divBei||[]).length, rows:()=>{
     const r = [...(APP.data.divBei||[])].sort((a,b)=>(a.tgl||'').localeCompare(b.tgl||'')), t = sumBy(r,x=>x.bruto);
     return [['Tanggal','Saham','Bruto','Pajak 10%','Bersih','Keterangan'],
@@ -5014,9 +5339,10 @@ const EXPORT_SECTIONS = [
     return [['Aset','Modal','Nilai','P&L','% P&L','Porsi'],
       ...kelas.map(([l,m,v])=>[l,R(m),R(v),R(v-m),pct2(v-m,m),pct2(v,tV)]),
       ['TOTAL INVESTASI',R(tM),R(tV),R(tV-tM),pct2(tV-tM,tM),tV?'100%':''],
+      ...(sdAkun().length ? [['Saldo sekuritas',R(sdTotal()),R(sdTotal()),0,'','']] : []),
       ['Dana Darurat',R(dM),R(dV),R(dV-dM),pct2(dV-dM,dM),''],
-      ['GRAND TOTAL',R(tM+dM),R(tV+dV),R(tV+dV-tM-dM),pct2(tV+dV-tM-dM,tM+dM),''],
-      ...(htTotalSisa() > 0 ? [['Hutang','',R(-htTotalSisa())],['INVESTASI BERSIH (investasi − hutang; dana darurat & Goals tidak dihitung)','',R(invBersih())]] : []),
+      ['GRAND TOTAL',R(tM+dM+sdTotal()),R(tV+dV+sdTotal()),R(tV+dV-tM-dM),pct2(tV+dV-tM-dM,tM+dM+sdTotal()),''],
+      ...(htTotalSisa() > 0 ? [['Hutang','',R(-htTotalSisa())],[`INVESTASI BERSIH (investasi${sdAkun().length ? ' + saldo' : ''} − hutang; dana darurat & Goals tidak dihitung)`,'',R(invBersih())]] : []),
       ...(ddStatus().kurang > 0 ? [['Dana darurat perlu diisi ulang','',R(ddStatus().kurang)]] : []),
       [],
       ['Dividen BEI (YTD)','',R(tDivBei())],
@@ -5100,6 +5426,7 @@ function vExportModal() {
 
 // ── MAIN RENDER ───────────────────────────────────────────
 const ICONS = {
+  saldo:'<path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
   dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   saham:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
   etf:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
@@ -5139,6 +5466,7 @@ const NAV = [
     {id:'btc',      l:'Crypto',       c:'#A32D2D'},
     {id:'rdana',    l:'Reksadana',    c:'#7C3AED'},
     {id:'obligasi', l:'Obligasi',     c:'#0891B2'},
+    {id:'saldo',    l:'Saldo',        c:'#0F766E'},
   ]},
   {g:'Pendapatan', items:[
     {id:'div',      l:'Dividen',      c:'#059669'},
@@ -5504,7 +5832,7 @@ function vBeli() {
   const panelDana = `
   <div class="bb-panel bb-dana">
     <div class="bb-grid">
-      <div class="form-group bb-wide"><label>Dana bulan ini (Rp)</label><input type="${APP.privacy?'password':'number'}" inputmode="numeric" autocomplete="off" min="0" step="100000" value="${S.dana||''}" placeholder="contoh 5000000" onchange="bbSetNum('dana',this)"></div>
+      <div class="form-group bb-wide"><label>Dana bulan ini (Rp)</label><input type="${APP.privacy?'password':'number'}" inputmode="numeric" autocomplete="off" min="0" step="100000" value="${S.dana||''}" placeholder="contoh 5000000" onchange="bbSetNum('dana',this)">${sdAkun().length ? `<div class="bb-sd-hint">Saldo sekuritas <b>${Rp(R(sdTotal()))}</b> · <button class="link-btn" onclick="bbPakaiSaldo()"${APP.privacy ? ' disabled' : ''}>Pakai sebagai dana</button></div>` : ''}</div>
     </div>
     <div class="bb-mode">
       <button class="${S.mode!=='dca'?'on':''}" onclick="bbSet('mode','rebal')">Rebalance <span>isi yang paling kurang</span></button>
@@ -5645,6 +5973,21 @@ function bbcTotal() {
     if (on && on.checked) { tot += c; usd += u; }
   });
   const t = document.getElementById('bbc-total'); if (t) t.textContent = Rp(R(tot));
+  // ringkasan potongan saldo per akun
+  const si = document.getElementById('bbc-sd-info');
+  if (si) {
+    const S = bbState(), feeU = 1 + (S.feeUs||0)/100, per = {}, tanpa = new Set();
+    C.rows.forEach((r, i) => {
+      const on = document.getElementById(`bbc_${i}_on`); if (!on || !on.checked) return;
+      const ak = sdDefault(r.k); if (!ak) { tanpa.add(r.kl); return; }
+      const a = sdCari(ak), v = r.k === 'etf' ? sdKonversi(a, bbNum(`bbc_${i}_unit`) * bbNum(`bbc_${i}_harga`) * feeU, 'USD') : sdKonversi(a, bbcRowCost(r, i), 'IDR');
+      per[ak] = (per[ak] || 0) + v;
+    });
+    const on = (document.getElementById('bbc_sd') || {}).checked;
+    si.innerHTML = !on ? 'Saldo tidak berubah; pembelian hanya dicatat ke holding.' : (Object.entries(per).map(([ak, v]) => { const a = sdCari(ak), sisa = sdSaldo(ak) - v;
+      return `${esc(a.nama)} −${sdFmt(a, v)}${sisa < 0 ? ` <span class="neg">(saldo kurang ${sdFmt(a, -sisa)})</span>` : ''}`; }).join(' · ') || 'tidak ada akun untuk kelas ini')
+      + (tanpa.size ? ` (${esc([...tanpa].join(', '))}: belum ada akun, tidak dipotong)` : '');
+  }
   const tu = document.getElementById('bbc-usd'); if (tu) tu.textContent = usd > 0 ? `· US ${Usd(usd)}` : '';
 }
 
@@ -5688,6 +6031,7 @@ function vBbConfirm() {
       : 'Sesuaikan dengan yang benar-benar dibeli (jumlah dan harga dari aplikasi broker). Hapus centang untuk yang tidak jadi dibeli. Pembelian kode yang sudah ada digabung ke barisnya (harga beli dirata-rata, tanggalnya tersimpan di Riwayat beli); reksadana ditambahkan ke produk yang sama.'}</div>
     <div class="form-group" style="max-width:190px"><label>Tanggal beli</label><input type="date" id="bbc_tgl" value="${bbToday()}"></div>
     ${rowsHtml}
+    ${sdAkun().length ? `<label class="ht-chk bbc-sd"><input type="checkbox" id="bbc_sd" checked onchange="bbcTotal()"><span>Potong dari saldo <span id="bbc-sd-info" class="bb-muted"></span></span></label>` : ''}
     <div id="bbc-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
     <div class="modal-actions bbc-actions">
       <div class="bbc-total"><span class="bb-muted bb-small">${P ? 'Total' : 'Total dibeli'}</span><b id="bbc-total"></b><span id="bbc-usd" class="bb-small"></span><span class="bb-muted bb-small">${dari} · kurs ${kursTxt(APP.data.kurs)}</span></div>
@@ -5779,11 +6123,29 @@ function bbConfirmSave() {
   if (errs.length) { if (errEl) { errEl.innerHTML = errs.join('<br>'); errEl.style.display = 'block'; } return; }
 
   ops.forEach(f => f());
+  // potong saldo akun per kelas (US dalam USD termasuk fee; lainnya Rupiah termasuk fee)
+  let sdTxt = '';
+  if ((document.getElementById('bbc_sd') || {}).checked) {
+    const per = {};
+    items.forEach(x => {
+      const ak = sdDefault(x.k); if (!ak) return;
+      const usd = x.k === 'etf' ? x.qty * x.harga * feeU : 0;
+      (per[ak] = per[ak] || {usd: 0, rp: 0, n: []});
+      if (x.k === 'etf') per[ak].usd += usd; else per[ak].rp += x.cost;
+      per[ak].n.push(x.n);
+    });
+    const ket = n => 'Beli Bulanan: ' + n.join(', ');
+    Object.entries(per).forEach(([ak, o]) => {
+      const a = sdCari(ak), tot = (o.usd ? sdKonversi(a, o.usd, 'USD') : 0) + (o.rp ? sdKonversi(a, o.rp, 'IDR') : 0);
+      const m = sdTambah(ak, 'beli', -tot, a.cur, ket(o.n), P ? {bb: id, bbi: C.plan} : {bb: id}, tgl);
+      if (m) sdTxt += ` Saldo ${esc(a.nama)} ${sdFmt(a, m.jumlah)}.`;
+    });
+  }
   if (P) {
     const x = P.items.find(y => y.u === C.plan), d = items[0];
     if (x) x.done = {...d, cost: R(d.cost), tgl, rd: rdAdds};
     APP.bbConfirm = null;
-    APP.bbFlash = `✅ ${esc(d.n)} dicatat dan ditambahkan ke holding.`;
+    APP.bbFlash = `✅ ${esc(d.n)} dicatat dan ditambahkan ke holding.${sdTxt}`;
     scheduleSave();
     render();
     return;
@@ -5793,7 +6155,7 @@ function bbConfirmSave() {
     spent: R(spent), held: R(R0.held), items: items.map(x => ({...x, cost: R(x.cost)})), rd: rdAdds, dd: R(R0.dd.amt)};
   APP.data.riwayatBeli = [entry, ...(APP.data.riwayatBeli || [])];
   APP.bbConfirm = null;
-  APP.bbFlash = `✅ ${items.length} pembelian dicatat dan ditambahkan ke holding. Bisa dibatalkan dari Riwayat di bawah.`;
+  APP.bbFlash = `✅ ${items.length} pembelian dicatat dan ditambahkan ke holding. Bisa dibatalkan dari Riwayat di bawah.${sdTxt}`;
   scheduleSave();
   render();
 }
@@ -5804,6 +6166,7 @@ function bbUndo(id) {
   const terjual = jlArr().some(j => (j.rows || []).some(r => r.bb === id || (r.log || []).some(e => e.bb === id)));
   if (!confirm('Batalkan pencatatan ini? Pembelian dari pencatatan ini dikurangi lagi dari holding (jumlah dan harga beli rata-rata kembali seperti sebelumnya), dan tambahan modal reksadananya dikurangi lagi.' + (terjual ? '\n\nSebagian aset dari pembelian ini sudah dijual; bagian yang sudah terjual tidak diubah.' : ''))) return;
   hbBatal(id);
+  sdHapusRef(r => r.bb === id);
   ['saham','etf','emas','btc','obligasi','rdana'].forEach(a => { if (APP.data[a]) APP.data[a] = APP.data[a].filter(x => x.bb !== id); });
   bbRdKurangi(e.rd);
   APP.data.riwayatBeli = H.filter(x => x.id !== id);
@@ -5859,6 +6222,7 @@ function bbPlanUndoItem(u) {
   if (!x || !x.done) return;
   if (!confirm(`Batalkan centang ${x.done.n}? Pembelian ini dikurangi lagi dari holding${x.k === 'rdana' ? ' dan tambahan modal reksadananya dikurangi lagi' : ''}.`)) return;
   hbBatal(P.id, u);
+  sdHapusRef(r => r.bb === P.id && r.bbi === u);
   ['saham','etf','emas','btc','obligasi','rdana'].forEach(a => { if (APP.data[a]) APP.data[a] = APP.data[a].filter(r => !(r.bb === P.id && r.bbi === u)); });
   bbRdKurangi(x.done.rd);
   const n = x.done.n;
@@ -6158,7 +6522,7 @@ function sbItem(t) {
   return `<button class="sb-item${isActive?' active':''}${t.cls?' '+t.cls:''}" data-tab="${t.id}" style="--c:${t.c};--t:${hexA(t.c,.12)};--t2:${hexA(t.c,.35)}" onclick="${click}"${APP.sidebarCollapsed?'':` title="${t.l}"`}><span class="sb-ico">${icon(t.id)}</span><span class="sb-label">${t.l}</span></button>`;
 }
 
-const VIEWS = {dash:vDash, saham:vSaham, etf:vEtf, emas:vEmas, btc:vBtc, rdana:vRdana, obligasi:vObligasi, div:vDiv, dana:vDana, compound:vCompound, spt:vSpt, setting:vSetting, beli:vBeli, hutang:vHutang, kembang:vKembang, jual:vJual};
+const VIEWS = {saldo:vSaldo, dash:vDash, saham:vSaham, etf:vEtf, emas:vEmas, btc:vBtc, rdana:vRdana, obligasi:vObligasi, div:vDiv, dana:vDana, compound:vCompound, spt:vSpt, setting:vSetting, beli:vBeli, hutang:vHutang, kembang:vKembang, jual:vJual};
 
 // ── SIDEBAR STATE ─────────────────────────────────────────
 // Posisi buka/tutup sidebar diingat per browser (bukan disimpan ke Firestore)
@@ -6287,9 +6651,29 @@ function getDemoData() {
     jual: [
       {id:'jdemo2', tgl:ago(430), k:'saham', kode:'UNVR', q:8, avg:3500, harga:3100, fee:0.25, bruto:2480000, feeRp:6200, terima:2473800, modal:2800000, untung:-326200, kurs:0, keDana:false,
         rows:[{tgl:ago(400), kode:'UNVR', kategori:'menengah', lot:8, beli:3500, now:3100, wajarBawah:2600, wajarAtas:3900, posisi:'swing', ket:''}]},
-      {id:'jdemo1', tgl:ago(40), k:'saham', kode:'ADRO', q:5, avg:2300, harga:2680, fee:0.25, bruto:1340000, feeRp:3350, terima:1336650, modal:1150000, untung:186650, kurs:0, keDana:false,
+      {id:'jdemo1', tgl:ago(40), k:'saham', kode:'ADRO', q:5, avg:2300, harga:2680, fee:0.25, bruto:1340000, feeRp:3350, terima:1336650, modal:1150000, untung:186650, kurs:0, keDana:false, akun:'adRdn',
         rows:[{tgl:ago(150), kode:'ADRO', kategori:'komoditas', lot:17, beli:2300, now:2680, wajarBawah:2000, wajarAtas:3200, posisi:'swing', ket:''}]},
     ],
+    saldo: {
+      akun: [
+        {id:'adRdn', nama:'RDN Stockbit', cur:'IDR', kelas:['saham', 'rdana', 'obligasi']},
+        {id:'adGotrade', nama:'Gotrade', cur:'USD', kelas:['etf']},
+        {id:'adIndodax', nama:'Indodax', cur:'IDR', kelas:['btc']},
+      ],
+      mutasi: [
+        {id:'md1', tgl:ago(120), akun:'adRdn', jenis:'awal', jumlah:4000000, ket:''},
+        {id:'md2', tgl:ago(90), akun:'adGotrade', jenis:'awal', jumlah:150, ket:''},
+        {id:'md3', tgl:ago(60), akun:'adIndodax', jenis:'awal', jumlah:500000, ket:''},
+        {id:'md4', tgl:ago(58), akun:'adIndodax', jenis:'beli', jumlah:-300000, ket:'BTC', ref:{row:'btc'}},
+        {id:'md5', tgl:ago(40), akun:'adRdn', jenis:'jual', jumlah:1336650, ket:'ADRO 5 lot', ref:{jual:'jdemo1'}},
+        {id:'md6', tgl:ago(33), akun:'adRdn', jenis:'setor', jumlah:3000000, ket:'Dana DCA'},
+        {id:'md7', tgl:ago(30), akun:'adRdn', jenis:'beli', jumlah:-2640000, ket:'BBRI', ref:{row:'saham'}},
+        {id:'md8', tgl:ago(20), akun:'adGotrade', jenis:'setor', jumlah:100, ket:'Dana DCA'},
+        {id:'md9', tgl:ago(18), akun:'adGotrade', jenis:'beli', jumlah:-120.4, ket:'VTI', ref:{row:'etf'}},
+        {id:'md10', tgl:ago(10), akun:'adGotrade', jenis:'dividen', jumlah:0.84, ket:'VTI (bersih)', ref:{div:'divEtf'}},
+        {id:'md11', tgl:ago(5), akun:'adRdn', jenis:'sesuai', jumlah:-2500, ket:'biaya & bunga RDN'},
+      ],
+    },
     goals: [
       {nama:'Dana Pendidikan Anak', target:150000000, deadline:String(Y+8), terkumpul:32500000},
       {nama:'Liburan Keluarga',     target:25000000,  deadline:String(Y+1), terkumpul:18200000},
@@ -6657,7 +7041,7 @@ function render() {
   ${vExportModal()}
   ${vEditModal()}
   ${vBbConfirm()}
-  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}${vHtTabung()}${vHbLog()}`);
+  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}${vHtTabung()}${vHbLog()}${vSdForm()}`);
   const newSb = document.querySelector('.sb-scroll');
   if (newSb) newSb.scrollTop = sbTop;
   if (APP.exportOpen) exportRefresh();
