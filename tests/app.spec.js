@@ -619,3 +619,43 @@ test('di iPhone semua isian berhuruf 16px supaya Safari tidak memperbesar halama
   expect(r.sel).toContain('textarea');
   expect(r.sel).toContain(':not([type="checkbox"])');
 });
+
+test('penjualan sebelum ada saldo bisa dimasukkan ke saldo tanpa saldo jadi dobel, dan bisa dilepas lagi', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  // SOXL dijual tanpa saldo (seperti sebelum menu Saldo ada)
+  await page.evaluate(() => {
+    APP.data.etf.push({ tgl: '2026-12-01', kode: 'SOXL', unit: 1.309336967, beli: 38, now: 40, posisi: 'hold', ket: '' });
+    APP.tab = 'etf'; render();
+    jlOpen('etf', APP.data.etf.findIndex(x => x.kode === 'SOXL'));
+  });
+  await page.getByRole('button', { name: /Jual semua/ }).click();
+  await page.locator('#jl_h').fill('40');
+  await page.locator('#jl_net').fill('52,13');
+  await page.locator('#jl_net').dispatchEvent('input');
+  await page.locator('#jl_akun').selectOption('');
+  await page.getByRole('button', { name: 'Simpan penjualan' }).click();
+  const jualId = await page.evaluate(() => APP.data.jual[APP.data.jual.length - 1].id);
+  // lalu akun PLUANG dibuat dengan saldo yang sudah termasuk hasil jual itu
+  const aid = await page.evaluate(() => {
+    APP.data.saldo.akun.push({ id: 'aPl', nama: 'PLUANG', cur: 'USD', kelas: [] });
+    sdTambah('aPl', 'awal', 64.38, 'USD', '', null, bbToday());
+    APP.tab = 'saldo'; render(); return 'aPl';
+  });
+  await expect(page.locator('.sd-jl-lama')).toContainText('SOXL');
+  await page.locator('.sd-jl-lama').getByRole('button', { name: 'Masukkan ke saldo' }).click();
+  await page.locator('#sdl_akun').selectOption(aid);
+  await expect(page.locator('#sdl_awal')).toBeChecked();
+  await expect(page.locator('#sdl-prev')).toContainText('(tetap)');
+  await page.locator('.modal-box').getByRole('button', { name: 'Simpan' }).click();
+  const m = await page.evaluate(id => sdMutasi().filter(x => x.akun === id).map(x => [x.jenis, x.jumlah]), aid);
+  expect(m).toEqual([['awal', 12.25], ['jual', 52.13]]);
+  expect(await page.evaluate(id => sdSaldo(id), aid)).toBe(64.38);
+  await expect(page.locator('.sd-jl-lama')).toHaveCount(0);
+  await page.evaluate(() => { APP.tab = 'jual'; render(); });
+  await expect(page.locator('main')).toContainText('→ saldo PLUANG');
+  await page.evaluate(id => sdLinkLepas(id), jualId);
+  const m2 = await page.evaluate(id => sdMutasi().filter(x => x.akun === id).map(x => [x.jenis, x.jumlah]), aid);
+  expect(m2).toEqual([['awal', 64.38]]);
+  expect(await page.evaluate(id => !APP.data.jual.find(s => s.id === id).akun, jualId)).toBe(true);
+  expect(errors).toEqual([]);
+});
