@@ -265,10 +265,10 @@ test('jual setelah pembelian digabung, lalu batal jual tetap menyimpan pembelian
 test('investasi bersih tidak dikurangi dana darurat di Dashboard maupun Rekap Harta', async ({ page }) => {
   await bukaDemo(page);
   const r = await page.evaluate(() => ({
-    net: Math.round(invBersih()), inv: Math.round(totInvest() + sdTotal()), hut: Math.round(htTotalSisa()), dd: Math.round(tDana()),
+    net: Math.round(invBersih()), inv: Math.round(totInvest() + sdTotal() + goalHutangTotal()), hut: Math.round(htTotalSisa()), dd: Math.round(tDana()),
   }));
   expect(r.dd).toBeGreaterThan(0);
-  // investasi bersih = aset + saldo sekuritas − hutang (dana darurat tidak ikut)
+  // investasi bersih = aset + saldo sekuritas + goal untuk hutang − hutang (dana darurat & goal lain tidak ikut)
   expect(Math.abs(r.net - (r.inv - r.hut))).toBeLessThanOrEqual(1);
   await keMenu(page, 'spt');
   const teks = await page.locator('main').innerText();
@@ -586,11 +586,11 @@ test('tambah aset dari form memotong saldo, dividen masuk saldo, hapus baris mem
 
 test('saldo ikut dihitung di Investasi Bersih, Dashboard, Rekap Harta, dan export', async ({ page }) => {
   const errors = await bukaDemo(page);
-  const t = await page.evaluate(() => ({inv: totInvest(), sd: sdTotal(), ht: htTotalSisa(), net: invBersih()}));
+  const t = await page.evaluate(() => ({inv: totInvest(), sd: sdTotal(), gh: goalHutangTotal(), ht: htTotalSisa(), net: invBersih()}));
   expect(t.sd).toBeGreaterThan(0);
-  expect(t.net).toBeCloseTo(t.inv + t.sd - t.ht, 0);
+  expect(t.net).toBeCloseTo(t.inv + t.sd + t.gh - t.ht, 0);
   await keMenu(page, 'dash');
-  await expect(page.locator('main')).toContainText('investasi + saldo − hutang');
+  await expect(page.locator('main')).toContainText('investasi + saldo + goal hutang − hutang');
   await keMenu(page, 'spt');
   await expect(page.locator('main')).toContainText('Saldo RDN Stockbit');
   await expect(page.locator('main')).toContainText('Saldo sekuritas (uang di RDN / broker)');
@@ -657,5 +657,54 @@ test('penjualan sebelum ada saldo bisa dimasukkan ke saldo tanpa saldo jadi dobe
   const m2 = await page.evaluate(id => sdMutasi().filter(x => x.akun === id).map(x => [x.jenis, x.jumlah]), aid);
   expect(m2).toEqual([['awal', 64.38]]);
   expect(await page.evaluate(id => !APP.data.jual.find(s => s.id === id).akun, jualId)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('goal untuk bayar hutang ikut dihitung di Investasi Bersih, maksimal sebesar sisa hutangnya', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const t = await page.evaluate(() => {
+    const kpr = htFind('hdemo1'), adik = htFind('hdemo2');
+    return {g: goalHutangTotal(), kpr: htGoalAda(kpr), sisa2: htSisa(adik), ada2: htGoalAda(adik), net: invBersih(), inv: totInvest() + sdTotal(), hut: htTotalSisa()};
+  });
+  expect(t.kpr).toBe(12500000);
+  expect(t.g).toBe(t.kpr + Math.min(t.ada2, t.sisa2));
+  expect(Math.abs(t.net - (t.inv + t.g - t.hut))).toBeLessThanOrEqual(1);
+  // goal lebih besar dari sisa hutang hanya dihitung sebesar sisa hutangnya
+  const lebih = await page.evaluate(() => { const g = APP.data.goals.find(x => x.hutang === 'hdemo2'); g.terkumpul = 5000000; return [htGoalDana(htFind('hdemo2')), htSisa(htFind('hdemo2'))]; });
+  expect(lebih[0]).toBe(lebih[1]);
+  // tambah goal baru lewat form, ditautkan ke KPR
+  await page.evaluate(() => { APP.data.goals.find(x => x.hutang === 'hdemo2').terkumpul = 900000; APP.tab = 'dana'; render(); openModal('goals'); });
+  await page.locator('#mf_nama').fill('Rumah (krom bank)');
+  await page.locator('#mf_target').fill('50.000.000');
+  await page.locator('#mf_terkumpul').fill('18.908.688');
+  await page.locator('#mf_untuk').selectOption('hdemo1');
+  await page.locator('.modal-box').getByRole('button', { name: /Simpan/ }).click();
+  expect(await page.evaluate(() => htGoalAda(htFind('hdemo1')))).toBe(12500000 + 18908688);
+  await expect(page.locator('.goal-card', { hasText: 'Rumah (krom bank)' })).toContainText('untuk KPR Rumah');
+  await page.evaluate(() => { APP.tab = 'spt'; render(); });
+  await expect(page.locator('.sp-net')).toContainText('Goal untuk bayar utang');
+  expect(errors).toEqual([]);
+});
+
+test('pelunasan KPR bisa diambil dari beberapa goal; Investasi Bersih tetap, batal mengembalikan goal', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const awal = await page.evaluate(() => {
+    APP.data.goals.push({ nama: 'Rumah (krom bank)', target: 50000000, deadline: '2027', terkumpul: 18908688, untuk: 'hdemo1' });
+    APP.tab = 'hutang'; render(); htOpenPay('hdemo1'); htPayJenis('pelunasan');
+    return {net: invBersih(), sisa: htSisa(htFind('hdemo1'))};
+  });
+  await expect(page.locator('.htp-goal')).toHaveCount(2);
+  await page.locator('#htp_nom').fill('20000000');
+  await page.locator('#htp_nom').dispatchEvent('input');
+  await expect(page.locator('#htp-prev')).toContainText('Dari Goal');
+  await page.getByRole('button', { name: 'Simpan pembayaran' }).click();
+  const r = await page.evaluate(() => ({net: invBersih(), sisa: htSisa(htFind('hdemo1')), goals: htFind('hdemo1').riwayat.slice(-1)[0].goals,
+    isi: APP.data.goals.filter(g => g.untuk === 'hdemo1').map(g => g.terkumpul)}));
+  expect(r.sisa).toBe(awal.sisa - 20000000);
+  expect(Math.abs(r.net - awal.net)).toBeLessThanOrEqual(1);
+  expect(r.goals).toEqual([{ nama: 'Pelunasan KPR (tabungan bank)', amt: 12500000 }, { nama: 'Rumah (krom bank)', amt: 7500000 }]);
+  expect(r.isi).toEqual([0, 11408688]);
+  await page.evaluate(() => htUndo('hdemo1'));
+  expect(await page.evaluate(() => APP.data.goals.filter(g => g.untuk === 'hdemo1').map(g => g.terkumpul))).toEqual([12500000, 18908688]);
   expect(errors).toEqual([]);
 });
