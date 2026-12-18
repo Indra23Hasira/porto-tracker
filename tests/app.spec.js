@@ -458,3 +458,31 @@ test('tombol Masuk berputar lalu ✕ kalau password salah, pesannya tetap tampil
   await expect(page.locator('#btn-masuk')).toHaveText('Masuk');
   expect(errors).toEqual([]);
 });
+
+test('jual US: salin Total Diterima dari broker, fee dihitung otomatis', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const kurs = await page.evaluate(() => {
+    APP.data.etf.push({ tgl: '2026-12-01', kode: 'SOXL', unit: 1.309336967, beli: 38, now: 40, posisi: 'hold', ket: '' });
+    APP.tab = 'etf'; render();
+    jlOpen('etf', APP.data.etf.findIndex(x => x.kode === 'SOXL'));
+    return APP.data.kurs;
+  });
+  await page.getByRole('button', { name: /Jual semua/ }).click();
+  await page.locator('#jl_h').fill('40');
+  await page.locator('#jl_h').dispatchEvent('input');
+  await page.locator('#jl_net').fill('52,13');
+  await page.locator('#jl_net').dispatchEvent('input');
+  await expect(page.locator('#jl_fee')).toHaveValue('0,46');
+  await expect(page.locator('#jl-prev')).toContainText('($0,24)');
+  await page.locator('#jl_fee').fill('0,5');
+  await page.locator('#jl_fee').dispatchEvent('input');
+  await expect(page.locator('#jl_net')).toHaveValue('52,11');
+  await page.locator('#jl_net').fill('52,13');
+  await page.locator('#jl_net').dispatchEvent('input');
+  await page.getByRole('button', { name: 'Simpan penjualan' }).click();
+  const s = await page.evaluate(() => APP.data.jual[APP.data.jual.length - 1]);
+  expect(s.kode).toBe('SOXL');
+  expect(s.terima).toBe(Math.round(52.13 * kurs));
+  expect(s.fee).toBeCloseTo(0.4649, 3);
+  expect(errors).toEqual([]);
+});
