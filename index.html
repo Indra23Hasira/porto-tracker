@@ -326,6 +326,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-dd-t{flex:1 1 300px;min-width:0}
 .bb-dd-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ht-prev-row b{white-space:nowrap}
+.ht-prev-row>:last-child{white-space:nowrap;text-align:right}
 /* hutang dibayar sekaligus */
 .hte-cara button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 8px;line-height:1.3}
 .hte-cara button span{font-size:11px;font-weight:500;color:var(--text2)}
@@ -3475,7 +3476,7 @@ function jlPos(k, kode) {
 function jlOpen(k, i) {
   if (APP.privacy) return;
   const x = (APP.data[k] || [])[i]; if (!x) return;
-  APP.jualForm = {k, kode: jlKode(x)};
+  APP.jualForm = {k, kode: jlKode(x), pakai: 'fee'};
   render(); jlCalc();
 }
 function jlClose() { APP.jualForm = null; render(); }
@@ -3483,18 +3484,31 @@ function jlNums() {
   const J = APP.jualForm; if (!J) return null;
   const n = id => { const el = document.getElementById(id); const x = el ? parseFloat(el.value) : NaN; return isFinite(x) ? x : 0; };
   const saham = J.k === 'saham', kurs = APP.data.kurs || 17800, pos = jlPos(J.k, J.kode);
-  const q = n('jl_q'), harga = n('jl_h'), fee = n('jl_fee');
+  const q = n('jl_q'), harga = n('jl_h');
   const lembar = saham ? q * 100 : q, kx = saham ? 1 : kurs;
-  const bruto = lembar * harga * kx, feeRp = bruto * fee / 100, terima = bruto - feeRp, modal = lembar * pos.avg * kx;
-  return {J, saham, kurs, pos, q, harga, fee, lembar, bruto, feeRp, terima, modal, untung: terima - modal};
+  // Fee bisa diisi sebagai persen, atau lewat "Uang diterima" (angka bersih dari aplikasi broker, dalam USD untuk US / Rp untuk BEI).
+  // Kotak yang terakhir diketik yang dipakai (J.pakai); kotak satunya dihitung dari situ. Nilai di bawah dalam mata uang asal (N).
+  const brutoN = lembar * harga;
+  let fee, netN;
+  if (J.pakai === 'net') { netN = n('jl_net'); fee = brutoN > 0 ? (brutoN - netN) / brutoN * 100 : 0; }
+  else { fee = n('jl_fee'); netN = brutoN * (1 - fee / 100); }
+  const feeN = brutoN - netN;
+  const bruto = brutoN * kx, feeRp = feeN * kx, terima = netN * kx, modal = lembar * pos.avg * kx;
+  return {J, saham, kurs, pos, q, harga, fee, lembar, brutoN, netN, feeN, bruto, feeRp, terima, modal, untung: terima - modal};
 }
+function jlPakai(f) { if (APP.jualForm) APP.jualForm.pakai = f; jlCalc(); }
 function jlCalc() {
   const v = jlNums(), el = document.getElementById('jl-prev'); if (!v || !el) return;
+  // isi kotak pasangannya (bukan kotak yang sedang diketik)
+  const pas = document.getElementById(v.J.pakai === 'net' ? 'jl_fee' : 'jl_net');
+  if (pas) pas.value = v.J.pakai === 'net'
+    ? (v.brutoN > 0 && v.netN > 0 ? String(+v.fee.toFixed(2)) : '')
+    : (v.brutoN > 0 ? (v.saham ? String(Math.round(v.netN)) : v.netN.toFixed(2)) : '');
   const hTxt = v.saham ? F(v.harga) : Usd(v.harga), aTxt = v.saham ? F(v.pos.avg, v.pos.avg % 1 ? 2 : 0) : Usd(v.pos.avg);
   const sisa = v.pos.q - v.q;
   el.innerHTML = `<div class="ht-prev-row"><span class="bb-muted">Nilai jual (${Q(F(v.lembar, v.saham ? 0 : 4))} lembar × ${hTxt}${v.saham ? '' : ' × kurs ' + F(v.kurs)})</span><span>${Rp(R(v.bruto))}</span></div>
-    <div class="ht-prev-row"><span class="bb-muted">Fee jual ${F(v.fee, 2)}%</span><span>−${Rp(R(v.feeRp))}</span></div>
-    <div class="ht-prev-row line"><b>Uang diterima</b><b>${Rp(R(v.terima))}</b></div>
+    <div class="ht-prev-row"><span class="bb-muted">Fee jual ${F(v.fee, 2)}%${v.saham ? '' : ` (${Usd(v.feeN)})`}</span><span>−${Rp(R(v.feeRp))}</span></div>
+    <div class="ht-prev-row line"><b>Uang diterima${v.saham ? '' : ` (${Usd(v.netN)})`}</b><b>${Rp(R(v.terima))}</b></div>
     <div class="ht-prev-row"><span class="bb-muted">Modal yang dijual (harga rata-rata ${aTxt})</span><span>${Rp(R(v.modal))}</span></div>
     <div class="ht-prev-row line"><b>Untung / rugi terealisasi</b><b class="${Cls(v.untung)}">${v.untung >= 0 ? '+' : ''}${Rp(R(v.untung))}${v.modal > 0 ? ` (${v.untung >= 0 ? '+' : ''}${F(v.untung / v.modal * 100, 1)}%)` : ''}</b></div>
     ${v.q > 0 && sisa > 1e-9 ? `<div class="bb-note">Sisa ${Q(F(sisa, v.saham ? 0 : 4))} ${v.saham ? 'lot' : 'lembar'} ${esc(v.J.kode)} tetap dengan harga rata-rata ${aTxt}.</div>` : ''}`;
@@ -3510,13 +3524,14 @@ function vJualForm() {
     <div class="modal-title" style="margin-bottom:4px">Jual ${esc(J.kode)}</div>
     <div class="bb-muted" style="font-size:13px;margin-bottom:12px">${saham ? 'Saham BEI' : 'US'} · punya ${Q(F(pos.q, saham ? 0 : 4))} ${saham ? 'lot' : 'lembar'} · harga rata-rata ${saham ? F(pos.avg, pos.avg % 1 ? 2 : 0) : Usd(pos.avg)}</div>
     <div class="form-grid">
-      <div class="form-group"><label>Tanggal jual</label><input id="jl_tgl" type="date" value="${bbToday()}"></div>
+      <div class="form-group ht-full"><label>Tanggal jual</label><input id="jl_tgl" type="date" value="${bbToday()}"></div>
       <div class="form-group"><label>${saham ? 'Lot dijual' : 'Lembar dijual'}</label><input id="jl_q" type="number" min="0" step="${saham ? 1 : 0.0001}" placeholder="${saham ? 'mis. 5' : 'mis. 1.5'}" oninput="jlCalc()"></div>
       <div class="form-group"><label>Harga jual ${saham ? 'per lembar' : '(USD)'}</label><input id="jl_h" type="number" min="0" step="${saham ? 1 : 0.01}" value="${pos.now || ''}" oninput="jlCalc()"></div>
-      <div class="form-group"><label>Fee jual (%)</label><input id="jl_fee" type="number" min="0" max="10" step="0.01" value="${feeDef}" oninput="jlCalc()"></div>
+      <div class="form-group"><label>Fee jual (%)</label><input id="jl_fee" type="number" min="0" max="10" step="0.01" value="${feeDef}" oninput="jlPakai('fee')"></div>
+      <div class="form-group"><label>Uang diterima ${saham ? '(Rp)' : '(USD)'}</label><input id="jl_net" type="number" min="0" step="${saham ? 1 : 0.01}" placeholder="${saham ? 'angka bersih dari sekuritas' : 'Total Diterima dari broker'}" oninput="jlPakai('net')"></div>
     </div>
     <button class="btn btn-sm" onclick="jlSemua()" style="margin-bottom:10px">Jual semua (${Q(F(pos.q, saham ? 0 : 4))})</button>
-    ${saham ? '<div class="bb-note" style="margin:0 0 10px">Fee jual BEI biasanya 0,15–0,3% dan sudah termasuk PPh final 0,1%.</div>' : `<div class="bb-note" style="margin:0 0 10px">Dihitung ke Rupiah dengan kurs ${F(APP.data.kurs)}, sama seperti modal di tab US.</div>`}
+    ${saham ? '<div class="bb-note" style="margin:0 0 10px">Isi salah satu: <b>Fee jual (%)</b>, atau salin angka bersih yang diterima dari aplikasi sekuritas ke <b>Uang diterima</b> (fee dihitung otomatis). Fee jual BEI biasanya 0,15–0,3% dan sudah termasuk PPh final 0,1%.</div>' : `<div class="bb-note" style="margin:0 0 10px">Isi salah satu: <b>Fee jual (%)</b>, atau salin <b>Total Diterima</b> dari aplikasi broker ke <b>Uang diterima</b> (biaya transaksi + pajak dihitung otomatis). Dihitung ke Rupiah dengan kurs ${F(APP.data.kurs)}, sama seperti modal di tab US.</div>`}
     <div class="ht-prev" id="jl-prev"></div>
     <label class="ht-chk"><input type="checkbox" id="jl_dana" checked><span>Tambahkan uang hasil jual ke dana <b>Beli Bulanan</b> berikutnya</span></label>
     <div id="jl-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
@@ -3531,7 +3546,9 @@ function jlSave() {
   if (saham && Math.abs(v.q - Math.round(v.q)) > 1e-9) return err('Lot harus bilangan bulat.');
   if (v.q > pos.q + 1e-9) return err(`Jumlah dijual lebih banyak dari yang dimiliki (${F(pos.q, saham ? 0 : 4)}).`);
   if (!(v.harga > 0)) return err('Isi harga jual.');
-  if (v.fee < 0 || v.fee > 10) return err('Fee jual harus 0–10%.');
+  if (J.pakai === 'net' && !(v.netN > 0)) return err('Isi uang yang diterima, atau isi Fee jual (%).');
+  if (v.netN > v.brutoN + 1e-9) return err(`Uang diterima lebih besar dari nilai jual (${saham ? Rp(R(v.brutoN)) : Usd(v.brutoN)}). Cek lagi jumlah, harga, atau uang diterima.`);
+  if (v.fee < 0 || v.fee > 10) return err(J.pakai === 'net' ? `Dengan uang diterima ini fee-nya jadi ${F(v.fee, 2)}%. Cek lagi jumlah, harga, atau uang diterima.` : 'Fee jual harus 0–10%.');
   const id = 'j' + Date.now().toString(36);
   const orig = pos.rs.map(o => JSON.parse(JSON.stringify(o.x)));
   const first = pos.rs[0].i, idxs = new Set(pos.rs.map(o => o.i));
@@ -3553,10 +3570,10 @@ function jlSave() {
   }
   APP.data[J.k] = arr;
   const keDana = !!(document.getElementById('jl_dana') || {}).checked;
-  const s = {id, tgl: (document.getElementById('jl_tgl') || {}).value || bbToday(), k: J.k, kode: J.kode, q: v.q, avg: +pos.avg.toFixed(4), harga: v.harga, fee: v.fee,
+  const s = {id, tgl: (document.getElementById('jl_tgl') || {}).value || bbToday(), k: J.k, kode: J.kode, q: v.q, avg: +pos.avg.toFixed(4), harga: v.harga, fee: +v.fee.toFixed(4),
     bruto: R(v.bruto), feeRp: R(v.feeRp), terima: R(v.terima), modal: R(v.modal), untung: R(v.untung), kurs: saham ? 0 : v.kurs, keDana, pos: first, rows: orig};
   APP.data.jual = [...jlArr(), s];
-  APP.data.jualFee = {...(APP.data.jualFee || {}), [J.k]: v.fee};
+  APP.data.jualFee = {...(APP.data.jualFee || {}), [J.k]: +v.fee.toFixed(2)};
   if (keDana) { const S = bbState(); S.dana = R((+S.dana || 0) + s.terima); }
   APP.jualForm = null;
   APP.flash = `✅ Penjualan ${esc(J.kode)} dicatat: ${s.untung >= 0 ? 'untung' : 'rugi'} ${Rp(Math.abs(s.untung))}.${keDana ? ` Dana Beli Bulanan bertambah ${Rp(s.terima)}.` : ''} Rekapnya ada di <button class="link-btn" onclick="setTab('jual')">Riwayat Jual</button>.`;
