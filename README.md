@@ -35,7 +35,7 @@
 ## ✨ Fitur
 
 ### Ringkasan
-- **Dashboard**: total investasi, dana darurat, total hutang, **investasi bersih** (investasi − hutang; dana darurat sengaja tidak dihitung karena itu bantalan, bukan untuk bayar hutang), dividen dan untung jual tahun berjalan.
+- **Dashboard**: total investasi, dana darurat, total hutang, **investasi bersih** (investasi + saldo sekuritas − hutang; dana darurat sengaja tidak dihitung karena itu bantalan, bukan untuk bayar hutang), dividen dan untung jual tahun berjalan.
 - **Perlu perhatian**: peringatan kalau satu saham atau satu sektor terlalu besar porsinya (batas bisa diatur; ETF indeks tidak dihitung).
 - **Alokasi portofolio**: donut per kelas aset, P&L belum terealisasi terhadap modal dan terhadap total.
 - **Target alokasi**: rentang target per kelas aset dan sub-kategori saham (Blue Chip, Menengah, Komoditas, …), lengkap dengan saran penyeimbangan.
@@ -55,6 +55,7 @@
 - **🏷 Auto-kategori** dan **🧮 Hitung Wajar** untuk semua saham sekaligus.
 
 ### Pendapatan & perencanaan
+- **💼 Saldo Sekuritas**: satu kartu per akun RDN / broker (Rupiah atau USD) supaya tidak perlu membuka aplikasi sekuritas satu per satu. Hasil jual otomatis masuk, pembelian dari Beli Bulanan dan form Tambah memotong saldo, dividen yang dicatat masuk saldo, dan semuanya bisa dimatikan per transaksi. Ada Setor, Tarik, dan **Cocokkan** (isi saldo sebenarnya, selisihnya dicatat sebagai penyesuaian), plus riwayat mutasi dengan saldo berjalan. Saldo ikut dihitung di Investasi Bersih, Rekap Harta, Perkembangan, dan export.
 - **Dividen**: catatan dividen BEI dan US, **perkiraan dividen 12 bulan ke depan**, dan **yield on cost** per aset.
 - **🏠 Hutang**: KPR, kendaraan, kartu kredit, atau pinjaman lain. Sisa pokok dihitung dari riwayat pembayaran (porsi pokok/bunga otomatis), simulasi **"Kapan lunas?"** cicilan saja vs dengan pelunasan sebagian tahunan (bank menurunkan cicilan atau memperpendek tenor). Bisa diisi dari dua arah: **nominal per tahun** → kapan lunas, atau **target tahun lunas** → berapa yang perlu disiapkan tiap tahun (grafik dan rencana ikut berubah otomatis). Dana pelunasan bisa dijadikan Goal.
   - Hutang yang **dibayar sekaligus** (mis. pinjaman keluarga tanpa bunga): uangnya ditabung dulu lewat **+ Tabung** (tercatat di Goal tertaut), progres terkumpul dan kekurangannya terlihat, ada target tanggal bayar dan berapa yang perlu ditabung per bulan, lalu **Bayar lunas** memakai tabungan itu.
@@ -76,7 +77,7 @@
 ### Laporan & lainnya
 - **📈 Perkembangan**: snapshot bulanan otomatis, grafik nilai vs **modal disetor** (pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru), return *time-weighted*, dan pembanding **IHSG** serta **S&P 500** (dalam Rupiah).
 - **🧾 Jual & Riwayat Jual**: tombol Jual di Saham BEI dan US memakai harga rata-rata, menghitung **untung/rugi terealisasi** setelah fee, dan bisa dibatalkan.
-- **Rekap Harta**: ringkasan modal dan nilai per kelompok harta plus **daftar utang**, membantu saat mengisi SPT tahunan. Angka **investasi bersih** (investasi − utang) sama dengan Dashboard: dana darurat dan Goals tidak dipakai untuk mengurangi utang.
+- **Rekap Harta**: ringkasan modal dan nilai per kelompok harta plus **daftar utang**, membantu saat mengisi SPT tahunan. Angka **investasi bersih** (investasi + saldo − utang) sama dengan Dashboard: dana darurat dan Goals tidak dipakai untuk mengurangi utang.
 - **Backup & pulihkan** data ke file JSON, dengan pengingat kalau sudah 30 hari belum backup.
 - **Export CSV** per bagian.
 - **Sembunyikan nominal** (mode privasi) untuk dipakai di tempat umum.

@@ -1,7 +1,7 @@
 // Tes ujung-ke-ujung Porto Tracker di Mode Demo (tanpa akun, tanpa Firebase).
 const { test, expect } = require('@playwright/test');
 
-const TABS = ['dash', 'saham', 'etf', 'emas', 'btc', 'rdana', 'obligasi', 'div', 'dana', 'hutang',
+const TABS = ['dash', 'saham', 'etf', 'emas', 'btc', 'rdana', 'obligasi', 'saldo', 'div', 'dana', 'hutang',
   'beli', 'compound', 'kembang', 'jual', 'spt', 'setting'];
 
 // pindah menu langsung (tanpa jeda animasi) supaya isian form tidak tertimpa render berikutnya
@@ -265,10 +265,11 @@ test('jual setelah pembelian digabung, lalu batal jual tetap menyimpan pembelian
 test('investasi bersih tidak dikurangi dana darurat di Dashboard maupun Rekap Harta', async ({ page }) => {
   await bukaDemo(page);
   const r = await page.evaluate(() => ({
-    net: Math.round(invBersih()), inv: Math.round(totInvest()), hut: Math.round(htTotalSisa()), dd: Math.round(tDana()),
+    net: Math.round(invBersih()), inv: Math.round(totInvest() + sdTotal()), hut: Math.round(htTotalSisa()), dd: Math.round(tDana()),
   }));
   expect(r.dd).toBeGreaterThan(0);
-  expect(r.net).toBe(r.inv - r.hut);
+  // investasi bersih = aset + saldo sekuritas − hutang (dana darurat tidak ikut)
+  expect(Math.abs(r.net - (r.inv - r.hut))).toBeLessThanOrEqual(1);
   await keMenu(page, 'spt');
   const teks = await page.locator('main').innerText();
   expect(teks).not.toContain('HARTA BERSIH UNTUK SPT');
@@ -484,5 +485,117 @@ test('jual US: salin Total Diterima dari broker, fee dihitung otomatis', async (
   expect(s.kode).toBe('SOXL');
   expect(s.terima).toBe(Math.round(52.13 * kurs));
   expect(s.fee).toBeCloseTo(0.4649, 3);
+  expect(errors).toEqual([]);
+});
+
+test('saldo: setor, tarik (tidak boleh melebihi saldo), dan cocokkan dengan saldo sebenarnya', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await keMenu(page, 'saldo');
+  const awal = await page.evaluate(() => sdSaldo('adRdn'));
+  const kartu = page.locator('.sd-card', { hasText: 'RDN Stockbit' });
+  await kartu.getByRole('button', { name: '+ Setor' }).click();
+  await page.locator('#sd_jml').fill('1.000.000');
+  await page.locator('#sd_jml').dispatchEvent('input');
+  await expect(page.locator('#sd-prev')).toContainText('Saldo setelah setor');
+  await page.locator('.modal-box').getByRole('button', { name: 'Simpan' }).click();
+  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal + 1000000);
+
+  await kartu.getByRole('button', { name: '− Tarik' }).click();
+  await page.locator('#sd_jml').fill('999.999.999');
+  await page.locator('.modal-box').getByRole('button', { name: 'Simpan' }).click();
+  await expect(page.locator('#sd-err')).toBeVisible();
+  await page.locator('#sd_jml').fill('400.000');
+  await page.locator('.modal-box').getByRole('button', { name: 'Simpan' }).click();
+  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal + 600000);
+
+  await page.locator('.sd-card', { hasText: 'Gotrade' }).getByRole('button', { name: 'Cocokkan' }).click();
+  await page.locator('#sd_jml').fill('125,5');
+  await page.locator('.modal-box').getByRole('button', { name: 'Simpan' }).click();
+  expect(await page.evaluate(() => sdSaldo('adGotrade'))).toBe(125.5);
+  const m = await page.evaluate(() => sdMutasi()[sdMutasi().length - 1]);
+  expect(m.jenis).toBe('sesuai');
+  await expect(page.locator('.sd-mut')).toContainText('Penyesuaian');
+  expect(errors).toEqual([]);
+});
+
+test('jual US: uang diterima masuk saldo broker, batal jual mengeluarkannya lagi', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const awal = await page.evaluate(() => {
+    APP.data.etf.push({ tgl: '2026-12-01', kode: 'SOXL', unit: 1.309336967, beli: 38, now: 40, posisi: 'hold', ket: '' });
+    APP.tab = 'etf'; render();
+    jlOpen('etf', APP.data.etf.findIndex(x => x.kode === 'SOXL'));
+    return sdSaldo('adGotrade');
+  });
+  await expect(page.locator('#jl_akun')).toHaveValue('adGotrade');
+  await page.getByRole('button', { name: /Jual semua/ }).click();
+  await page.locator('#jl_h').fill('40');
+  await page.locator('#jl_net').fill('52,13');
+  await page.locator('#jl_net').dispatchEvent('input');
+  await page.getByRole('button', { name: 'Simpan penjualan' }).click();
+  await expect(page.locator('main')).toContainText('Saldo Gotrade bertambah');
+  expect(await page.evaluate(() => sdSaldo('adGotrade'))).toBeCloseTo(awal + 52.13, 2);
+  const id = await page.evaluate(() => APP.data.jual[APP.data.jual.length - 1].id);
+  await page.evaluate(id => jlUndo(id), id);
+  expect(await page.evaluate(() => sdSaldo('adGotrade'))).toBeCloseTo(awal, 2);
+  expect(await page.evaluate(id => sdMutasi().some(m => m.ref && m.ref.jual === id), id)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('Beli Bulanan memotong saldo tiap akun, batal mengembalikannya', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const awal = await page.evaluate(() => {
+    const S = bbState(); S.dana = 6000000; S.target = {saham: 50, etf: 50, emas: 0, btc: 0, rdana: 0, obligasi: 0};
+    APP.tab = 'beli'; render(); bbOpenConfirm();
+    return {rdn: sdSaldo('adRdn'), us: sdSaldo('adGotrade')};
+  });
+  await expect(page.locator('#bbc_sd')).toBeChecked();
+  await expect(page.locator('#bbc-sd-info')).toContainText('RDN Stockbit −Rp');
+  await expect(page.locator('#bbc-sd-info')).toContainText('Gotrade −$');
+  await page.getByRole('button', { name: /Simpan ke holding/ }).click();
+  const m = await page.evaluate(() => sdMutasi().filter(m => m.ref && m.ref.bb));
+  expect(m.map(x => x.akun).sort()).toEqual(['adGotrade', 'adRdn']);
+  expect(m.every(x => x.jumlah < 0 && x.jenis === 'beli')).toBe(true);
+  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBeLessThan(awal.rdn);
+  await page.evaluate(id => bbUndo(id), m[0].ref.bb);
+  expect(await page.evaluate(() => [sdSaldo('adRdn'), sdSaldo('adGotrade')])).toEqual([awal.rdn, awal.us]);
+  expect(errors).toEqual([]);
+});
+
+test('tambah aset dari form memotong saldo, dividen masuk saldo, hapus baris membatalkannya', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const awal = await page.evaluate(() => sdSaldo('adRdn'));
+  await page.evaluate(() => { APP.tab = 'saham'; render(); openModal('saham'); });
+  await expect(page.locator('#mf_sdakun')).toHaveValue('adRdn');
+  await page.locator('#mf_kode').fill('TLKM');
+  await page.locator('#mf_lot').fill('3');
+  await page.locator('#mf_beli').fill('2.800');
+  await page.locator('.modal-box').getByRole('button', { name: /Simpan/ }).click();
+  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal - 840000);
+  await page.evaluate(() => del('saham', APP.data.saham.length - 1));
+  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal);
+
+  await page.evaluate(() => { APP.tab = 'div'; render(); openModal('divBei'); });
+  await page.locator('#mf_saham').fill('BBRI');
+  await page.locator('#mf_bruto').fill('100.000');
+  await page.locator('.modal-box').getByRole('button', { name: /Simpan/ }).click();
+  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal + 90000);
+  await page.evaluate(() => del('divBei', APP.data.divBei.length - 1));
+  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal);
+  expect(errors).toEqual([]);
+});
+
+test('saldo ikut dihitung di Investasi Bersih, Dashboard, Rekap Harta, dan export', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const t = await page.evaluate(() => ({inv: totInvest(), sd: sdTotal(), ht: htTotalSisa(), net: invBersih()}));
+  expect(t.sd).toBeGreaterThan(0);
+  expect(t.net).toBeCloseTo(t.inv + t.sd - t.ht, 0);
+  await keMenu(page, 'dash');
+  await expect(page.locator('main')).toContainText('investasi + saldo − hutang');
+  await keMenu(page, 'spt');
+  await expect(page.locator('main')).toContainText('Saldo RDN Stockbit');
+  await expect(page.locator('main')).toContainText('Saldo sekuritas (uang di RDN / broker)');
+  const rows = await page.evaluate(() => EXPORT_SECTIONS.find(s => s.id === 'saldo').rows());
+  expect(rows[0]).toEqual(['Akun', 'Mata uang', 'Saldo', 'Saldo (Rp)', 'Otomatis untuk']);
+  expect(rows.some(r => r[0] === 'RDN Stockbit')).toBe(true);
   expect(errors).toEqual([]);
 });
