@@ -599,3 +599,23 @@ test('saldo ikut dihitung di Investasi Bersih, Dashboard, Rekap Harta, dan expor
   expect(rows.some(r => r[0] === 'RDN Stockbit')).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('di iPhone semua isian berhuruf 16px supaya Safari tidak memperbesar halaman saat isian disentuh', async ({ page }) => {
+  await bukaDemo(page);
+  // aturan khusus iOS ada di @supports (-webkit-touch-callout:none) yang tidak aktif di Chromium, jadi dicek lewat CSSOM
+  const r = await page.evaluate(() => {
+    for (const sh of document.styleSheets) for (const rule of sh.cssRules) {
+      if (rule instanceof CSSSupportsRule && rule.conditionText.includes('touch-callout')) {
+        for (const x of rule.cssRules) if (/\binput\b/.test(x.selectorText) && /\bselect\b/.test(x.selectorText)) {
+          return {size: x.style.fontSize, pr: x.style.getPropertyPriority('font-size'), sel: x.selectorText};
+        }
+      }
+    }
+    return null;
+  });
+  expect(r).not.toBeNull();
+  expect(r.size).toBe('16px');
+  expect(r.pr).toBe('important');
+  expect(r.sel).toContain('textarea');
+  expect(r.sel).toContain(':not([type="checkbox"])');
+});
