@@ -576,6 +576,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 @supports (-webkit-touch-callout:none){
   .form-group input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-height:40px;text-align:left}
 }
+/* iPhone/iPad: Safari otomatis memperbesar halaman saat kotak isian berhuruf di bawah 16px disentuh, dan tidak
+   mengecilkannya lagi setelah popup ditutup (juga sesudah refresh), jadi halaman tampak terpotong di kanan.
+   Di iOS semua isian memakai huruf 16px supaya zoom itu tidak terjadi. Pinch-zoom manual tetap bisa. */
+@supports (-webkit-touch-callout:none){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),select,textarea{font-size:16px!important}
+}
 .fb-dates input[type=date]{flex:1 1 0}
 .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
 
