@@ -391,6 +391,39 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 /* baris tombol yang menempel di bawah popup dibuat selebar popup (seperti bilah bawah), bukan kotak di dalam padding */
 .modal-box :is(.bbc-actions,.ex-actions){margin-left:-1.5rem;margin-right:-1.5rem;padding-left:1.5rem;padding-right:1.5rem}
 .btn:disabled{opacity:.5;cursor:not-allowed}
+/* ── Tombol proses (morphing loading button) ──
+   Saat menunggu jaringan, tombol menyusut jadi lingkaran berputar, lalu berubah jadi ✓ (berhasil), ! (sebagian) atau ✕ (gagal)
+   dan kembali seperti semula. Ruang yang ditinggalkan diisi margin, jadi tombol di sebelahnya tidak bergeser.
+   Berlaku dengan atau tanpa Animasi halus; "kurangi gerakan" di perangkat menghilangkan gerakan menyusut & goyang. */
+button.bm{width:var(--bm-w)!important;min-width:0!important;max-width:none!important;flex:none!important;overflow:hidden;white-space:nowrap;position:relative;
+  transition:width .34s cubic-bezier(.4,0,.2,1),margin .34s cubic-bezier(.4,0,.2,1),padding .34s cubic-bezier(.4,0,.2,1),border-radius .34s cubic-bezier(.4,0,.2,1),background-color .25s,border-color .25s}
+.bm:disabled{opacity:1;cursor:default}
+.bm>.bm-t{display:inline-flex;align-items:center;justify-content:center;gap:inherit;transition:opacity .16s}
+.bm.bm-k{width:var(--bm-h)!important;margin-left:calc((var(--bm-w) - var(--bm-h)) / 2)!important;margin-right:calc((var(--bm-w) - var(--bm-h)) / 2)!important;padding-left:0!important;padding-right:0!important;border-radius:999px!important}
+.bm.bm-k>.bm-t{opacity:0}
+.bm.bm-k::after{content:'';position:absolute;inset:0;margin:auto;box-sizing:border-box;pointer-events:none}
+.bm.bm-load::after{width:clamp(12px,calc(var(--bm-h) * .5),18px);height:clamp(12px,calc(var(--bm-h) * .5),18px);border-radius:50%;border:2px solid var(--bm-c);border-top-color:transparent;animation:spin .7s linear infinite}
+.bm.bm-ok{background:#16a34a!important;border-color:#16a34a!important}
+.bm.bm-ok::after{width:12px;height:7px;border:solid #fff;border-width:0 0 2.5px 2.5px;rotate:-45deg;translate:0 -2px;animation:bmPop .3s ease-out}
+.bm.bm-warn{background:#d97706!important;border-color:#d97706!important}
+.bm.bm-err{background:#dc2626!important;border-color:#dc2626!important;animation:bmShake .4s ease-in-out}
+.bm.bm-warn::after,.bm.bm-err::after{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;line-height:1;animation:bmPop .3s ease-out}
+.bm.bm-warn::after{content:'!'}
+.bm.bm-err::after{content:'✕'}
+@keyframes bmPop{from{scale:.3;opacity:0}}
+@keyframes bmShake{20%,60%{translate:-4px 0}40%,80%{translate:4px 0}}
+/* tombol berbentuk tautan: tidak menyusut, cukup tanda kecil di depan teks */
+.bm-link.bm-busy{cursor:default;text-decoration:none;opacity:1}
+.bm-link.bm-load::before,.bm-link.bm-ok::before,.bm-link.bm-warn::before,.bm-link.bm-err::before{display:inline-block;margin-right:6px;font-weight:800}
+.bm-link.bm-load::before{content:'';width:10px;height:10px;vertical-align:-1px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:spin .7s linear infinite}
+.bm-link.bm-ok::before{content:'✓';color:var(--green)}
+.bm-link.bm-warn::before{content:'!';color:var(--amber)}
+.bm-link.bm-err::before{content:'✕';color:var(--red)}
+@media (prefers-reduced-motion:reduce){
+  button.bm,.bm>.bm-t{transition:none!important}
+  .bm.bm-err,.bm.bm-k::after{animation:none}
+  .bm.bm-load::after,.bm-link.bm-load::before{animation:spin 1.2s linear infinite}
+}
 .form-group select{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--radius);font-size:14px;color:var(--text);background:var(--bg2);font-family:inherit}
 .form-group select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(24,95,165,.12)}
 .form-group input{width:100%;padding:10px 12px;border:1px solid var(--border2);border-radius:var(--radius);font-size:14px;color:var(--text);background:var(--bg2);transition:border .2s,box-shadow .2s}
@@ -1180,6 +1213,8 @@ const GAYA = [
   {id:'skeuo', nama:'Skeuo', ket:'Skeuomorphism: kertas, sampul kulit, tombol mengkilap'},
 ];
 
+// Status tombol proses per id tombol (lihat btnMulai); disimpan di luar DOM supaya tetap benar walau halaman dirender ulang
+const BTN_ST = {};
 // ── FIREBASE INIT ─────────────────────────────────────────
 if (IS_CONFIGURED) {
   try {
@@ -1269,9 +1304,12 @@ async function doLogin() {
   const pass = document.getElementById('login-pass').value;
   loginMsg('');
   if (!email || !pass) { loginMsg('Isi email dan password dulu.'); return; }
+  if (!btnMulai('btn-masuk')) return;
   try {
     await APP.auth.signInWithEmailAndPassword(email, pass);
+    btnSelesai('btn-masuk', true);
   } catch(e) {
+    btnSelesai('btn-masuk', false);
     // pesan seragam: tidak membedakan "email belum terdaftar" dan "password salah"
     const salah = ['auth/user-not-found','auth/wrong-password','auth/invalid-credential','auth/invalid-login-credentials'];
     loginMsg(salah.includes(e.code) ? 'Email atau password salah. Belum punya akun? Klik "Daftar" di bawah.' : authMsg(e));
@@ -1287,9 +1325,12 @@ async function doRegister() {
   if (!email || !pass) { loginMsg('Isi email dan password dulu.'); return; }
   if (pass.length < 8) { loginMsg('Password minimal 8 karakter.'); return; }
   if (pass !== pass2) { loginMsg('Ulangi password belum sama.'); return; }
+  if (!btnMulai('btn-daftar')) return;
   try {
     await APP.auth.createUserWithEmailAndPassword(email, pass);
+    btnSelesai('btn-daftar', true);
   } catch(e) {
+    btnSelesai('btn-daftar', false);
     loginMsg(e.code === 'auth/email-already-in-use' ? 'Email ini sudah terdaftar. Silakan masuk, atau pakai "Lupa password?".' : authMsg(e));
   }
 }
@@ -1303,18 +1344,29 @@ function setAuthMode(m) {
 async function doForgotPassword() {
   const email = document.getElementById('login-email').value.trim();
   if (!email) { loginMsg('Isi email dulu di kolom Email, lalu klik "Lupa password?" lagi.'); document.getElementById('login-email').focus(); return; }
+  if (!btnMulai('btn-lupa')) return;
   try {
     APP.auth.languageCode = 'id';
     await APP.auth.sendPasswordResetEmail(email);
+    btnSelesai('btn-lupa', true);
     loginMsg(`Kalau ${email} terdaftar, link untuk membuat password baru sudah dikirim. Cek inbox (dan folder spam).`, true);
   } catch(e) {
+    btnSelesai('btn-lupa', false);
     loginMsg(authMsg(e));
   }
 }
 
 async function doGoogleLogin() {
   const provider = new firebase.auth.GoogleAuthProvider();
-  try { await APP.auth.signInWithPopup(provider); } catch(e) { loginMsg(authMsg(e)); }
+  if (!btnMulai('btn-google')) return;
+  try {
+    await APP.auth.signInWithPopup(provider);
+    btnSelesai('btn-google', true);
+  } catch(e) {
+    // jendela Google ditutup sendiri: tombol kembali biasa tanpa tanda gagal
+    btnSelesai('btn-google', ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e && e.code) ? 'batal' : false);
+    loginMsg(authMsg(e));
+  }
 }
 
 function doLogout() {
@@ -1482,13 +1534,13 @@ function vLogin() {
     <div class="form-group"><label>Password</label><input id="login-pass" type="password" autocomplete="${daftar?'new-password':'current-password'}" placeholder="${daftar?'minimal 8 karakter':'password'}" onkeydown="if(event.key==='Enter')${daftar?'document.getElementById(\'login-pass2\').focus()':'doLogin()'}"></div>
     ${daftar
       ? `<div class="form-group"><label>Ulangi password</label><input id="login-pass2" type="password" autocomplete="new-password" placeholder="ketik ulang password" onkeydown="if(event.key==='Enter')doRegister()"></div>
-         <button class="btn btn-primary btn-full" onclick="doRegister()">Daftar</button>
+         <button class="btn btn-primary btn-full" id="btn-daftar" onclick="doRegister()">Daftar</button>
          <p class="login-switch">Sudah punya akun? <button class="link-btn" onclick="setAuthMode('masuk')">Masuk</button></p>`
-      : `<div style="text-align:right;margin:-6px 0 12px"><button class="link-btn" onclick="doForgotPassword()">Lupa password?</button></div>
-         <button class="btn btn-primary btn-full" onclick="doLogin()">Masuk</button>
+      : `<div style="text-align:right;margin:-6px 0 12px"><button class="link-btn" id="btn-lupa" onclick="doForgotPassword()">Lupa password?</button></div>
+         <button class="btn btn-primary btn-full" id="btn-masuk" onclick="doLogin()">Masuk</button>
          <p class="login-switch">Belum punya akun? <button class="link-btn" onclick="setAuthMode('daftar')">Daftar</button></p>`}
     <div class="login-divider">atau</div>
-    <button class="google-btn" onclick="doGoogleLogin()">
+    <button class="google-btn" id="btn-google" onclick="doGoogleLogin()">
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.29-8.16 2.29-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
       Masuk dengan Google
     </button>
@@ -4609,9 +4661,8 @@ async function updateHargaOtomatis() {
   const saham = APP.data.saham;
   if (!saham || saham.length === 0) return;
 
-  const btn = document.getElementById('btnUpdateHarga');
+  if (!btnMulai('btnUpdateHarga')) return;
   const statusEl = document.getElementById('updateStatus');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Mengambil...'; }
   if (statusEl) {
     statusEl.innerHTML = '⏳ Mengambil harga semua saham...';
     statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
@@ -4660,8 +4711,7 @@ async function updateHargaOtomatis() {
     el.innerHTML = msg;
     el.style.cssText = `display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:${bg};border:1px solid ${border};color:${color}`;
   }
-  const b = document.getElementById('btnUpdateHarga');
-  if (b) { b.disabled = false; b.textContent = '🔄 Update Harga'; }
+  btnSelesai('btnUpdateHarga', berhasil === 0 ? false : gagal.length ? 'warn' : true);
 }
 
 // ── HITUNG HARGA WAJAR OTOMATIS ──────────────────────────
@@ -4782,9 +4832,8 @@ async function updateHargaEtf() {
   const etf = APP.data.etf;
   if (!etf || etf.length === 0) return;
 
-  const btn = document.getElementById('btnUpdateEtf');
+  if (!btnMulai('btnUpdateEtf')) return;
   const statusEl = document.getElementById('updateStatusEtf');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Mengambil...'; }
   if (statusEl) {
     statusEl.innerHTML = '⏳ Mengambil harga US/ETF...';
     statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
@@ -4832,8 +4881,7 @@ async function updateHargaEtf() {
     el.innerHTML = msg;
     el.style.cssText = `display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:${bg};border:1px solid ${border};color:${color}`;
   }
-  const b = document.getElementById('btnUpdateEtf');
-  if (b) { b.disabled = false; b.textContent = '🔄 Update Harga'; }
+  btnSelesai('btnUpdateEtf', berhasil === 0 ? false : gagal.length ? 'warn' : true);
 }
 
 // ── EXPORT CSV PER BAGIAN ────────────────────────────────
@@ -5985,8 +6033,7 @@ async function changePassword() {
   if (newPw.length < 6) return setMsg('pw-msg', 'Password baru minimal 6 karakter.');
   if (newPw !== newPw2) return setMsg('pw-msg', 'Ulangi password baru tidak sama.');
   if (newPw === oldPw) return setMsg('pw-msg', 'Password baru sama dengan password lama.');
-  const btn = document.getElementById('pw-btn');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Menyimpan...'; }
+  if (!btnMulai('pw-btn')) return;
   try {
     const user = APP.auth.currentUser || APP.user;
     // Firebase meminta verifikasi ulang password lama sebelum boleh mengganti password
@@ -5994,20 +6041,23 @@ async function changePassword() {
     await user.reauthenticateWithCredential(cred);
     await user.updatePassword(newPw);
     ['pw-old','pw-new','pw-new2'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    btnSelesai('pw-btn', true);
     setMsg('pw-msg', '✅ Password berhasil diganti. Pakai password baru saat login berikutnya. Kalau aplikasi juga terbuka di perangkat lain, perangkat itu mungkin diminta login ulang.', true);
   } catch(e) {
+    btnSelesai('pw-btn', false);
     const code = e && e.code;
     setMsg('pw-msg', (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') ? 'Password lama salah.' : authMsg(e));
   }
-  if (btn) { btn.disabled = false; btn.textContent = 'Simpan Password Baru'; }
 }
 async function sendResetFromSettings() {
   setMsg('reset-msg', '');
+  if (!btnMulai('reset-btn')) return;
   try {
     APP.auth.languageCode = 'id';
     await APP.auth.sendPasswordResetEmail(APP.user.email);
+    btnSelesai('reset-btn', true);
     setMsg('reset-msg', `✅ Link untuk membuat password baru sudah dikirim ke <b>${esc(APP.user.email)}</b>. Cek inbox (dan folder spam).`, true);
-  } catch(e) { setMsg('reset-msg', authMsg(e)); }
+  } catch(e) { btnSelesai('reset-btn', false); setMsg('reset-msg', authMsg(e)); }
 }
 
 function vSetTampilan() {
@@ -6074,7 +6124,7 @@ function vSetting() {
         <button class="btn btn-primary" id="pw-btn" onclick="changePassword()">Simpan Password Baru</button>
       </div>
       <div class="set-sub">
-        Lupa password lama? <button class="link-btn" onclick="sendResetFromSettings()">Kirim link reset ke email</button>
+        Lupa password lama? <button class="link-btn" id="reset-btn" onclick="sendResetFromSettings()">Kirim link reset ke email</button>
         <div id="reset-msg" class="alert" style="display:none;margin-top:8px"></div>
       </div>`
     : `<div style="font-size:13px;color:var(--text2);line-height:1.6">Akun ini masuk dengan <b>Google</b>, jadi tidak memakai password di aplikasi ini. Keamanan login diatur dari akun Google kamu.</div>`}
@@ -6441,6 +6491,64 @@ function mModalPop() {
   APP._mSig = sig;
 }
 
+// ── TOMBOL PROSES (morphing loading button) ──
+// btnMulai(id) saat mulai menunggu jaringan (false kalau tombol itu masih berjalan → abaikan klik kedua),
+// btnSelesai(id, true | 'warn' | false | 'batal') saat selesai. Status dipasang ulang setelah setiap render.
+const BM_KELAS = ['bm-load', 'bm-ok', 'bm-warn', 'bm-err'];
+function btnMulai(id) {
+  const lama = BTN_ST[id];
+  if (lama && lama.st === 'load') return false;
+  if (lama) clearTimeout(lama.t);
+  const b = document.getElementById(id), r = b ? b.getBoundingClientRect() : {width: 0, height: 0};
+  BTN_ST[id] = {st: 'load', w: r.width, h: r.height, c: b ? getComputedStyle(b).color : 'currentColor'};
+  if (b) btnTerapkan(b, true);
+  return true;
+}
+function btnSelesai(id, hasil) {
+  const s = BTN_ST[id];
+  if (!s) return;
+  clearTimeout(s.t);
+  if (hasil === 'batal') return btnPulih(id);
+  s.st = hasil === true ? 'ok' : hasil === 'warn' ? 'warn' : 'err';
+  const b = document.getElementById(id);
+  if (b) btnTerapkan(b, true);
+  s.t = setTimeout(() => btnPulih(id), s.st === 'ok' ? 1000 : 1600);
+}
+function btnPulih(id) {
+  const s = BTN_ST[id];
+  if (!s) return;
+  s.st = 'back';
+  const b = document.getElementById(id);
+  if (b) btnTerapkan(b, true);
+  s.t = setTimeout(() => { delete BTN_ST[id]; const b = document.getElementById(id); if (b) btnBersih(b); }, 380);
+}
+function btnBersih(b) {
+  b.classList.remove('bm', 'bm-k', 'bm-link', 'bm-busy', ...BM_KELAS);
+  ['--bm-w', '--bm-h', '--bm-c'].forEach(v => b.style.removeProperty(v));
+  b.disabled = false;
+  b.removeAttribute('aria-busy');
+  const t = b.querySelector(':scope > .bm-t');
+  if (t) t.replaceWith(...t.childNodes);
+}
+function btnTerapkan(b, anim) {
+  const s = BTN_ST[b.id];
+  if (!s) return;
+  const sibuk = s.st !== 'back';
+  if (b.classList.contains('link-btn')) b.classList.add('bm-link');
+  else {
+    if (!b.querySelector(':scope > .bm-t')) { const t = document.createElement('span'); t.className = 'bm-t'; t.append(...b.childNodes); b.append(t); }
+    b.style.setProperty('--bm-w', s.w + 'px');
+    b.style.setProperty('--bm-h', s.h + 'px');
+    b.style.setProperty('--bm-c', s.c);
+    // lebar 'auto' tidak bisa dianimasikan: kunci dulu ke lebar asli, baru menyusut di frame yang sama
+    if (!b.classList.contains('bm')) { b.classList.add('bm'); if (anim) void b.offsetWidth; }
+    b.classList.toggle('bm-k', sibuk);
+  }
+  BM_KELAS.forEach(k => b.classList.toggle(k, k === 'bm-' + s.st));
+  b.classList.toggle('bm-busy', sibuk);
+  b.disabled = sibuk;
+  if (s.st === 'load') b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
+}
 // Kunci gulir halaman selama ada popup: body dibuat fixed di posisi gulir sekarang, lalu dikembalikan saat popup ditutup
 function kunciGulir() {
   const b = document.body, buka = !!document.querySelector('#root .modal-overlay'), terkunci = b.classList.contains('modal-open');
@@ -6458,6 +6566,7 @@ function kunciGulir() {
 }
 function mAfterRender(o) {
   kunciGulir();
+  for (const id in BTN_ST) { const b = document.getElementById(id); if (b) btnTerapkan(b, false); }
   const rev = mRevealSplash();
   const base = rev >= 0 ? rev : 0;
   const animate = motionOn() && (o.enter || rev >= 0);

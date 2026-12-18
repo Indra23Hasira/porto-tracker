@@ -415,3 +415,46 @@ test('selama popup terbuka halaman di belakang terkunci, dan posisi gulir kembal
   expect(await page.evaluate(() => scrollY)).toBe(300);
   expect(errors).toEqual([]);
 });
+
+test('tombol Update Harga berubah jadi lingkaran berputar, tidak bisa diklik dua kali, lalu ✓ dan kembali', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await keMenu(page, 'saham');
+  await page.evaluate(() => {
+    window.__calls = 0;
+    fetchYahooPrice = async () => { window.__calls++; await new Promise(r => setTimeout(r, 400)); return 5000; };
+  });
+  const btn = page.locator('#btnUpdateHarga');
+  const lebar = (await btn.boundingBox()).width;
+  await btn.click();
+  await expect(btn).toHaveClass(/bm-load/);
+  await expect(btn).toBeDisabled();
+  await page.evaluate(() => updateHargaOtomatis());          // panggilan kedua diabaikan
+  await page.evaluate(() => render());                        // render ulang di tengah proses
+  await expect(page.locator('#btnUpdateHarga')).toHaveClass(/bm-load/);
+  await expect(page.locator('#btnUpdateHarga')).toHaveClass(/bm-ok/, { timeout: 15000 });
+  const kode = await page.evaluate(() => new Set(APP.data.saham.map(s => s.kode.toUpperCase())).size);
+  expect(await page.evaluate(() => window.__calls)).toBe(kode);
+  await expect(page.locator('#btnUpdateHarga')).not.toHaveClass(/\bbm\b/, { timeout: 5000 });
+  await expect(page.locator('#btnUpdateHarga')).toBeEnabled();
+  await expect(page.locator('#btnUpdateHarga')).toHaveText('🔄 Update Harga');
+  expect(Math.abs((await page.locator('#btnUpdateHarga').boundingBox()).width - lebar)).toBeLessThan(1);
+  expect(errors).toEqual([]);
+});
+
+test('tombol Masuk berputar lalu ✕ kalau password salah, pesannya tetap tampil', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto('/');
+  await page.evaluate(() => {
+    APP.auth.signInWithEmailAndPassword = () => new Promise((r, j) => setTimeout(() => j({ code: 'auth/invalid-credential' }), 400));
+  });
+  await page.fill('#login-email', 'tes@contoh.id');
+  await page.fill('#login-pass', 'salahsalah');
+  await page.locator('#btn-masuk').click();
+  await expect(page.locator('#btn-masuk')).toHaveClass(/bm-load/);
+  await expect(page.locator('#btn-masuk')).toHaveClass(/bm-err/, { timeout: 5000 });
+  await expect(page.locator('#login-err')).toContainText('salah');
+  await expect(page.locator('#btn-masuk')).not.toHaveClass(/\bbm\b/, { timeout: 5000 });
+  await expect(page.locator('#btn-masuk')).toHaveText('Masuk');
+  expect(errors).toEqual([]);
+});
