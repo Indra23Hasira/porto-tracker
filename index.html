@@ -871,6 +871,14 @@ td small{font-size:11px}
 .sd-filter .fb-p{white-space:nowrap}
 .sd-mut td:nth-child(3){min-width:180px}
 .bb-sd-hint{font-size:12px;color:var(--text2);margin-top:6px}
+.jl-sd{font-size:12px;color:var(--text2);margin-top:2px;white-space:nowrap}
+.jl-sd .link-btn{font-size:12px}
+.jl-act{white-space:nowrap}
+.jl-act .link-btn+.link-btn{margin-left:10px}
+.sd-jl-lama{border-color:#bfdbfe;background:var(--blue-bg)}
+.sd-jl-lama p{font-size:13px;line-height:1.5;color:var(--text2);margin:4px 0 8px}
+.sd-jl-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border);font-size:13px}
+.sd-jl-row>span:last-child{display:flex;align-items:center;gap:12px}
 .bb-sd-hint .link-btn{font-size:12px}
 .bbc-sd{margin:12px 0 0}
 .bbc-sd .bb-muted{display:block;font-size:12px;margin-top:2px}
@@ -3666,6 +3674,11 @@ function jlUndo(id) {
 }
 const jlTahun = () => [...new Set(jlArr().map(s => (s.tgl || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
 function jlYtd() { const y = String(new Date().getFullYear()); return jlArr().filter(s => (s.tgl || '').slice(0, 4) === y); }
+// keterangan saldo di kolom Uang diterima: akun tujuan + tombol lepas
+function jlSaldoTxt(s) {
+  const a = s.akun && sdCari(s.akun); if (!a) return '';
+  return `<div class="jl-sd">→ saldo ${esc(a.nama)}${APP.privacy ? '' : ` · <button class="link-btn" onclick="sdLinkLepas('${bbAttr(s.id)}')">lepas</button>`}</div>`;
+}
 function vJual() {
   const L = jlArr(), th = jlTahun();
   if (!APP.jualYear || (APP.jualYear !== 'all' && !th.includes(APP.jualYear))) APP.jualYear = th[0] || 'all';
@@ -3691,9 +3704,9 @@ function vJual() {
     <thead><tr><th>Tanggal</th><th>Kode</th><th>Jumlah</th><th>Harga rata-rata</th><th>Harga jual</th><th>Uang diterima</th><th>Untung / rugi</th><th></th></tr></thead>
     <tbody>${vis.length ? vis.map(s => `<tr>
       <td>${esc(bbTgl(s.tgl))}</td><td><b>${esc(s.kode)}</b> <span class="badge ${s.k === 'saham' ? 'badge-blue' : 'badge-green'}" style="font-size:11px">${s.k === 'saham' ? 'BEI' : 'US'}</span></td>
-      <td>${qTxt(s)}</td><td>${pTxt(s, s.avg)}</td><td>${pTxt(s, s.harga)}</td><td>${Rp(s.terima)}</td>
+      <td>${qTxt(s)}</td><td>${pTxt(s, s.avg)}</td><td>${pTxt(s, s.harga)}</td><td>${Rp(s.terima)}${jlSaldoTxt(s)}</td>
       <td class="${Cls(s.untung)}"><b>${s.untung > 0 ? '+' : ''}${Rp(s.untung)}</b>${s.modal > 0 ? ` · ${s.untung >= 0 ? '+' : ''}${F(s.untung / s.modal * 100, 1)}%` : ''}</td>
-      <td>${lastId[s.k + ':' + s.kode] === s.id ? `<button class="link-btn bb-undo" onclick="jlUndo('${bbAttr(s.id)}')" ${APP.privacy ? 'disabled' : ''}>Batal</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="8" class="pos-empty">Tidak ada penjualan di ${lbl}.</td></tr>`}</tbody>
+      <td class="jl-act">${lastId[s.k + ':' + s.kode] === s.id ? `<button class="link-btn bb-undo" onclick="jlUndo('${bbAttr(s.id)}')" ${APP.privacy ? 'disabled' : ''}>Batal</button>` : ''}${!s.akun && sdAkun().length ? `<button class="link-btn" onclick="sdLinkBuka('${bbAttr(s.id)}')" ${APP.privacy ? 'disabled' : ''}>Masukkan ke saldo</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="8" class="pos-empty">Tidak ada penjualan di ${lbl}.</td></tr>`}</tbody>
   </table></div>
   <div class="bb-note">Untung/rugi = uang diterima setelah fee − modal (harga rata-rata). Untuk US dihitung ke Rupiah dengan kurs saat jual. Penjualan bisa dibatalkan selama belum ada penjualan yang lebih baru untuk kode yang sama.</div>`
   : `<div class="donut-container ht-empty"><b>Belum ada penjualan.</b><p>Klik tombol <b>Jual</b> di baris tabel Saham BEI atau US. Untung atau rugi yang terealisasi tercatat di sini dan ikut dihitung di Perkembangan.</p></div>`}`;
@@ -3736,10 +3749,11 @@ function sdTambah(akunId, jenis, jumlah, cur, ket, ref, tgl) {
 function sdHapus(fn) { const S = APP.data.saldo; if (!S) return []; const out = S.mutasi.filter(fn); S.mutasi = S.mutasi.filter(m => !fn(m)); return out; }
 const sdHapusRef = fn => sdHapus(m => !!m.ref && fn(m.ref));
 // pilihan akun di form lain; bawaannya akun untuk kelas k, atau "tidak" kalau belum ada
+// tidak = null → tanpa pilihan "tidak", bawaannya akun pertama kalau kelas k belum punya akun
 function sdPilihan(id, k, tidak) {
   const A = sdAkun(); if (!A.length) return '';
-  const def = sdDefault(k);
-  return `<select id="${id}">${A.map(a => `<option value="${a.id}"${a.id === def ? ' selected' : ''}>${esc(a.nama)} (${sdCurTxt(a)})</option>`).join('')}<option value=""${def ? '' : ' selected'}>${tidak}</option></select>`;
+  const def = sdDefault(k) || (tidak == null ? A[0].id : '');
+  return `<select id="${id}">${A.map(a => `<option value="${a.id}"${a.id === def ? ' selected' : ''}>${esc(a.nama)} (${sdCurTxt(a)})</option>`).join('')}${tidak == null ? '' : `<option value=""${def ? '' : ' selected'}>${tidak}</option>`}</select>`;
 }
 const sdPilih = id => { const el = document.getElementById(id); return el ? el.value : ''; };
 // biaya beli satu baris dari form Tambah, dalam mata uang aslinya
@@ -3795,7 +3809,13 @@ function vSaldo() {
       <td><b>${SD_JENIS[m.jenis] || esc(m.jenis)}</b>${m.ket ? ` <span class="bb-muted">· ${esc(m.ket)}</span>` : ''}</td>
       <td class="r ${m.jumlah < 0 ? 'neg' : 'pos'}">${m.jumlah > 0 ? '+' : ''}${sdFmt(a, m.jumlah)}</td>
       <td class="r bb-muted">${sdFmt(a, jalan[m.id] || 0)}</td><td class="r">${aksi(m)}</td></tr>`; }).join('');
-  return head + `
+  const belum = priv ? [] : sdJualBelum().slice().sort((p, q) => (q.tgl || '').localeCompare(p.tgl || '')).slice(0, 3);
+  const noteJual = belum.length ? `<div class="goal-card sd-jl-lama"><b>Penjualan sebelum saldo dibuat</b>
+    <p>Penjualan ini belum tercatat di riwayat saldo. Kalau saldo awal yang kamu isi sudah termasuk uangnya, centang "sudah termasuk" supaya total saldo tidak dobel.</p>
+    ${belum.map(s => `<div class="sd-jl-row"><span><b>${esc(s.kode)}</b> · ${esc(bbTgl(s.tgl))} · ${Rp(s.terima)}${s.k === 'etf' && s.kurs > 0 ? ` (${Usd(s.terima / s.kurs)})` : ''}</span>
+      <span><button class="btn btn-sm btn-primary" onclick="sdLinkBuka('${bbAttr(s.id)}')">Masukkan ke saldo</button> <button class="link-btn" onclick="sdJualAbaikan('${bbAttr(s.id)}')">Tidak perlu</button></span></div>`).join('')}
+  </div>` : '';
+  return head + noteJual + `
   <div class="metric-grid sd-metrics">
     <div class="metric-card"><div class="metric-label">Total saldo</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">${A.length} akun${adaUsd ? ` · USD × kurs ${F(kurs)}` : ''}</div></div>
     <div class="metric-card"><div class="metric-label">Masuk bulan ini</div><div class="metric-value pos">${Rp(R(masuk))}</div></div>
@@ -3928,6 +3948,95 @@ function sdBatal(mid) {
   APP.flash = '↩︎ Catatan saldo dibatalkan.';
   scheduleSave(); render();
 }
+// ── penjualan lama (dicatat sebelum ada akun saldo) dimasukkan ke saldo belakangan ──
+// Temuan Indra 18 Des 2026: SOXL dijual sebelum menu Saldo ada, lalu saldo awal PLUANG diisi angka yang SUDAH termasuk
+// hasil jual itu. Supaya riwayatnya sama seperti penjualan baru (ada baris "Hasil jual" tertaut ke Riwayat Jual) tanpa
+// saldo jadi dobel, hasil jual dicatat sebagai mutasi 'jual' dan saldo awal akun dikurangi sebesar itu (total tetap).
+// Pengurangan disimpan di mutasi jual: adj = {awal: id mutasi saldo awal, v: jumlah, tgl: tanggal asli saldo awal},
+// supaya "Lepas dari saldo" bisa mengembalikannya persis.
+function sdJualNilai(s, a) {
+  // nilai hasil jual dalam mata uang akun: US ke akun USD pakai kurs saat jual (terima Rp ÷ kurs), selain itu Rupiah
+  if (a.cur === 'USD' && s.k === 'etf' && s.kurs > 0) return +(s.terima / s.kurs).toFixed(2);
+  return a.cur === 'USD' ? +sdKonversi(a, s.terima, 'IDR').toFixed(2) : R(s.terima);
+}
+// saldo awal akun yang bisa dikurangi: dicatat pada/sesudah tanggal jual (berarti angkanya sudah termasuk hasil jual) dan cukup besar
+function sdAwalUntuk(a, s, v) {
+  const aw = sdMutasi().find(m => m.akun === a.id && m.jenis === 'awal');
+  return aw && (aw.tgl || '') >= (s.tgl || '') && aw.jumlah >= v - 1e-9 ? aw : null;
+}
+const sdJualBelum = () => jlArr().filter(s => !s.akun && !s.sdAbaikan && (s.tgl || '') >= bbTgl60());
+function bbTgl60() { const d = new Date(Date.now() - 60 * 864e5); return d.toISOString().slice(0, 10); }
+function sdLinkBuka(id) { if (APP.privacy) return; APP.sdLink = {jual: id}; render(); sdLinkPrev(true); }
+function sdLinkTutup() { APP.sdLink = null; render(); }
+function vSdLink() {
+  const L0 = APP.sdLink, s = L0 && jlArr().find(x => x.id === L0.jual); if (!s) return '';
+  const q = s.k === 'saham' ? `${F(s.q)} lot` : `${String(+(+s.q).toFixed(4)).replace('.', ',')} lembar`;
+  return `<div class="modal-overlay" onclick="if(event.target===this)sdLinkTutup()">
+  <div class="modal-box"><div class="modal-title">Masukkan hasil jual ${esc(s.kode)} ke saldo</div>
+    <div class="bb-muted" style="font-size:13px;margin:-6px 0 12px">Dijual ${esc(bbTgl(s.tgl))} · ${q} · uang diterima ${Rp(s.terima)}${s.k === 'etf' && s.kurs > 0 ? ` (${Usd(s.terima / s.kurs)})` : ''}</div>
+    <div class="form-group"><label>Masuk ke akun</label>${sdPilihan('sdl_akun', s.k, null).replace('<select ', '<select onchange="sdLinkPrev(true)" ')}</div>
+    <label class="ht-chk" id="sdl_awal_w"><input type="checkbox" id="sdl_awal" onchange="sdLinkPrev()"><span>Hasil jual ini <b>sudah termasuk</b> di saldo awal yang saya isi <span id="sdl_awal_t" class="bb-muted"></span></span></label>
+    <div class="ht-prev" id="sdl-prev" style="margin-top:12px"></div>
+    <div id="sdl-err" class="alert alert-red" style="display:none;margin-top:10px"></div>
+    <div class="modal-actions"><button class="btn" onclick="sdLinkTutup()">Batal</button><button class="btn btn-primary" onclick="sdLinkSimpan()">Simpan</button></div>
+  </div></div>`;
+}
+// pratinjau; awal=true → centang "sudah termasuk" diatur ulang sesuai akun yang dipilih
+function sdLinkPrev(awal) {
+  const L0 = APP.sdLink, s = L0 && jlArr().find(x => x.id === L0.jual), el = document.getElementById('sdl-prev'); if (!s || !el) return;
+  const a = sdCari(sdPilih('sdl_akun')), c = document.getElementById('sdl_awal'), t = document.getElementById('sdl_awal_t');
+  if (!a) { el.innerHTML = ''; return; }
+  const v = sdJualNilai(s, a), aw = sdAwalUntuk(a, s, v), saldo = sdSaldo(a.id);
+  c.disabled = !aw;
+  if (awal) c.checked = !!aw;
+  if (!aw) c.checked = false;
+  t.textContent = aw ? `(${sdFmt(a, aw.jumlah)}, ${bbTgl(aw.tgl)}), jadi total saldo tidak berubah` : '— tidak tersedia: akun ini tidak punya saldo awal yang dicatat sesudah penjualan dan cukup besar';
+  el.innerHTML = c.checked
+    ? `<div class="ht-prev-row"><span>Saldo awal ${esc(a.nama)}</span><span>${sdFmt(a, aw.jumlah)} → ${sdFmt(a, aw.jumlah - v)}</span></div>
+       <div class="ht-prev-row"><span>Hasil jual ${esc(s.kode)}</span><span class="pos">+${sdFmt(a, v)}</span></div>
+       <div class="ht-prev-row line"><b>Saldo ${esc(a.nama)}</b><b>${sdFmt(a, saldo)} (tetap)</b></div>`
+    : `<div class="ht-prev-row"><span>Hasil jual ${esc(s.kode)}</span><span class="pos">+${sdFmt(a, v)}</span></div>
+       <div class="ht-prev-row line"><b>Saldo ${esc(a.nama)}</b><b>${sdFmt(a, saldo)} → ${sdFmt(a, saldo + v)}</b></div>`;
+}
+function sdLinkSimpan() {
+  const L0 = APP.sdLink, s = L0 && jlArr().find(x => x.id === L0.jual); if (!s || APP.privacy) return;
+  const a = sdCari(sdPilih('sdl_akun')), err = t => { const e = document.getElementById('sdl-err'); if (e) { e.textContent = t; e.style.display = 'block'; } };
+  if (!a) return err('Pilih akun saldo.');
+  const v = sdJualNilai(s, a), pakaiAwal = !!(document.getElementById('sdl_awal') || {}).checked, aw = pakaiAwal ? sdAwalUntuk(a, s, v) : null;
+  if (pakaiAwal && !aw) return err('Saldo awal akun ini tidak cukup untuk dikurangi. Lepas centang, lalu pakai Cocokkan kalau saldonya jadi lebih besar dari aslinya.');
+  const q = s.k === 'saham' ? `${F(s.q)} lot` : `${String(+(+s.q).toFixed(4)).replace('.', ',')} lembar`;
+  const m = sdTambah(a.id, 'jual', v, a.cur, `${s.kode} ${q}`, {jual: s.id}, s.tgl);
+  if (!m) return err('Uang diterima penjualan ini 0.');
+  if (aw) {
+    m.adj = {awal: aw.id, v: m.jumlah, tgl: aw.tgl || ''};
+    aw.jumlah = a.cur === 'USD' ? +(aw.jumlah - m.jumlah).toFixed(2) : R(aw.jumlah - m.jumlah);
+    // saldo awal = saldo sebelum penjualan, jadi tanggalnya tidak boleh sesudah tanggal jual
+    if ((aw.tgl || '') > (s.tgl || '')) aw.tgl = s.tgl;
+    // mutasi saldo awal berada sebelum mutasi jual di daftar (urutan untuk tanggal yang sama)
+    const M = sdData().mutasi, i = M.indexOf(aw), j = M.indexOf(m);
+    if (i > j) { M.splice(i, 1); M.splice(j, 0, aw); }
+  }
+  s.akun = a.id; delete s.sdAbaikan;
+  APP.sdLink = null;
+  APP.flash = `✅ Hasil jual ${esc(s.kode)} ${sdFmt(a, m.jumlah)} masuk ke riwayat saldo ${esc(a.nama)}.${aw ? ` Saldo awal dikurangi sebesar itu, jadi total saldo tetap ${sdFmt(a, sdSaldo(a.id))}.` : ` Saldo sekarang ${sdFmt(a, sdSaldo(a.id))}.`}`;
+  scheduleSave(); render();
+}
+// lepas penjualan dari saldo tanpa membatalkan penjualannya (mis. salah pilih akun)
+function sdLinkLepas(id) {
+  const s = jlArr().find(x => x.id === id); if (!s || APP.privacy) return;
+  const m = sdMutasi().find(x => x.ref && x.ref.jual === id), a = m && sdCari(m.akun);
+  const aw = m && m.adj ? sdMutasi().find(x => x.id === m.adj.awal) : null;
+  if (!confirm(`Lepas hasil jual ${s.kode} dari saldo${a ? ` ${a.nama}` : ''}? Penjualannya tetap tercatat di Riwayat Jual.${aw ? ` Saldo awal dikembalikan seperti semula, jadi total saldo tidak berubah.` : m ? ` Saldo berkurang ${sdFmt(a, m.jumlah)}.` : ''}`)) return;
+  if (aw) {
+    aw.jumlah = a && a.cur === 'USD' ? +(aw.jumlah + m.adj.v).toFixed(2) : R(aw.jumlah + m.adj.v);
+    if (m.adj.tgl) aw.tgl = m.adj.tgl;
+  }
+  sdHapusRef(r => r.jual === id);
+  delete s.akun;
+  APP.flash = `↩︎ Hasil jual ${esc(s.kode)} dilepas dari saldo.`;
+  scheduleSave(); render();
+}
+function sdJualAbaikan(id) { const s = jlArr().find(x => x.id === id); if (!s || APP.privacy) return; s.sdAbaikan = true; scheduleSave(); render(); }
 // Beli Bulanan: pakai total saldo sebagai dana bulan ini
 function bbPakaiSaldo() { if (APP.privacy) return; const S = bbState(); S.dana = R(sdTotal()); scheduleSave(); render(); }
 
@@ -7047,7 +7156,7 @@ function render() {
   ${vExportModal()}
   ${vEditModal()}
   ${vBbConfirm()}
-  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}${vHtTabung()}${vHbLog()}${vSdForm()}`);
+  ${vHtEdit()}${vHtPay()}${vJualForm()}${vKbEdit()}${vRestore()}${vDdForm()}${vHtTabung()}${vHbLog()}${vSdForm()}${vSdLink()}`);
   const newSb = document.querySelector('.sb-scroll');
   if (newSb) newSb.scrollTop = sbTop;
   if (APP.exportOpen) exportRefresh();
