@@ -754,11 +754,12 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
    bergeser dengan sedikit pantulan, memanjang saat bergerak lalu kembali; ikon menu baru sedikit "pop".
    Semua gaya memakai penanda yang bergeser ini, latar menu aktif sendiri dibuat transparan supaya geserannya terlihat. */
 .sb-ind{background:var(--bg3);background:color-mix(in srgb,var(--ic,var(--blue)) 9%,var(--bg2));box-shadow:0 1px 3px rgba(20,30,60,.06),inset 0 0 0 1px color-mix(in srgb,var(--ic,var(--blue)) 16%,transparent)}
-.motion .sb-ind.anim{transition:transform .52s cubic-bezier(.34,1.32,.44,1),height .3s ease,opacity .2s ease,background-color .35s ease,box-shadow .35s ease}
-.sb-ind.geser{animation:sbGeser .56s cubic-bezier(.3,.7,.3,1) both}
-@keyframes sbGeser{0%{scale:1 1}28%{scale:.95 1.24}60%{scale:1.02 .95}100%{scale:1 1}}
-.sb-scroll:has(.sb-ind.geser) .sb-item.active .sb-ico{animation:sbPop .5s cubic-bezier(.3,1.5,.5,1) .12s both}
-@keyframes sbPop{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.motion .sb-ind.anim{transition:transform .52s cubic-bezier(.3,1.2,.4,1),height .3s ease,opacity .2s ease,background-color .35s ease,box-shadow .35s ease}
+/* revisi Indra 22 Des 2026: pantulan dikurangi — lewat sasaran ±1% jarak (dulu ±3,4%), memanjang tanpa memantul balik */
+.sb-ind.geser{animation:sbGeser .52s cubic-bezier(.33,.8,.4,1) both}
+@keyframes sbGeser{0%{scale:1 1}35%{scale:.985 1.1}100%{scale:1 1}}
+.sb-scroll:has(.sb-ind.geser) .sb-item.active .sb-ico{animation:sbPop .42s cubic-bezier(.3,.9,.4,1) .1s both}
+@keyframes sbPop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
 html[data-ui] .sb-scroll .sb-item.active{background:transparent;box-shadow:none}
 html[data-ui=glass] .sb-ind{border:1px solid rgba(255,255,255,.95);
   background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.58));
@@ -7122,6 +7123,32 @@ function mSetInd(ind, t) {
   if (t.c) ind.style.setProperty('--ic', t.c);
 }
 // efek memanjang saat penanda bergerak; setelah render ulang (sidebar dibuat lagi) animasinya dilanjutkan, bukan diulang
+// lengkung gerak penanda: cubic-bezier(.3,1.2,.4,1) selama 520 ms (harus sama dengan transition .sb-ind.anim di CSS).
+// Ditulis di dalam function (bukan const di luar) supaya aman dipanggil kapan pun.
+function sbDur() { return 520; }
+function sbBezY(t) {
+  const x1 = .3, y1 = 1.2, x2 = .4, y2 = 1, bx = u => 3*(1-u)*(1-u)*u*x1 + 3*(1-u)*u*u*x2 + u*u*u, by = u => 3*(1-u)*(1-u)*u*y1 + 3*(1-u)*u*u*y2 + u*u*u;
+  let lo = 0, hi = 1; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (bx(m) < t) lo = m; else hi = m; }
+  return by((lo + hi) / 2);
+}
+// sidebar dibuat ulang ±150 ms setelah klik: penanda baru melanjutkan sisa lintasan yang sama (easing linear() dari
+// sisa lengkung), jadi tidak ada sentakan atau pantulan kedua. Titik lanjut dihitung dari posisi sebenarnya (bukan
+// dari jam), supaya tetap pas walau gerak pertama sempat tertahan. Tanpa linear(): ease-out biasa untuk sisa jaraknya.
+function sbLanjut(ind, from, to) {
+  const G = APP._geserJalur;
+  if (!G || Math.abs(G.ke - to.y) > 1 || Math.abs(G.ke - G.dari) < 2) return;
+  const p0 = (from.y - G.dari) / (G.ke - G.dari);
+  if (!(p0 >= 0) || p0 >= 0.995) { ind.style.transition = 'transform 220ms cubic-bezier(.2,.7,.3,1), height .3s ease, opacity .2s ease, background-color .35s ease, box-shadow .35s ease'; return; }
+  // waktu t0 di lengkung yang posisinya = p0 (lengkung naik terus sampai sedikit lewat 1)
+  let lo = 0, hi = 0.95; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (sbBezY(m) < p0) lo = m; else hi = m; }
+  const t0 = (lo + hi) / 2, rem = Math.max(120, Math.round(sbDur() * (1 - t0))), r = 1 - p0;
+  let ease = 'cubic-bezier(.2,.7,.3,1)';
+  if (window.CSS && CSS.supports('transition-timing-function', 'linear(0, 1)')) {
+    const pts = []; for (let k = 0; k <= 24; k++) pts.push(((sbBezY(t0 + (1 - t0) * k / 24) - p0) / r).toFixed(4));
+    ease = `linear(${pts.join(', ')})`;
+  }
+  ind.style.transition = `transform ${rem}ms ${ease}, height .3s ease, opacity .2s ease, background-color .35s ease, box-shadow .35s ease`;
+}
 function mGeser(ind) {
   if (!ind || !motionOn()) return;
   const t0 = APP._geserT && Date.now() - APP._geserT < 560 ? APP._geserT : Date.now();
@@ -7130,7 +7157,7 @@ function mGeser(ind) {
   ind.style.animationDelay = `${-(Date.now() - t0)}ms`;
   ind.classList.add('geser');
   clearTimeout(APP._geserTo);
-  APP._geserTo = setTimeout(() => { const i = document.querySelector('.sb-ind'); if (i) { i.classList.remove('geser'); i.style.animationDelay = ''; } APP._geserT = 0; }, 620 - (Date.now() - t0));
+  APP._geserTo = setTimeout(() => { const i = document.querySelector('.sb-ind'); if (i) { i.classList.remove('geser'); i.style.animationDelay = ''; i.style.transition = ''; } APP._geserT = 0; APP._geserJalur = null; }, 620 - (Date.now() - t0));
 }
 function mPlaceInd(from) {
   const ind = document.querySelector('.sb-ind');
@@ -7142,6 +7169,7 @@ function mPlaceInd(from) {
     mSetInd(ind, from);
     ind.classList.add('on');
     void ind.offsetWidth;
+    sbLanjut(ind, from, to);
     ind.classList.add('anim');
     mSetInd(ind, to);
     mGeser(ind);
@@ -7186,6 +7214,7 @@ function mMoveIndTo(id) {
   const dari = mReadInd(), ke = mIndTarget(item);
   ind.classList.add('anim', 'on');
   mSetInd(ind, ke);
+  APP._geserJalur = dari ? {dari: dari.y, ke: ke.y} : null;
   if (dari && Math.abs(dari.y - ke.y) > 1) mGeser(ind);
 }
 
