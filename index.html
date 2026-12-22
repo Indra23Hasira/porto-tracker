@@ -301,6 +301,37 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .btn-jual:disabled{opacity:.45;cursor:not-allowed}
 /* ── dana darurat: pemakaian & isi ulang ── */
 .sp-net td.r{text-align:right;white-space:nowrap}
+/* Rekap Harta per kelompok SPT */
+.sp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sp-chip{font:inherit;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap}
+.sp-chip.on{background:var(--text);border-color:var(--text);color:#fff}
+.sp-rk td:not(:first-child),.sp-rk th:not(:first-child){text-align:right;white-space:nowrap}
+.sp-rk tr.sp-gh td{background:var(--bg3);font-weight:600}
+.sp-rk tr.sp-it td:first-child{padding-left:22px}
+.sp-g{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;padding:2px 9px;border-radius:20px}
+.sp-g-kas{background:#E1F5EE;color:#085041}
+.sp-g-inv{background:#E6F1FB;color:#0C447C}
+.sp-g-lain{background:#FAEEDA;color:#633806}
+.sp-g-dk{background:#EEEDFE;color:#3C3489}
+.sp-gt{font-size:12px;font-weight:400;color:var(--text3);margin-left:8px}
+.sp-usd{display:inline-block;font-size:11px;font-weight:600;color:var(--text2);border:1px solid var(--border2);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.sp-sub{display:inline-block;font-size:11px;font-weight:600;color:var(--text3);margin-left:8px}
+.sp-sub.ht{color:var(--green)}
+@media(max-width:640px){
+  .sp-rk thead{display:none}
+  .sp-rk table{min-width:0!important}
+  .sp-rk tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px;padding:9px 14px;border-bottom:1px solid var(--border)}
+  .sp-rk td{display:block;padding:0!important;border:0!important;background:none!important;text-align:left!important;white-space:normal!important;font-size:12px}
+  .sp-rk tr>td:first-child{grid-column:1/-1;font-size:13px;margin-bottom:3px}
+  .sp-rk tr.sp-it td:first-child{padding-left:0!important}
+  .sp-rk tr.sp-gh,.sp-rk tfoot tr{background:var(--bg3)}
+  .sp-rk tfoot td{font-weight:600}
+  .sp-rk tr.sp-gh td:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
+  .sp-rk td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--text3)}
+  .sp-rk tr.sp-gh td.c-m::before{content:'Modal'}.sp-rk tr.sp-gh td.c-n::before{content:'Nilai'}.sp-rk tr.sp-gh td.c-pl::before{content:'Untung/rugi'}
+  .sp-rk tr.sp-gh td.c-m::before,.sp-rk tr.sp-gh td.c-n::before,.sp-rk tr.sp-gh td.c-pl::before,.sp-rk tfoot td:not(:first-child)::before{display:block;font-size:11px;font-weight:400;color:var(--text3)}
+  .sp-rk tfoot td.c-m::before{content:'Modal'}.sp-rk tfoot td.c-n::before{content:'Nilai'}.sp-rk tfoot td.c-pl::before{content:'Untung/rugi'}
+}
 .sp-net tr.bb-muted td{color:var(--text2)}
 .sp-net td:first-child{white-space:normal}
 .dd-acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -377,6 +408,12 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .set-row b{font-weight:600;text-align:right;word-break:break-all}
 .set-form .form-group{margin-bottom:12px}
 .set-check{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text2);margin:2px 0 14px;cursor:pointer}
+/* batas konsentrasi: label sebaris, satuan % di dalam kotak, keterangan di bawah → kedua kotak sejajar */
+.bt-grid .form-group label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inp-pct{position:relative}
+.inp-pct input{width:100%;padding-right:34px}
+.inp-pct>span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:var(--text3);pointer-events:none}
+.bt-hint{font-size:12px;color:var(--text3);margin-top:5px}
 .set-check input{accent-color:var(--blue)}
 .set-sub{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--text2)}
 .ex-all-row{display:flex;align-items:center;gap:8px;font-size:13px;padding:8px 10px;background:var(--bg3);border-radius:var(--radius);cursor:pointer}
@@ -2476,22 +2513,53 @@ function sptSimpleRow(label, value, colorText) {
   </div>`;
 }
 
+const SPT_GRUP = [
+  {id:'kas',  l:'Kas & setara kas',      t:'tabel 1 SPT'},
+  {id:'inv',  l:'Investasi / sekuritas', t:'tabel 3 SPT'},
+  {id:'lain', l:'Harta lainnya',         t:'tabel 6 SPT'},
+  {id:'dk',   l:'Dana khusus',           t:'isi di SPT sesuai tempat simpannya'},
+];
+function sptFilter(f) { APP.sptF = f; render(); }
+function vSptTabel(rows) {
+  const f = APP.sptF || '', ada = g => rows.some(r => r.g === g);
+  const pakai = r => !f || (f === 'usd' ? !!r.usd : r.g === f);
+  const vis = rows.filter(pakai), sum = (L, k) => L.reduce((a, r) => a + r[k], 0);
+  const plTd = (m, n) => `<td class="c-pl ${Cls(n - m)}" data-l="Untung/rugi">${Rp(R(n - m))}</td>`;
+  const chip = (id, l) => `<button class="sp-chip${f === id ? ' on' : ''}" aria-pressed="${f === id}" onclick="sptFilter('${id}')">${l}</button>`;
+  const chips = [chip('', 'Semua'), ...SPT_GRUP.filter(g => ada(g.id)).map(g => chip(g.id, g.l)), ...(rows.some(r => r.usd) ? [chip('usd', 'USD')] : [])].join('');
+  const body = SPT_GRUP.map(g => {
+    const L = vis.filter(r => r.g === g.id); if (!L.length) return '';
+    return `<tr class="sp-gh"><td><span class="sp-g sp-g-${g.id}">${g.l}</span><span class="sp-gt">${g.t}</span></td><td class="c-m">${Rp(R(sum(L, 'modal')))}</td><td class="c-n">${Rp(R(sum(L, 'nilai')))}</td>${plTd(sum(L, 'modal'), sum(L, 'nilai'))}</tr>`
+      + L.map(r => `<tr class="sp-it"><td class="c-item">${esc(r.item)}${r.usd ? `<span class="sp-usd">${esc(r.usd)}</span>` : ''}${r.sub ? `<span class="sp-sub${r.subHt ? ' ht' : ''}">${esc(r.sub)}</span>` : ''}</td><td class="c-m" data-l="Modal">${Rp(R(r.modal))}</td><td class="c-n" data-l="Nilai">${Rp(R(r.nilai))}</td>${plTd(r.modal, r.nilai)}</tr>`).join('');
+  }).join('');
+  const lbl = !f ? 'TOTAL HARTA (untuk SPT)' : `TOTAL ${(f === 'usd' ? 'harta USD' : SPT_GRUP.find(g => g.id === f).l).toUpperCase()}`;
+  const tM = sum(vis, 'modal'), tN = sum(vis, 'nilai');
+  return `<div class="sp-chips" role="group" aria-label="Saring kelompok harta">${chips}</div>
+  <div class="table-wrap sp-rk"><table>
+    <thead><tr><th>Item</th><th>Modal</th><th>Nilai</th><th>Untung/rugi belum terealisasi</th></tr></thead>
+    <tbody>${body || `<tr><td colspan="4" class="bb-muted">Belum ada harta.</td></tr>`}</tbody>
+    <tfoot><tr class="tr-total"><td>${lbl}</td><td class="c-m">${Rp(R(tM))}</td><td class="c-n">${Rp(R(tN))}</td><td class="c-pl ${Cls(tN - tM)}">${Rp(R(tN - tM))}</td></tr></tfoot>
+  </table></div>
+  <div class="bb-note" style="margin:-8px 0 16px">Kelompok mengikuti tabel harta di Lampiran 1 SPT Coretax. Isi SPT dengan nilai per 31 Desember. Dana khusus (dana darurat & goals) dimasukkan ke tabel SPT sesuai tempat uangnya disimpan, mis. tabungan ke Kas, reksadana ke Investasi.</div>`;
+}
 function vSpt() {
   const ob = APP.data.obligasi||[];
   const tBungaOb = ob.reduce((a,r)=>a+hitungBungaAkrual(r),0);
   const tNominalOb = ob.reduce((a,r)=>a+getNilaiNominal(r),0);
 
+  // Dikelompokkan seperti tabel harta Lampiran 1 SPT Coretax (keputusan Indra 22 Des 2026); dana darurat & goals tetap
+  // kelompok sendiri ("Dana khusus") supaya uang bertujuan tidak tercampur investasi. Hanya tampilan: hitungan lain tidak berubah.
   const rows = [
-    {kat:'HARTA',        item:'Saham BEI (31 Des)',  modal:cSaham().reduce((a,r)=>a+r.m,0),  nilai:tSaham()},
-    {kat:'HARTA ASING',  item:'US / ETF (31 Des)',    modal:cEtf().reduce((a,r)=>a+r.mi,0),   nilai:tEtf()},
-    {kat:'HARTA',        item:'Emas',                 modal:cEmas().reduce((a,r)=>a+r.m,0),   nilai:tEmas()},
-    {kat:'HARTA',        item:'Crypto',               modal:cBtc().reduce((a,r)=>a+r.m,0),    nilai:tBtc()},
-    {kat:'INVESTASI',    item:'Reksadana',            modal:(APP.data.rdana||[]).reduce((a,r)=>a+(r.masuk||0),0), nilai:tRdana()},
-    {kat:'INVESTASI',    item:'Obligasi / SBN',       modal:ob.reduce((a,r)=>a+getModalBeli(r),0), nilai:tNominalOb+tBungaOb},
-    ...sdAkun().map(a => { const v = sdKeRp(a, sdSaldo(a.id)); return {kat: a.cur === 'USD' ? 'KAS ASING' : 'KAS', item: `Saldo ${a.nama}${a.cur === 'USD' ? ` (${Usd(sdSaldo(a.id))})` : ''}`, modal: v, nilai: v}; }),
-    {kat:'DANA DARURAT', item:'Dana Darurat (Cash & RDPU)', modal:(APP.data.dana||[]).reduce((a,r)=>a+r.masuk,0), nilai:tDana()},
-    {kat:'GOALS',        item:'Tujuan Keuangan',      modal:(APP.data.goals||[]).reduce((a,g)=>a+g.terkumpul,0),  nilai:(APP.data.goals||[]).reduce((a,g)=>a+g.terkumpul,0)},
-  ];
+    ...sdAkun().map(a => { const v = sdKeRp(a, sdSaldo(a.id)); return {g:'kas', item:a.nama, usd: a.cur === 'USD' ? Usd(sdSaldo(a.id)) : '', modal:v, nilai:v}; }),
+    {g:'inv', item:'Saham BEI',        modal:cSaham().reduce((a,r)=>a+r.m,0), nilai:tSaham()},
+    {g:'inv', item:'Saham & ETF US',   usd:'USD', modal:cEtf().reduce((a,r)=>a+r.mi,0), nilai:tEtf()},
+    {g:'inv', item:'Reksadana',        modal:(APP.data.rdana||[]).reduce((a,r)=>a+(r.masuk||0),0), nilai:tRdana()},
+    {g:'inv', item:'Obligasi / SBN',   modal:ob.reduce((a,r)=>a+getModalBeli(r),0), nilai:tNominalOb+tBungaOb},
+    {g:'inv', item:'Aset kripto',      modal:cBtc().reduce((a,r)=>a+r.m,0), nilai:tBtc()},
+    {g:'lain', item:'Emas (logam mulia)', modal:cEmas().reduce((a,r)=>a+r.m,0), nilai:tEmas()},
+    ...(APP.data.dana||[]).map(d => ({g:'dk', item:d.item || 'Dana darurat', sub:'dana darurat', modal:+d.masuk||0, nilai:+(d.now||d.masuk)||0})),
+    ...(APP.data.goals||[]).map(g => { const h = goalHutangnya(g); return {g:'dk', item:g.nama, sub: h ? `untuk ${h.nama}` : 'goal', subHt: !!h, modal:+g.terkumpul||0, nilai:+g.terkumpul||0}; }),
+  ].filter(r => Math.abs(r.modal) > 0.5 || Math.abs(r.nilai) > 0.5);
   const tM=rows.reduce((a,r)=>a+r.modal,0), tN=rows.reduce((a,r)=>a+r.nilai,0);
 
   // ── Dashboard Alokasi ──
@@ -2561,11 +2629,7 @@ function vSpt() {
   const gH = goalHutangTotal(), gHNama = htArr().filter(h => htGoalDana(h) > 0).map(h => h.nama).join(', ');
   return `
   <div class="section-title" style="margin-bottom:14px">🏦 Rekap Harta — untuk SPT Tahunan</div>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Kategori</th><th>Item</th><th>Modal (Rp)</th><th>Nilai (Rp)</th><th>P&L Belum Realisasi</th></tr></thead>
-    <tbody>${rows.map(r=>{const pl=r.nilai-r.modal;return`<tr><td><span class="badge badge-blue">${r.kat}</span></td><td>${esc(r.item)}</td><td>${Rp(R(r.modal))}</td><td>${Rp(R(r.nilai))}</td><td class="${Cls(pl)}">${Rp(R(pl))}</td></tr>`;}).join('')}</tbody>
-    <tfoot><tr class="tr-total"><td colspan="2">TOTAL HARTA (untuk SPT)</td><td>${Rp(R(tM))}</td><td>${Rp(R(tN))}</td><td class="${Cls(tN-tM)}">${Rp(R(tN-tM))}</td></tr></tfoot>
-  </table></div>
+  ${vSptTabel(rows)}
   ${htArr().length ? `<div class="section-title" style="margin:6px 0 12px">Daftar Utang</div>
   <div class="table-wrap"><table>
     <thead><tr><th>Nama</th><th>Pemberi pinjaman</th><th>Jenis</th><th>Tahun pinjaman</th><th>Sisa pokok</th></tr></thead>
@@ -4440,9 +4504,9 @@ function vSetBatas() {
   return `<div class="set-card">
     <div class="set-title">Batas peringatan konsentrasi</div>
     <div style="font-size:13px;color:var(--text2);margin:-4px 0 12px;line-height:1.5">Dipakai untuk kartu <b>Perlu perhatian</b> di Dashboard. Hanya saham BEI; ETF US tidak dihitung.</div>
-    <div class="form-grid">
-      <div class="form-group"><label>Maksimal per saham (% total investasi)</label><input type="number" min="1" max="100" step="0.5" value="${B.saham}" onchange="setBatas('saham',this.value)"></div>
-      <div class="form-group"><label>Maksimal per sektor (% saham BEI)</label><input type="number" min="1" max="100" step="0.5" value="${B.sektor}" onchange="setBatas('sektor',this.value)"></div>
+    <div class="form-grid bt-grid">
+      <div class="form-group"><label for="bt_saham">Maksimal per saham</label><div class="inp-pct"><input id="bt_saham" type="number" min="1" max="100" step="0.5" value="${B.saham}" onchange="setBatas('saham',this.value)"><span>%</span></div><div class="bt-hint">dari total investasi</div></div>
+      <div class="form-group"><label for="bt_sektor">Maksimal per sektor</label><div class="inp-pct"><input id="bt_sektor" type="number" min="1" max="100" step="0.5" value="${B.sektor}" onchange="setBatas('sektor',this.value)"><span>%</span></div><div class="bt-hint">dari total saham BEI</div></div>
     </div>
     <label class="set-check"><input type="checkbox" ${B.lewatiBb ? 'checked' : ''} onchange="setBatas('lewatiBb',this.checked)"> Di Beli Bulanan, lewati otomatis saham yang porsinya di atas batas</label>
   </div>`;

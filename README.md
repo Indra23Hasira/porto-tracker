@@ -77,7 +77,7 @@
 ### Laporan & lainnya
 - **📈 Perkembangan**: snapshot bulanan otomatis, grafik nilai vs **modal disetor** (pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru), return *time-weighted*, dan pembanding **IHSG** serta **S&P 500** (dalam Rupiah).
 - **🧾 Jual & Riwayat Jual**: tombol Jual di Saham BEI dan US memakai harga rata-rata, menghitung **untung/rugi terealisasi** setelah fee, dan bisa dibatalkan.
-- **Rekap Harta**: ringkasan modal dan nilai per kelompok harta plus **daftar utang**, membantu saat mengisi SPT tahunan. Angka **investasi bersih** (investasi + saldo + goal untuk utang − utang) sama dengan Dashboard: dana darurat dan goal lain tidak dipakai untuk mengurangi utang.
+- **Rekap Harta**: modal dan nilai harta dikelompokkan seperti tabel harta Lampiran 1 SPT Coretax (Kas & setara kas, Investasi / sekuritas, Harta lainnya) plus kelompok **Dana khusus** (dana darurat dan tiap goal, dengan tanda "untuk <hutang>"), subtotal per kelompok, tanda USD, dan tombol saring; lalu **daftar utang**. Membantu saat mengisi SPT tahunan. Angka **investasi bersih** (investasi + saldo + goal untuk utang − utang) sama dengan Dashboard: dana darurat dan goal lain tidak dipakai untuk mengurangi utang.
 - **Backup & pulihkan** data ke file JSON, dengan pengingat kalau sudah 30 hari belum backup.
 - **Export CSV** per bagian.
 - **Sembunyikan nominal** (mode privasi) untuk dipakai di tempat umum.
