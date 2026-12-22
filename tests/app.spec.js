@@ -738,3 +738,24 @@ test('batas konsentrasi: kedua kotak isian sejajar di laptop', async ({ page }) 
   expect(Math.abs(a.y - b.y)).toBeLessThan(1);
   expect(Math.abs(a.height - b.height)).toBeLessThan(1);
 });
+
+test('halaman masuk: label mengambang naik saat kotak diisi, tombol mata menampilkan password', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.goto('/');
+  const label = page.locator('label[for="login-email"]');
+  await expect(label).toBeVisible();
+  const atas0 = (await label.boundingBox()).y;
+  await page.fill('#login-email', 'tes@contoh.id');
+  await page.locator('#login-pass').focus();
+  await page.waitForTimeout(300);
+  const atas1 = (await label.boundingBox()).y;
+  expect(atas1).toBeLessThan(atas0 - 4);
+  await page.fill('#login-pass', 'rahasia123');
+  await page.locator('.fl-pw .fl-mata').first().click();
+  await expect(page.locator('#login-pass')).toHaveAttribute('type', 'text');
+  await expect(page.locator('.fl-pw .fl-mata').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.fl-pw .fl-mata').first().click();
+  await expect(page.locator('#login-pass')).toHaveAttribute('type', 'password');
+  expect(errors).toEqual([]);
+});
