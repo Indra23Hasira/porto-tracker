@@ -750,6 +750,25 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .motion .sb-ico{transition:background .3s ease,color .3s ease,box-shadow .3s ease,transform .2s ease}
 .motion .sb-item:active .sb-ico{transform:scale(.92)}
 @media(min-width:769px){ .sb-collapsed .sb-ind{left:8px;right:8px} .sb-collapsed .sb-ind::before{left:-8px} }
+/* penanda lebih terasa (permintaan Indra 22 Des 2026): kotak berwarna sesuai menu (Kaca: kotak kaca berkilau) yang
+   bergeser dengan sedikit pantulan, memanjang saat bergerak lalu kembali; ikon menu baru sedikit "pop".
+   Semua gaya memakai penanda yang bergeser ini, latar menu aktif sendiri dibuat transparan supaya geserannya terlihat. */
+.sb-ind{background:var(--bg3);background:color-mix(in srgb,var(--ic,var(--blue)) 9%,var(--bg2));box-shadow:0 1px 3px rgba(20,30,60,.06),inset 0 0 0 1px color-mix(in srgb,var(--ic,var(--blue)) 16%,transparent)}
+.motion .sb-ind.anim{transition:transform .52s cubic-bezier(.34,1.32,.44,1),height .3s ease,opacity .2s ease,background-color .35s ease,box-shadow .35s ease}
+.sb-ind.geser{animation:sbGeser .56s cubic-bezier(.3,.7,.3,1) both}
+@keyframes sbGeser{0%{scale:1 1}28%{scale:.95 1.24}60%{scale:1.02 .95}100%{scale:1 1}}
+.sb-scroll:has(.sb-ind.geser) .sb-item.active .sb-ico{animation:sbPop .5s cubic-bezier(.3,1.5,.5,1) .12s both}
+@keyframes sbPop{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+html[data-ui] .sb-scroll .sb-item.active{background:transparent;box-shadow:none}
+html[data-ui=glass] .sb-ind{border:1px solid rgba(255,255,255,.95);
+  background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.58));
+  background:linear-gradient(135deg,rgba(255,255,255,.95),color-mix(in srgb,var(--ic,var(--blue)) 12%,rgba(255,255,255,.55)));
+  box-shadow:0 10px 26px rgba(40,50,110,.18),0 2px 5px rgba(40,50,110,.08),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.55)}
+html[data-ui=glass] .sb-ind::before{left:-11px}
+html[data-ui=neu] .sb-ind{background:var(--bg);box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl)}
+html[data-ui=clay] .sb-ind{background:#fff;box-shadow:6px 8px 16px rgba(110,90,170,.16),inset -3px -4px 8px rgba(110,90,170,.08),inset 3px 3px 6px #fff}
+html[data-ui=skeuo] .sb-ind{background:rgba(0,0,0,.24);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.1)}
+@media (prefers-reduced-motion:reduce){.sb-ind.geser,.sb-scroll .sb-item .sb-ico{animation:none!important}}
 
 /* label menu saat sidebar diciutkan */
 .sb-tip{position:fixed;z-index:60;transform:translate(0,-50%);background:#111827;color:#fff;font-size:12px;font-weight:500;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s ease,transform .12s ease;box-shadow:0 6px 18px rgba(0,0,0,.18)}
@@ -1635,16 +1654,20 @@ function vSetupBanner() {
 
 // floating label (permintaan Indra 22 Des 2026): label di dalam kotak, naik mengecil saat kotak disentuh / sudah terisi.
 // Tombol mata untuk melihat password yang diketik.
-const FL_MATA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const FL_MATA_TUTUP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-const flMata = id => `<button type="button" class="fl-mata" aria-label="Tampilkan password" aria-pressed="false" onclick="flLihat('${id}', this)">${FL_MATA}</button>`;
+// Sengaja deklarasi function (bukan const): vLogin bisa dipanggil sebelum baris ini dijalankan (mis. SDK Firebase gagal dimuat).
+function flSvgMata(tutup) {
+  return tutup
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+function flMata(id) { return `<button type="button" class="fl-mata" aria-label="Tampilkan password" aria-pressed="false" onclick="flLihat('${id}', this)">${flSvgMata(false)}</button>`; }
 function flLihat(id, b) {
   const i = document.getElementById(id); if (!i) return;
   const lihat = i.type === 'password';
   i.type = lihat ? 'text' : 'password';
   b.setAttribute('aria-pressed', String(lihat));
   b.setAttribute('aria-label', lihat ? 'Sembunyikan password' : 'Tampilkan password');
-  b.innerHTML = lihat ? FL_MATA_TUTUP : FL_MATA;
+  b.innerHTML = flSvgMata(lihat);
 }
 function vLogin() {
   if (!IS_CONFIGURED) {
@@ -7098,6 +7121,17 @@ function mSetInd(ind, t) {
   ind.style.height = t.h + 'px';
   if (t.c) ind.style.setProperty('--ic', t.c);
 }
+// efek memanjang saat penanda bergerak; setelah render ulang (sidebar dibuat lagi) animasinya dilanjutkan, bukan diulang
+function mGeser(ind) {
+  if (!ind || !motionOn()) return;
+  const t0 = APP._geserT && Date.now() - APP._geserT < 560 ? APP._geserT : Date.now();
+  APP._geserT = t0;
+  ind.classList.remove('geser'); void ind.offsetWidth;
+  ind.style.animationDelay = `${-(Date.now() - t0)}ms`;
+  ind.classList.add('geser');
+  clearTimeout(APP._geserTo);
+  APP._geserTo = setTimeout(() => { const i = document.querySelector('.sb-ind'); if (i) { i.classList.remove('geser'); i.style.animationDelay = ''; } APP._geserT = 0; }, 620 - (Date.now() - t0));
+}
 function mPlaceInd(from) {
   const ind = document.querySelector('.sb-ind');
   if (!ind) return;
@@ -7110,6 +7144,7 @@ function mPlaceInd(from) {
     void ind.offsetWidth;
     ind.classList.add('anim');
     mSetInd(ind, to);
+    mGeser(ind);
   } else {
     mSetInd(ind, to);
     ind.classList.add('on');
@@ -7148,8 +7183,10 @@ function mMoveIndTo(id) {
   const ind = document.querySelector('.sb-ind');
   if (!ind) return;
   if (!item) { ind.classList.remove('on'); return; }
+  const dari = mReadInd(), ke = mIndTarget(item);
   ind.classList.add('anim', 'on');
-  mSetInd(ind, mIndTarget(item));
+  mSetInd(ind, ke);
+  if (dari && Math.abs(dari.y - ke.y) > 1) mGeser(ind);
 }
 
 // modal muncul halus hanya saat baru dibuka
