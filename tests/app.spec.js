@@ -788,3 +788,35 @@ test('penanda menu samping bergeser memanjang ke menu baru dan menempel pas di m
   expect(r.ind).toContain('linear-gradient');
   expect(errors).toEqual([]);
 });
+
+test('pindah satu menu: penanda tidak terlempar lewat atau mundur di layar, regangan kecil', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => { setMotion(true); setGaya('glass'); APP.tab = 'dana'; render(); });
+  await page.waitForTimeout(900);
+  for (const [dari, ke] of [['dana', 'hutang'], ['hutang', 'dana']]) {
+    if (dari !== 'dana') { await page.evaluate(d => setTab(d), dari); await page.waitForTimeout(900); }
+    await page.evaluate(() => {
+      window._log = []; const t0 = performance.now();
+      (function f() {
+        const i = document.querySelector('.sb-ind');
+        if (i) { const r = i.getBoundingClientRect(); const sc = getComputedStyle(i).scale; window._log.push([r.top + r.height / 2, sc && sc !== 'none' ? (sc.split(' ')[1] || sc) : '1']); }
+        if (performance.now() - t0 < 800) requestAnimationFrame(f);
+      })();
+    });
+    await page.locator(`.sb-scroll .sb-item[data-tab="${ke}"]`).click();
+    await page.waitForTimeout(950);
+    const h = await page.evaluate(k => {
+      const a = document.querySelector(`.sb-scroll .sb-item[data-tab="${k}"]`).getBoundingClientRect();
+      return { log: window._log, tg: a.top + a.height / 2 };
+    }, ke);
+    const awal = h.log[0][0], arah = Math.sign(h.tg - awal);
+    const lewat = Math.max(...h.log.map(x => arah * (x[0] - h.tg)));
+    const mundur = Math.max(...h.log.map(x => -arah * (x[0] - awal)));
+    expect(lewat).toBeLessThan(3);
+    expect(mundur).toBeLessThan(2);
+    const sy = h.log.map(x => parseFloat(x[1])).filter(v => v > 0);
+    expect(Math.max(...sy)).toBeLessThan(1.05);
+  }
+  expect(errors).toEqual([]);
+});
