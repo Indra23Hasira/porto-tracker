@@ -759,3 +759,32 @@ test('halaman masuk: label mengambang naik saat kotak diisi, tombol mata menampi
   await expect(page.locator('#login-pass')).toHaveAttribute('type', 'password');
   expect(errors).toEqual([]);
 });
+
+test('halaman masuk tetap tampil walau SDK Firebase gagal dimuat (tanpa error)', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', e => errors.push(String(e)));
+  await page.route(/gstatic\.com|firebase/, r => r.abort());
+  await page.goto('/');
+  await expect(page.locator('.login-card')).toBeVisible({ timeout: 10000 });
+  expect(errors).toEqual([]);
+});
+
+test('penanda menu samping bergeser memanjang ke menu baru dan menempel pas di menu aktif', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => { setMotion(true); setGaya('glass'); APP.tab = 'saham'; render(); });
+  await page.waitForTimeout(300);
+  await page.locator('.sb-scroll .sb-item[data-tab="dana"]').click();
+  await expect(page.locator('.sb-ind')).toHaveClass(/geser/);
+  await expect(page.locator('.sb-ind')).not.toHaveClass(/geser/, { timeout: 3000 });
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => {
+    const i = document.querySelector('.sb-ind').getBoundingClientRect(), a = document.querySelector('.sb-scroll .sb-item.active');
+    return { dy: Math.abs(i.top - a.getBoundingClientRect().top), tab: a.dataset.tab, bg: getComputedStyle(a).backgroundColor, ind: getComputedStyle(document.querySelector('.sb-ind')).backgroundImage };
+  });
+  expect(r.tab).toBe('dana');
+  expect(r.dy).toBeLessThan(1);
+  expect(r.bg).toBe('rgba(0, 0, 0, 0)');
+  expect(r.ind).toContain('linear-gradient');
+  expect(errors).toEqual([]);
+});
