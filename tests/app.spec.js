@@ -592,7 +592,7 @@ test('saldo ikut dihitung di Investasi Bersih, Dashboard, Rekap Harta, dan expor
   await keMenu(page, 'dash');
   await expect(page.locator('main')).toContainText('investasi + saldo + goal hutang − hutang');
   await keMenu(page, 'spt');
-  await expect(page.locator('main')).toContainText('Saldo RDN Stockbit');
+  await expect(page.locator('.sp-rk tr', { hasText: 'RDN Stockbit' })).toHaveCount(1);
   await expect(page.locator('main')).toContainText('Saldo sekuritas (uang di RDN / broker)');
   const rows = await page.evaluate(() => EXPORT_SECTIONS.find(s => s.id === 'saldo').rows());
   expect(rows[0]).toEqual(['Akun', 'Mata uang', 'Saldo', 'Saldo (Rp)', 'Otomatis untuk']);
@@ -707,4 +707,34 @@ test('pelunasan KPR bisa diambil dari beberapa goal; Investasi Bersih tetap, bat
   await page.evaluate(() => htUndo('hdemo1'));
   expect(await page.evaluate(() => APP.data.goals.filter(g => g.untuk === 'hdemo1').map(g => g.terkumpul))).toEqual([12500000, 18908688]);
   expect(errors).toEqual([]);
+});
+
+test('Rekap Harta dikelompokkan seperti tabel SPT, dana khusus dirinci per goal, filter dan total tetap sama', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => { APP.tab = 'spt'; render(); });
+  const grup = await page.locator('.sp-rk .sp-g').allTextContents();
+  expect(grup.map(x => x.toLowerCase())).toEqual(['kas & setara kas', 'investasi / sekuritas', 'harta lainnya', 'dana khusus']);
+  // total harta = semua aset + saldo + dana darurat + goals (sama seperti sebelum dikelompokkan)
+  const t = await page.evaluate(() => ({ harap: Rp(Math.round(totInvest() + sdTotal() + tDana() + APP.data.goals.reduce((a, g) => a + (+g.terkumpul || 0), 0))),
+    tampil: document.querySelector('.sp-rk tfoot .c-n').textContent }));
+  expect(t.tampil).toBe(t.harap);
+  await expect(page.locator('.sp-rk tr', { hasText: 'Pelunasan KPR (tabungan bank)' })).toContainText('untuk KPR Rumah');
+  await expect(page.locator('.sp-rk tr', { hasText: 'Aset kripto' })).toHaveCount(1);
+  await page.locator('.sp-chip', { hasText: 'Dana khusus' }).click();
+  await expect(page.locator('.sp-rk .sp-g')).toHaveCount(1);
+  await expect(page.locator('.sp-rk tfoot')).toContainText('TOTAL DANA KHUSUS');
+  await page.locator('.sp-chip', { hasText: 'USD' }).click();
+  await expect(page.locator('.sp-rk tr.sp-it')).toHaveCount(2);
+  await page.locator('.sp-chip', { hasText: 'Semua' }).click();
+  await expect(page.locator('.sp-rk .sp-g')).toHaveCount(4);
+  expect(errors).toEqual([]);
+});
+
+test('batas konsentrasi: kedua kotak isian sejajar di laptop', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await bukaDemo(page);
+  await page.evaluate(() => { APP.tab = 'setting'; render(); });
+  const a = await page.locator('#bt_saham').boundingBox(), b = await page.locator('#bt_sektor').boundingBox();
+  expect(Math.abs(a.y - b.y)).toBeLessThan(1);
+  expect(Math.abs(a.height - b.height)).toBeLessThan(1);
 });
