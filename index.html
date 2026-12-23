@@ -2161,7 +2161,8 @@ function vDiv() {
   const {from, to} = divRange();
   const inRange = d => d.tgl && d.tgl >= from && d.tgl <= to;
   // simpan index asli supaya tombol hapus tetap menghapus baris yang benar
-  const pick = arr => (arr||[]).map((d,i)=>({d,i})).filter(x=>inRange(x.d)).sort((a,b)=>a.d.tgl<b.d.tgl?-1:a.d.tgl>b.d.tgl?1:0);
+  // urutan: terbaru di atas (permintaan Indra 23 Des 2026); tanggal sama → yang terakhir dicatat di atas
+  const pick = arr => (arr||[]).map((d,i)=>({d,i})).filter(x=>inRange(x.d)).sort((a,b)=>(b.d.tgl||'').localeCompare(a.d.tgl||'') || b.i-a.i);
   const bei = pick(APP.data.divBei), etf = pick(APP.data.divEtf);
   const tBei = bei.reduce((a,x)=>a+(+x.d.bruto||0),0);
   const tEtfB = divR2(etf.reduce((a,x)=>a+(+x.d.bruto||0),0)), tEtfP = divR2(etf.reduce((a,x)=>a+(+x.d.pajak||0),0));
@@ -5311,7 +5312,8 @@ function vHbLog() {
   const fq = q => Q(F(Math.abs(q), a === 'saham' ? 0 : a === 'btc' ? 8 : 4)) + sat;
   const fh = h => a === 'etf' ? Usd(h) : APP.privacy ? 'Rp ' + MASK : 'Rp ' + F(h, a === 'saham' ? 2 : 0);
   const fv = e => a === 'etf' ? Usd(Math.abs(e.q) * e.h, 2) : Rp(R(Math.abs(e.q) * e.h * (a === 'saham' ? 100 : 1)));
-  const L = [...x.log].map((e, k) => ({e, k})).sort((p, q) => (p.e.tgl || '').localeCompare(q.e.tgl || '') || p.k - q.k).map(o => o.e);
+  // terbaru di atas, sama seperti daftar catatan lain
+  const L = [...x.log].map((e, k) => ({e, k})).sort((p, q) => (q.e.tgl || '').localeCompare(p.e.tgl || '') || q.k - p.k).map(o => o.e);
   const ket = e => e.jual ? '<span class="neg">Jual</span>' : e.awal ? 'Dicatat manual' : e.bb ? 'Beli Bulanan' : 'Beli';
   const qTot = hbQty(a, x);
   return `<div class="modal-overlay" onclick="if(event.target===this)hbClose()">
