@@ -905,3 +905,30 @@ test('pendapatan dividen Dashboard & export: tahun berjalan saja, BEI penuh, US 
   expect(r.total.slice(2, 5)).toEqual(['59.28', '8.89', '50.39']);
   expect(errors).toEqual([]);
 });
+
+test('catatan terbaru di atas: tabel dividen & riwayat beli, hapus tetap kena baris yang benar', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => {
+    const y = new Date().getFullYear();
+    APP.data.divEtf = [{ tgl: `${y}-01-05`, kode: 'AAA', bruto: 1, pajak: 0.15, tarif: 15 }, { tgl: `${y}-03-05`, kode: 'CCC', bruto: 3, pajak: 0.45, tarif: 15 },
+      { tgl: `${y}-02-05`, kode: 'BBB', bruto: 2, pajak: 0.3, tarif: 15 }, { tgl: `${y}-03-05`, kode: 'DDD', bruto: 4, pajak: 0.6, tarif: 15 }];
+    APP.divFilter = { preset: 'custom', from: `${y}-01-01`, to: `${y}-12-31` };
+    APP.tab = 'div'; render();
+  });
+  const usTbody = page.locator('table:has(th:text("Pajak AS")) tbody');
+  const kode = () => usTbody.locator('tr td:nth-child(2)').allTextContents();
+  expect(await kode()).toEqual(['DDD', 'CCC', 'BBB', 'AAA']);
+  // hapus baris paling atas (DDD) lewat tombolnya
+  await usTbody.locator('tr').first().locator('button').click();
+  expect(await kode()).toEqual(['CCC', 'BBB', 'AAA']);
+  expect(await page.evaluate(() => APP.data.divEtf.map(d => d.kode))).toEqual(['AAA', 'CCC', 'BBB']);
+  // riwayat beli: terbaru di atas
+  const tgl = await page.evaluate(() => {
+    const y = new Date().getFullYear();
+    APP.data.etf[0].log = [{ tgl: `${y}-01-10`, q: 1, h: 10, awal: 1 }, { tgl: `${y}-03-10`, q: 1, h: 12 }, { tgl: `${y}-02-10`, q: 1, h: 11 }];
+    hbOpen('etf', 0);
+    return [...document.querySelectorAll('.hb-log tbody tr td:first-child')].map(td => td.textContent);
+  });
+  expect(tgl).toEqual(await page.evaluate(() => { const y = new Date().getFullYear(); return [`${y}-03-10`, `${y}-02-10`, `${y}-01-10`].map(tglID); }));
+  expect(errors).toEqual([]);
+});
