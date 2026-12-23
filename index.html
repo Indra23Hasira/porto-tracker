@@ -416,6 +416,12 @@ td.kode-cell{padding-left:6px;padding-right:4px}
   .rb-right{grid-area:r;flex-direction:row;align-items:center;justify-content:space-between;white-space:normal}
 }
 .alert-green{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0}
+.dv-pct{font-size:11px;color:var(--text3);margin-left:6px}
+.dv-rapi{background:#eff6ff;border:1px solid #bfdbfe;color:var(--text);line-height:1.5}
+.dv-rapi-t{font-weight:600;margin-bottom:4px;color:var(--blue)}
+.dv-rapi ul{margin:0 0 10px;padding-left:18px}
+.dv-rapi li{margin:2px 0}
+.dv-prev{margin:0 0 10px}
 .link-btn{border:none;background:none;padding:0;color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .set-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:16px 18px;margin-bottom:14px;max-width:560px}
 .set-title{font-size:14px;font-weight:600;margin-bottom:12px}
@@ -1366,6 +1372,7 @@ if (IS_CONFIGURED) {
       if (user) {
         APP.user = user;
         APP.data = await loadFromFirestore(user.uid);
+        if (divRapikan(APP.data)) scheduleSave();
       } else {
         APP.user = null;
         APP.data = null;
@@ -1634,8 +1641,19 @@ const tObligasi = () => (APP.data.obligasi||[]).reduce((a,r) => {
   const bunga = hitungBungaAkrual(r);
   return a + getNilaiNominal(r) + bunga;
 }, 0);
-const tDivBei= () => (APP.data.divBei||[]).reduce((a,r)=>a+r.bruto, 0);
-const tDivEtf= () => (APP.data.divEtf||[]).reduce((a,r)=>a+r.bruto*(APP.data.kurs||17800), 0);
+// ── Dividen (PR #28, 23 Des 2026) ──
+// BEI: broker tidak memotong pajak untuk orang pribadi (PPh final 10% hanya disetor sendiri kalau dividennya tidak
+// diinvestasikan kembali di Indonesia), jadi uang yang masuk RDN = dividen penuh. Field `bruto` = uang yang diterima.
+// US: broker memotong pajak AS (P3B Indonesia–AS 15%). Baris menyimpan `bruto` dan `pajak` dalam USD; net = bruto − pajak.
+function divR2(x) { return Math.round((+x || 0) * 100) / 100; }
+function divUsNet(r) { return divR2((+r.bruto || 0) - (+r.pajak || 0)); }
+// tarif pajak AS yang dipakai saat mencatat (disimpan, mis. 15) — dari bruto & pajak bisa meleset karena pembulatan sen
+function divUsPct(r) { return r.tarif != null ? +r.tarif / 100 : +r.bruto > 0 ? (+r.pajak || 0) / +r.bruto : 0; }
+function divUsTarifTxt(r) { const t = divUsPct(r) * 100; return F(t, Math.abs(t - Math.round(t)) < 0.05 ? 0 : 1) + '%'; }
+function divTahunIni(r) { return (r.tgl || '').slice(0, 4) === String(new Date().getFullYear()); }
+// Pendapatan dividen tahun berjalan (sejak 1 Januari) = uang yang diterima: BEI penuh, US net setelah pajak AS
+const tDivBei= () => (APP.data.divBei||[]).filter(divTahunIni).reduce((a,r)=>a+(+r.bruto||0), 0);
+const tDivEtf= () => (APP.data.divEtf||[]).filter(divTahunIni).reduce((a,r)=>a+divUsNet(r)*(APP.data.kurs||17800), 0);
 
 // ── VIEWS ─────────────────────────────────────────────────
 function vSetupBanner() {
@@ -1870,7 +1888,7 @@ function vDash() {
       const dt = new Date(d.tgl);
       if (dt.getFullYear() !== year) return;
       const m = dt.getMonth();
-      map[m] += (d[amtKey]||0) * (multiply||1);
+      map[m] += (typeof amtKey === 'function' ? amtKey(d) : (d[amtKey]||0)) * (multiply||1);
     });
     return map;
   }
@@ -1901,8 +1919,8 @@ function vDash() {
   </div>
   <div class="dash-head"><span class="dash-h">Pendapatan ${new Date().getFullYear()}</span><span class="dash-hs">sejak 1 Januari</span></div>
   <div class="metric-grid dash-metrics mg-rows">
-    <div class="metric-card"><div class="metric-label">Dividen BEI</div><div class="metric-value pos">${Rp(R(tDivBei()))}</div></div>
-    <div class="metric-card"><div class="metric-label">Dividen US</div><div class="metric-value pos">${Rp(R(tDivEtf()))}</div></div>
+    <div class="metric-card"><div class="metric-label">Dividen BEI</div><div class="metric-value pos">${Rp(R(tDivBei()))}</div><div class="metric-sub">masuk penuh</div></div>
+    <div class="metric-card"><div class="metric-label">Dividen US</div><div class="metric-value pos">${Rp(R(tDivEtf()))}</div><div class="metric-sub">net setelah pajak AS</div></div>
     ${jlY.length ? `<div class="metric-card"><div class="metric-label">Untung Jual</div><div class="metric-value ${Cls(jlU)}">${jlU>0?'+':''}${Rp(R(jlU))}</div><div class="metric-sub">${jlY.length} penjualan</div></div>` : ''}
   </div>
   ${duo.length ? `<div class="dash-duo">${duo.join('')}</div>` : ''}
@@ -1926,7 +1944,7 @@ function vDash() {
     <div class="al-note">P&amp;L belum terealisasi (nilai kini − modal), dividen tidak dihitung · Modal total ${Rp(R(totModal))}</div>
   </div>
   ${vTargetAlokasi(tot, ts, te, tem, tb)}
-  ${vDivDash(monthlyDiv(APP.data.divBei, 'bruto', 1, yr), monthlyDiv(APP.data.divEtf, 'bruto', APP.data.kurs||17800, yr), yr)}
+  ${vDivDash(monthlyDiv(APP.data.divBei, d => +d.bruto || 0, 1, yr), monthlyDiv(APP.data.divEtf, divUsNet, APP.data.kurs||17800, yr), yr)}
   ${holdRows.length ? `<details class="donut-container dash-hold" ${APP.dashHoldOpen ? 'open' : ''} ontoggle="APP.dashHoldOpen=this.open">
     <summary><span class="donut-title">Holding bertanda Hold</span><span class="bb-muted bb-small">${holdRows.length} kode teratas · klik untuk lihat</span></summary>
     <div class="table-wrap" style="margin:12px 0 8px"><table>
@@ -1953,7 +1971,7 @@ function vDivDash(bei, us, yr) {
   const grid = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(max * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(max * f).toFixed(1)}" stroke="${f ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(max * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : f ? (max * f >= 1e6 ? F(max * f / 1e6, 1) + ' jt' : F(max * f / 1e3, 0) + ' rb') : '0'}</text>`).join('');
   return `<div class="donut-container dash-div">
     <div class="donut-title" style="display:flex;align-items:center;gap:8px">Dividen ${yr} per bulan<span class="ht-gap"></span><button class="link-btn" onclick="setTab('div')">Lihat Dividen →</button></div>
-    <div class="kb-head"><span class="kb-key"><i style="background:#185FA5"></i>BEI <b>${Rp(R(tB))}</b></span><span class="kb-key"><i style="background:#F59E0B"></i>US <b>${Rp(R(tU))}</b></span><span class="bb-muted bb-small">bruto, US dalam Rupiah</span></div>
+    <div class="kb-head"><span class="kb-key"><i style="background:#185FA5"></i>BEI <b>${Rp(R(tB))}</b></span><span class="kb-key"><i style="background:#F59E0B"></i>US <b>${Rp(R(tU))}</b></span><span class="bb-muted bb-small">uang diterima · US net setelah pajak AS, dalam Rupiah</span></div>
     <svg class="ht-chart" role="img" aria-label="Dividen ${yr} per bulan: BEI ${APP.privacy ? '' : Rp(R(tB))}, US ${APP.privacy ? '' : Rp(R(tU))}" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
   </div>`;
 }
@@ -2145,12 +2163,14 @@ function vDiv() {
   // simpan index asli supaya tombol hapus tetap menghapus baris yang benar
   const pick = arr => (arr||[]).map((d,i)=>({d,i})).filter(x=>inRange(x.d)).sort((a,b)=>a.d.tgl<b.d.tgl?-1:a.d.tgl>b.d.tgl?1:0);
   const bei = pick(APP.data.divBei), etf = pick(APP.data.divEtf);
-  const tBei = bei.reduce((a,x)=>a+(x.d.bruto||0),0);
-  const tEtfUsd = etf.reduce((a,x)=>a+(x.d.bruto||0),0), tEtf = tEtfUsd*k;
+  const tBei = bei.reduce((a,x)=>a+(+x.d.bruto||0),0);
+  const tEtfB = divR2(etf.reduce((a,x)=>a+(+x.d.bruto||0),0)), tEtfP = divR2(etf.reduce((a,x)=>a+(+x.d.pajak||0),0));
+  const tEtfN = divR2(etf.reduce((a,x)=>a+divUsNet(x.d),0)), tEtf = tEtfN*k;
   const periode = `${fmtTglPendek(from)} – ${fmtTglPendek(to)}`;
   const P = APP.divFilter.preset;
   const empty = cols => `<tr><td colspan="${cols}" style="text-align:center;color:var(--text3);padding:22px">Tidak ada dividen pada periode ini</td></tr>`;
   return `
+  ${vDivRapi(false)}
   ${vDivProyeksi()}
   <div class="filter-bar">
     <div class="fb-left">
@@ -2169,21 +2189,23 @@ function vDiv() {
     </div>
   </div>
   <div class="metric-grid" style="grid-template-columns:repeat(2,1fr);margin-bottom:16px">
-    <div class="metric-card"><div class="metric-label">Dividen BEI</div><div class="metric-value pos">${Rp(R(tBei))}</div><div class="metric-sub">bruto · ${periode}</div></div>
-    <div class="metric-card"><div class="metric-label">Dividen US</div><div class="metric-value pos">${Rp(R(tEtf))}</div><div class="metric-sub">dalam IDR · ${periode}</div></div>
+    <div class="metric-card"><div class="metric-label">Dividen BEI</div><div class="metric-value pos">${Rp(R(tBei))}</div><div class="metric-sub">masuk penuh · ${periode}</div></div>
+    <div class="metric-card"><div class="metric-label">Dividen US</div><div class="metric-value pos">${Rp(R(tEtf))}</div><div class="metric-sub">net ${Usd(tEtfN,2)} setelah pajak AS · ${periode}</div></div>
   </div>
   <div class="section-header"><span class="section-title">Dividen BEI <span class="fb-count">${bei.length} transaksi</span></span><button class="btn btn-success btn-sm" onclick="openModal('divBei')">+ Tambah</button></div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Tanggal</th><th>Saham</th><th>Bruto</th><th>Pajak 10%</th><th>Bersih</th><th>Keterangan</th><th></th></tr></thead>
-    <tbody>${bei.length ? bei.map(({d,i})=>`<tr><td class="td-tgl">${tglID(d.tgl)}</td><td><b>${esc(d.saham)}</b></td><td>${Rp(d.bruto)}</td><td>${Rp(R(d.bruto*.1))}</td><td>${Rp(R(d.bruto*.9))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divBei',${i})">🗑</button></td></tr>`).join('') : empty(7)}</tbody>
-    <tfoot><tr class="tr-total"><td colspan="2">TOTAL</td><td>${Rp(R(tBei))}</td><td>${Rp(R(tBei*.1))}</td><td>${Rp(R(tBei*.9))}</td><td colspan="2"></td></tr></tfoot>
+    <thead><tr><th>Tanggal</th><th>Saham</th><th>Dividen diterima</th><th>Keterangan</th><th></th></tr></thead>
+    <tbody>${bei.length ? bei.map(({d,i})=>`<tr><td class="td-tgl">${tglID(d.tgl)}</td><td><b>${esc(d.saham)}</b></td><td>${Rp(d.bruto)}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divBei',${i})">🗑</button></td></tr>`).join('') : empty(5)}</tbody>
+    <tfoot><tr class="tr-total"><td colspan="2">TOTAL</td><td>${Rp(R(tBei))}</td><td colspan="2"></td></tr></tfoot>
   </table></div>
+  <div class="bb-note">Dividen BEI masuk penuh ke RDN; broker tidak memotong pajak. PPh final 10% hanya disetor sendiri kalau dividennya tidak diinvestasikan kembali di Indonesia.</div>
   <div class="section-header" style="margin-top:16px"><span class="section-title">Dividen US <span class="fb-count">${etf.length} transaksi</span></span><button class="btn btn-success btn-sm" onclick="openModal('divEtf')">+ Tambah</button></div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Tanggal</th><th>ETF</th><th>Bruto USD</th><th>Bruto IDR</th><th>Pajak 30%</th><th>Bersih IDR</th><th>Keterangan</th><th></th></tr></thead>
-    <tbody>${etf.length ? etf.map(({d,i})=>`<tr><td class="td-tgl">${tglID(d.tgl)}</td><td><b>${esc(d.kode)}</b></td><td>${Usd(d.bruto,2)}</td><td>${Rp(R(d.bruto*k))}</td><td>${Rp(R(d.bruto*k*.3))}</td><td>${Rp(R(d.bruto*k*.7))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divEtf',${i})">🗑</button></td></tr>`).join('') : empty(8)}</tbody>
-    <tfoot><tr class="tr-total"><td colspan="2">TOTAL</td><td>${Usd(tEtfUsd,2)}</td><td>${Rp(R(tEtf))}</td><td>${Rp(R(tEtf*.3))}</td><td>${Rp(R(tEtf*.7))}</td><td colspan="2"></td></tr></tfoot>
-  </table></div>`;
+    <thead><tr><th>Tanggal</th><th>ETF</th><th>Bruto USD</th><th>Pajak AS</th><th>Net USD</th><th>Net IDR</th><th>Keterangan</th><th></th></tr></thead>
+    <tbody>${etf.length ? etf.map(({d,i})=>`<tr><td class="td-tgl">${tglID(d.tgl)}</td><td><b>${esc(d.kode)}</b></td><td>${Usd(d.bruto,2)}</td><td>${Usd(+d.pajak||0,2)}${+d.bruto > 0 ? `<span class="dv-pct">${divUsTarifTxt(d)}</span>` : ''}</td><td><b>${Usd(divUsNet(d),2)}</b></td><td>${Rp(R(divUsNet(d)*k))}</td><td>${esc(d.ket||'')}</td><td><button class="btn btn-icon" onclick="del('divEtf',${i})">🗑</button></td></tr>`).join('') : empty(8)}</tbody>
+    <tfoot><tr class="tr-total"><td colspan="2">TOTAL</td><td>${Usd(tEtfB,2)}</td><td>${Usd(tEtfP,2)}</td><td>${Usd(tEtfN,2)}</td><td>${Rp(R(tEtf))}</td><td colspan="2"></td></tr></tfoot>
+  </table></div>
+  <div class="bb-note">Pajak AS dipotong broker sebelum dividen masuk (P3B Indonesia–AS: 15%). Net = yang masuk ke saldo broker. Net IDR memakai kurs aplikasi sekarang.</div>`;
 }
 
 // ── ATURAN DANA DARURAT ──────────────────────────────────
@@ -3924,7 +3946,8 @@ function sdBiayaBaris(k, r) {
   if (k === 'obligasi') return {v: getModalBeli(r), cur: 'IDR', n: r.nama};
   return {v: 0, cur: 'IDR', n: ''};
 }
-const SD_DIV = {divBei: {k: 'saham', cur: 'IDR', net: .9, kode: 'saham'}, divEtf: {k: 'etf', cur: 'USD', net: .7, kode: 'kode'}};
+// uang dividen yang masuk saldo: BEI penuh (Rp), US net setelah pajak AS (USD)
+const SD_DIV = {divBei: {k: 'saham', cur: 'IDR', kode: 'saham', ket: '', masuk: r => +r.bruto || 0}, divEtf: {k: 'etf', cur: 'USD', kode: 'kode', ket: ' (net)', masuk: r => divUsNet(r)}};
 
 // ── tampilan menu Saldo ──
 function vSaldo() {
@@ -3973,7 +3996,7 @@ function vSaldo() {
     ${belum.map(s => `<div class="sd-jl-row"><span><b>${esc(s.kode)}</b> · ${esc(bbTgl(s.tgl))} · ${Rp(s.terima)}${s.k === 'etf' && s.kurs > 0 ? ` (${Usd(s.terima / s.kurs)})` : ''}</span>
       <span><button class="btn btn-sm btn-primary" onclick="sdLinkBuka('${bbAttr(s.id)}')">Masukkan ke saldo</button> <button class="link-btn" onclick="sdJualAbaikan('${bbAttr(s.id)}')">Tidak perlu</button></span></div>`).join('')}
   </div>` : '';
-  return head + noteJual + `
+  return head + vDivRapi(true) + noteJual + `
   <div class="metric-grid sd-metrics">
     <div class="metric-card"><div class="metric-label">Total saldo</div><div class="metric-value">${Rp(R(tot))}</div><div class="metric-sub">${A.length} akun${adaUsd ? ` · USD × kurs ${F(kurs)}` : ''}</div></div>
     <div class="metric-card"><div class="metric-label">Masuk bulan ini</div><div class="metric-value pos">${Rp(R(masuk))}</div></div>
@@ -4238,8 +4261,8 @@ function kbSeries() {
   else if (!ex.manual) Object.assign(ex, live, {live: true});
   S.sort((a, b) => a.bln < b.bln ? -1 : 1);
   const kurs = APP.data.kurs || 17800, divM = {}, jlM = {};
-  (APP.data.divBei || []).forEach(d => { const k = (d.tgl || '').slice(0, 7); divM[k] = (divM[k] || 0) + (+d.bruto || 0) * 0.9; });
-  (APP.data.divEtf || []).forEach(d => { const k = (d.tgl || '').slice(0, 7); divM[k] = (divM[k] || 0) + (+d.bruto || 0) * kurs * 0.7; });
+  (APP.data.divBei || []).forEach(d => { const k = (d.tgl || '').slice(0, 7); divM[k] = (divM[k] || 0) + (+d.bruto || 0); });
+  (APP.data.divEtf || []).forEach(d => { const k = (d.tgl || '').slice(0, 7); divM[k] = (divM[k] || 0) + divUsNet(d) * kurs; });
   jlArr().forEach(s => { const k = (s.tgl || '').slice(0, 7); jlM[k] = (jlM[k] || 0) + (+s.untung || 0); });
   let setor = 0;
   return S.map((s, i) => {
@@ -4370,7 +4393,7 @@ function kbTabel(ser) {
       <td>${Rp(R(s.nilai))}</td><td>${Rp(R(s.modal))}</td><td class="${Cls(s.ret)}">${s.ret == null ? '–' : pctS(s.ret)}</td>
       <td>${s.live ? '' : `<div class="row-actions"><button class="btn btn-icon-edit" title="Ubah" onclick="kbOpenEdit('${s.bln}')">✏️</button><button class="btn btn-icon" title="Hapus" onclick="kbDel('${s.bln}')">🗑</button></div>`}</td></tr>`).join('')}</tbody>
   </table></div>
-  <div class="bb-note">Setoran bersih = perubahan modal − dividen − untung jual, jadi pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru. Dividen dihitung bersih setelah pajak (BEI 10%, US 30%, sama seperti di tab Dividen).${sdAkun().length ? ' Saldo sekuritas ikut dihitung sebagai modal: setor ke saldo = uang baru, sedangkan beli aset dari saldo dan hasil jual yang tetap di saldo bukan uang baru maupun uang keluar.' : ''}</div>`;
+  <div class="bb-note">Setoran bersih = perubahan modal − dividen − untung jual, jadi pembelian dari dividen atau hasil jual tidak dihitung sebagai uang baru. Dividen dihitung sebesar uang yang diterima (BEI penuh, US net setelah pajak AS), sama seperti di tab Dividen.${sdAkun().length ? ' Saldo sekuritas ikut dihitung sebagai modal: setor ke saldo = uang baru, sedangkan beli aset dari saldo dan hasil jual yang tetap di saldo bukan uang baru maupun uang keluar.' : ''}</div>`;
 }
 function kbOpenEdit(bln) { APP.kbEdit = {bln: bln || null}; render(); }
 function kbCloseEdit() { APP.kbEdit = null; render(); }
@@ -4497,7 +4520,7 @@ function vDivProyeksi() {
         <td>${o.src === 'bei' ? Q(F(o.lb)) + ' lembar' : Q(F(o.lb, 4)) + ' lembar'}</td><td>${o.src === 'bei' ? Rp(R(o.mps)) : Usd(o.mps)}</td><td>${o.src === 'bei' ? Rp(R(o.dps)) : Usd(o.dps)}</td>
         <td>${Rp(R(o.rp))}</td><td><b class="${o.yoc >= .05 ? 'pos' : ''}">${pctF(o.yoc)}</b></td><td>${pctF(o.yk)}</td></tr>`).join('')}</tbody>
     </table></div>
-    <div class="bb-note">Perkiraan memakai dividen bruto 12 bulan terakhir di bulan yang sama; kalau saat mencatat dividen kamu isi jumlah lembar saat itu, nilainya disesuaikan ke jumlah yang dipegang sekarang. Ini perkiraan, bukan kepastian. Dividen tetap tidak ikut dihitung ke total portofolio.</div>
+    <div class="bb-note">Perkiraan memakai dividen bruto 12 bulan terakhir (US sebelum dipotong pajak AS) di bulan yang sama; kalau saat mencatat dividen kamu isi jumlah lembar saat itu, nilainya disesuaikan ke jumlah yang dipegang sekarang. Ini perkiraan, bukan kepastian. Dividen tetap tidak ikut dihitung ke total portofolio.</div>
   </div>`;
 }
 
@@ -4625,6 +4648,7 @@ function bkTerapkan() {
   bkUnduhFile('sebelum-pulihkan');
   const clean = JSON.parse(JSON.stringify(X.data));
   APP.data = {...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...clean};
+  divRapikan(APP.data);
   APP.restore = null;
   APP.flash = '✅ Data dipulihkan dari backup. Data sebelumnya sudah diunduh sebagai file cadangan.';
   scheduleSave(); render();
@@ -4840,13 +4864,70 @@ const MODAL_DEF = {
   btc:    {t:'Tambah Crypto', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'jenis',l:'Jenis Crypto',type:'text',ph:'BTC / ETH / USDT / dll'},{id:'jumlah',l:'Jumlah',type:'number',step:'0.00000001'},{id:'beli',l:'Harga Beli (Rp)',type:'number'},{id:'now',l:'Harga Kini (Rp)',type:'number'},{id:'ket',l:'Keterangan',type:'text'}]},
   rdana:  {t:'Tambah Reksadana', f:[{id:'item',l:'Nama Reksadana',type:'text',ph:'RDPU Majoris / RDPU TRIM...'},{id:'masuk',l:'Modal Masuk',type:'number'},{id:'now',l:'Nilai Sekarang',type:'number'}]},
   obligasi:{t:'Tambah Obligasi/SBN', f:[{id:'tgl',l:'Tanggal Beli',type:'date'},{id:'nama',l:'Nama/Seri',type:'text',ph:'FR0100 / ORI025 / SBR013'},{id:'jenis',l:'Jenis',type:'text',ph:'FR / ORI / SBR / SR / SUN'},{id:'unit',l:'Jumlah Unit (1 unit = Rp 1 juta)',type:'number',ph:'10'},{id:'hargaPct',l:'Harga Beli (%)',type:'number',step:'0.01',ph:'98.30 atau 100'},{id:'kupon',l:'Kupon/Tahun (%)',type:'number',step:'0.01',ph:'6.5'},{id:'jatuhTempo',l:'Jatuh Tempo',type:'date'}]},
-  divBei: {t:'Tambah Dividen BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'saham',l:'Kode Saham',type:'text'},{id:'bruto',l:'Dividen Bruto (Rp)',type:'number'},{id:'lembar',l:'Jumlah lembar saat itu (opsional)',type:'number',ph:'untuk perkiraan dividen'},{id:'ket',l:'Keterangan',type:'text'}]},
-  divEtf: {t:'Tambah Dividen US', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode ETF',type:'text'},{id:'bruto',l:'Bruto (USD)',type:'number',step:'0.01'},{id:'unit',l:'Jumlah unit saat itu (opsional)',type:'number',step:'0.0001',ph:'untuk perkiraan dividen'},{id:'ket',l:'Keterangan',type:'text'}]},
+  divBei: {t:'Tambah Dividen BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'saham',l:'Kode Saham',type:'text'},{id:'bruto',l:'Dividen diterima (Rp)',type:'number'},{id:'lembar',l:'Jumlah lembar saat itu (opsional)',type:'number',ph:'untuk perkiraan dividen'},{id:'ket',l:'Keterangan',type:'text'}]},
+  divEtf: {t:'Tambah Dividen US', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode ETF',type:'text'},{id:'net',l:'Net diterima (USD)',type:'number',step:'0.01',on:"divUsForm('net')",ph:'Net Dividen di aplikasi broker'},{id:'ppct',l:'Pajak AS (%)',type:'number',step:'0.01',val:15,on:"divUsForm('pct')"},{id:'bruto',l:'Total dividen / bruto (USD)',type:'number',step:'0.01',on:"divUsForm('bruto')",ph:'otomatis dari net'},{id:'unit',l:'Jumlah unit saat itu (opsional)',type:'number',step:'0.0001',ph:'untuk perkiraan dividen'},{id:'ket',l:'Keterangan',type:'text'}]},
   dana:   {t:'Tambah Dana Darurat', f:[{id:'item',l:'Nama Instrumen',type:'text',ph:'RDPU Majoris...'},{id:'jenis',l:'Jenis',type:'select',opts:DANA_JENIS_OPTS},{id:'masuk',l:'Modal Masuk',type:'number'},{id:'now',l:'Nilai Sekarang',type:'number'}]},
   goals:  {t:'Tambah Goal', f:[{id:'nama',l:'Nama Tujuan',type:'text'},{id:'target',l:'Target Dana',type:'number'},{id:'deadline',l:'Deadline (Tahun)',type:'text',ph:'2028'},{id:'terkumpul',l:'Dana Terkumpul',type:'number'}]},
 };
 
-function openModal(type) { APP.modal=type; render(); }
+function openModal(type) { APP.modal=type; if (type === 'divEtf') APP.divSrc = 'net'; render(); }
+// form Dividen US: isi net seperti di aplikasi broker (mis. "Net Dividen" di Pluang), bruto & pajak dihitung dari tarif pajak AS.
+// Kotak yang terakhir diketik (net atau bruto) jadi patokan; mengubah tarif menghitung ulang kotak satunya.
+const DIV_US_TIP = 'Isi net diterima seperti di aplikasi broker (mis. Net Dividen di Pluang); bruto dan pajaknya dihitung otomatis.';
+// Perapian sekali (23 Des 2026, permintaan Indra). Dulu kolom "Bruto (USD)" dividen US diisi angka NET dari broker,
+// lalu aplikasi memotong 30% lagi; dividen BEI dipotong 10% padahal masuk RDN penuh. Data lama (divVer < 2):
+//  • baris US tanpa field pajak → angka lama = net; bruto = net ÷ 0,85 (pajak AS 15%), pajak = bruto − net
+//  • mutasi saldo dividen yang tertaut (sid) disamakan: US = net (akun USD) / jumlah lama ÷ 0,7; BEI = dividen penuh / ÷ 0,9
+// Ringkasan disimpan di data.divRapi dan tampil di menu Dividen (& Saldo kalau saldo berubah) sampai ditutup.
+// divVer tidak ada di DEFAULT_DATA supaya backup lama yang dipulihkan juga ikut dirapikan.
+function divRapikan(D) {
+  if (!D || +D.divVer >= 2) return false;
+  D.divVer = 2;
+  const S = D.saldo || {}, M = S.mutasi || [], A = S.akun || [], info = {tgl: ymd(new Date()), us: 0, bei: (D.divBei || []).length, saldo: {}};
+  const cur = id => (A.find(a => a.id === id) || {}).cur || 'IDR';
+  const samakan = (sid, hitung) => {
+    const m = sid && M.find(x => x.id === sid);
+    if (!m || m.jenis !== 'dividen') return;
+    const baru = hitung(m, cur(m.akun));
+    if (!(baru > 0) || Math.abs(baru - m.jumlah) < 0.005) return;
+    info.saldo[m.akun] = divR2((info.saldo[m.akun] || 0) + baru - m.jumlah);
+    m.jumlah = baru;
+  };
+  (D.divEtf || []).forEach(r => {
+    if (r.pajak != null) return;
+    const net = divR2(r.bruto), bruto = divR2(net / 0.85);
+    r.bruto = bruto; r.pajak = divR2(bruto - net); r.tarif = 15; info.us++;
+    samakan(r.sid, (m, c) => c === 'USD' ? net : Math.round(m.jumlah / 0.7));
+  });
+  (D.divBei || []).forEach(r => samakan(r.sid, (m, c) => c === 'USD' ? divR2(m.jumlah / 0.9) : Math.round(+r.bruto || 0)));
+  if (info.us || info.bei) D.divRapi = info;
+  // simpan hanya kalau memang ada dividen yang dirapikan: kalau pemuatan gagal, loadFromFirestore memberi data kosong
+  // bawaan dan data itu tidak boleh langsung tersimpan menimpa data asli
+  return !!D.divRapi;
+}
+function vDivRapi(diSaldo) {
+  const I = APP.data && APP.data.divRapi;
+  if (!I) return '';
+  const sal = Object.entries(I.saldo || {}).map(([id, v]) => { const a = sdCari(id); return a && Math.abs(v) >= 0.005 ? `<b>${esc(a.nama)} ${v > 0 ? '+' : ''}${sdFmt(a, v)}</b>` : ''; }).filter(Boolean);
+  if (diSaldo && !sal.length) return '';
+  return `<div class="alert dv-rapi"><div class="dv-rapi-t">Catatan dividen sudah dirapikan</div><ul>
+    ${I.us ? `<li>${I.us} dividen US lama dibaca sebagai <b>net</b> (sudah dipotong pajak AS 15%), jadi bruto dan pajaknya dihitung ulang. Contoh: net $7,89 → bruto $9,28, pajak $1,39.</li>` : ''}
+    ${I.bei ? '<li>Dividen BEI sekarang dihitung masuk penuh, tanpa potongan 10%.</li>' : ''}
+    ${sal.length ? `<li>Saldo yang tertaut ikut dibetulkan: ${sal.join(', ')}. Cocokkan dengan saldo di aplikasi broker; kalau beda, pakai <b>Cocokkan</b> di menu Saldo.</li>` : ''}
+  </ul><button class="btn btn-sm" onclick="divRapiTutup()">Mengerti</button></div>`;
+}
+function divRapiTutup() { if (APP.data) { delete APP.data.divRapi; scheduleSave(); } render(); }
+function divUsForm(src) {
+  const g = id => document.getElementById('mf_' + id), n = g('net'), b = g('bruto'), p = g('ppct');
+  if (!n || !b || !p) return;
+  if (src === 'net' || src === 'bruto') APP.divSrc = src;
+  const pct = Math.min(99, Math.max(0, parseFloat(p.value) || 0)) / 100;
+  let net = divR2(parseFloat(n.value)), bruto = divR2(parseFloat(b.value));
+  if ((APP.divSrc || 'net') === 'net') { bruto = net > 0 ? divR2(net / (1 - pct)) : 0; b.value = bruto > 0 ? bruto : ''; }
+  else { net = bruto > 0 ? divR2(bruto - divR2(bruto * pct)) : 0; n.value = net > 0 ? net : ''; }
+  const prev = document.getElementById('dv-us-prev');
+  if (prev) prev.innerHTML = bruto > 0 ? `Bruto ${Usd(bruto, 2)} − pajak AS ${Usd(divR2(bruto - net), 2)} = net <b>${Usd(net, 2)}</b> ≈ ${Rp(R(net * (APP.data.kurs || 17800)))}` : DIV_US_TIP;
+}
 function closeModal() { APP.modal=null; render(); }
 
 // ── EDIT MODAL ────────────────────────────────────────────
@@ -4915,8 +4996,9 @@ function vModal() {
     <div class="modal-title">${m.t}</div>
     <div class="form-grid">${m.f.map(f=>f.type==='select'
       ? `<div class="form-group"><label>${f.l}</label><select id="mf_${f.id}">${f.opts.map(o=>`<option value="${o.v}">${o.l}</option>`).join('')}</select></div>`
-      : `<div class="form-group"><label>${f.l}</label><input id="mf_${f.id}" type="${f.type}" placeholder="${f.ph||''}" ${f.step?`step="${f.step}"`:''} ${APP.modal==='kurs'&&f.id==='kurs'?`value="${APP.data.kurs}"`:''}></div>`
+      : `<div class="form-group"><label>${f.l}</label><input id="mf_${f.id}" type="${f.type}" placeholder="${f.ph||''}" ${f.step?`step="${f.step}"`:''} ${APP.modal==='kurs'&&f.id==='kurs'?`value="${APP.data.kurs}"`:''}${f.val!=null?` value="${f.val}"`:''}${f.on?` oninput="${f.on}"`:''}></div>`
     ).join('')}</div>
+    ${APP.modal === 'divEtf' ? `<div class="bb-note dv-prev" id="dv-us-prev">${DIV_US_TIP}</div>` : ''}
     ${vModalSaldo(APP.modal)}${APP.modal === 'goals' ? vGoalUntuk('mf', null) : ''}
     <div class="modal-actions">
       <button class="btn" onclick="closeModal()">Batal</button>
@@ -4928,8 +5010,8 @@ function vModal() {
 // form Tambah: aset baru bisa langsung memotong saldo akunnya, dividen langsung masuk saldo (keputusan Indra: aktif bawaan)
 function vModalSaldo(type) {
   if (!sdAkun().length) return '';
-  if (SD_DIV[type]) return `<div class="form-group sd-mf"><label>Dividen bersih masuk ke saldo</label>${sdPilihan('mf_sdakun', SD_DIV[type].k, 'Tidak masuk saldo')}</div>
-    <div class="bb-note" style="margin:0 0 10px">Yang masuk saldo dividen bersih: ${type === 'divBei' ? 'bruto − pajak 10%' : 'bruto − pajak 30%, dalam USD'}.</div>`;
+  if (SD_DIV[type]) return `<div class="form-group sd-mf"><label>Dividen masuk ke saldo</label>${sdPilihan('mf_sdakun', SD_DIV[type].k, 'Tidak masuk saldo')}</div>
+    <div class="bb-note" style="margin:0 0 10px">Yang masuk saldo: ${type === 'divBei' ? 'dividen penuh (broker tidak memotong pajak)' : 'net setelah pajak AS, dalam USD'}.</div>`;
   if (!SD_KELAS.some(([k]) => k === type)) return '';
   return `<div class="form-group sd-mf"><label>Potong dari saldo</label>${sdPilihan('mf_sdakun', type, 'Tidak dipotong (mis. mencatat aset lama)')}</div>
     <div class="bb-note" style="margin:0 0 10px">Yang dipotong nilai belinya${type === 'etf' ? ' dalam USD (unit × harga beli)' : type === 'rdana' ? ' (modal masuk)' : type === 'obligasi' ? ' (unit × harga beli)' : ''}. Biaya beli bisa dicocokkan nanti di menu Saldo.</div>`;
@@ -4964,12 +5046,21 @@ function saveModal() {
   });
   if (!APP.data[type]) APP.data[type] = [];
   if (type === 'goals') { const u = sdPilih('mf_untuk'); if (u) obj.untuk = u; }
+  if (type === 'divEtf') {
+    const pct = Math.min(99, Math.max(0, +obj.ppct || 0)) / 100;
+    let net = divR2(obj.net), bruto = divR2(obj.bruto);
+    if (!(bruto > 0) && net > 0) bruto = divR2(net / (1 - pct));
+    if (!(net > 0) && bruto > 0) net = divR2(bruto - divR2(bruto * pct));
+    if (!(net > 0)) { alert('Isi net diterima (USD), seperti di aplikasi broker.'); return; }
+    if (net > bruto) { alert('Net diterima tidak boleh lebih besar dari bruto.'); return; }
+    obj.bruto = bruto; obj.pajak = divR2(bruto - net); obj.tarif = Math.round(pct * 10000) / 100; delete obj.net; delete obj.ppct;
+  }
   const akun = sdPilih('mf_sdakun'), a = akun && sdCari(akun);
   if (a) {
     let m = null;
     if (SD_DIV[type]) {
-      const D = SD_DIV[type], net = (+obj.bruto || 0) * D.net;
-      m = sdTambah(akun, 'dividen', net, D.cur, `${(obj[D.kode] || '').toUpperCase()} (bersih)`, {div: type}, obj.tgl || bbToday());
+      const D = SD_DIV[type];
+      m = sdTambah(akun, 'dividen', D.masuk(obj), D.cur, `${(obj[D.kode] || '').toUpperCase()}${D.ket}`, {div: type}, obj.tgl || bbToday());
     } else {
       const b = sdBiayaBaris(type, obj);
       if (b.v > 0) m = sdTambah(akun, 'beli', -b.v, b.cur, String(b.n || '').toUpperCase(), {row: type}, obj.tgl || bbToday());
@@ -5571,15 +5662,16 @@ const EXPORT_SECTIONS = [
   }},
   {id:'divBei', l:'Dividen BEI', g:'Pendapatan', n:()=>(APP.data.divBei||[]).length, rows:()=>{
     const r = [...(APP.data.divBei||[])].sort((a,b)=>(a.tgl||'').localeCompare(b.tgl||'')), t = sumBy(r,x=>x.bruto);
-    return [['Tanggal','Saham','Bruto','Pajak 10%','Bersih','Keterangan'],
-      ...r.map(x=>[x.tgl,x.saham,x.bruto,R(x.bruto*.1),R(x.bruto*.9),x.ket||'']),
-      ['TOTAL','',R(t),R(t*.1),R(t*.9)]];
+    return [['Tanggal','Saham','Dividen diterima','Keterangan'],
+      ...r.map(x=>[x.tgl,x.saham,x.bruto,x.ket||'']),
+      ['TOTAL','',R(t)]];
   }},
   {id:'divEtf', l:'Dividen US', g:'Pendapatan', n:()=>(APP.data.divEtf||[]).length, rows:()=>{
-    const k = APP.data.kurs||17800, r = [...(APP.data.divEtf||[])].sort((a,b)=>(a.tgl||'').localeCompare(b.tgl||'')), t = sumBy(r,x=>x.bruto);
-    return [['Tanggal','Kode','Bruto (USD)','Bruto (IDR)','Pajak 30%','Bersih (IDR)','Keterangan'],
-      ...r.map(x=>[x.tgl,x.kode,x.bruto,R(x.bruto*k),R(x.bruto*k*.3),R(x.bruto*k*.7),x.ket||'']),
-      ['TOTAL','',t.toFixed(2),R(t*k),R(t*k*.3),R(t*k*.7)]];
+    const k = APP.data.kurs||17800, r = [...(APP.data.divEtf||[])].sort((a,b)=>(a.tgl||'').localeCompare(b.tgl||''));
+    const tB = sumBy(r,x=>+x.bruto||0), tP = sumBy(r,x=>+x.pajak||0), tN = sumBy(r,divUsNet);
+    return [['Tanggal','Kode','Bruto (USD)','Pajak AS (USD)','Net (USD)','Net (IDR)','Keterangan'],
+      ...r.map(x=>[x.tgl,x.kode,x.bruto,+x.pajak||0,divUsNet(x),R(divUsNet(x)*k),x.ket||'']),
+      ['TOTAL','',tB.toFixed(2),tP.toFixed(2),tN.toFixed(2),R(tN*k)]];
   }},
   {id:'dana', l:'Dana Darurat', g:'Perencanaan', n:()=>(APP.data.dana||[]).length, rows:()=>{
     const r = APP.data.dana||[], nv = x => x.now||x.masuk||0;
@@ -5636,8 +5728,8 @@ const EXPORT_SECTIONS = [
       ...(htTotalSisa() > 0 ? [...(goalHutangTotal() > 0 ? [['Goal untuk bayar hutang','',R(goalHutangTotal())]] : []),['Hutang','',R(-htTotalSisa())],[`INVESTASI BERSIH (investasi${sdAkun().length ? ' + saldo' : ''}${goalHutangTotal() > 0 ? ' + goal hutang' : ''} − hutang; dana darurat & goal lain tidak dihitung)`,'',R(invBersih())]] : []),
       ...(ddStatus().kurang > 0 ? [['Dana darurat perlu diisi ulang','',R(ddStatus().kurang)]] : []),
       [],
-      ['Dividen BEI (YTD)','',R(tDivBei())],
-      ['Dividen US (YTD, IDR)','',R(tDivEtf())]];
+      ['Dividen BEI (YTD, diterima)','',R(tDivBei())],
+      ['Dividen US (YTD, net setelah pajak AS, IDR)','',R(tDivEtf())]];
   }},
 ];
 
@@ -6914,12 +7006,12 @@ function getDemoData() {
       ...dv(10,{saham:'ADRO', bruto:114000, ket:'Re invest'}),
     ],
     divEtf: [
-      ...dv(3,{kode:'VTI', bruto:2.85, ket:'Re invest'}),
-      ...dv(3,{kode:'VEA', bruto:1.20, ket:'Re invest'}),
-      ...dv(6,{kode:'VTI', bruto:2.95, ket:'Re invest'}),
-      ...dv(6,{kode:'VWO', bruto:1.10, ket:'Re invest'}),
-      ...dv(9,{kode:'VTI', bruto:3.05, ket:'Re invest'}),
-      ...dv(9,{kode:'QQQ', bruto:0.85, ket:'Re invest'}),
+      ...dv(3,{kode:'VTI', bruto:2.85, pajak:0.43, tarif:15, ket:'Re invest'}),
+      ...dv(3,{kode:'VEA', bruto:1.20, pajak:0.18, tarif:15, ket:'Re invest'}),
+      ...dv(6,{kode:'VTI', bruto:2.95, pajak:0.44, tarif:15, ket:'Re invest'}),
+      ...dv(6,{kode:'VWO', bruto:1.10, pajak:0.17, tarif:15, ket:'Re invest'}),
+      ...dv(9,{kode:'VTI', bruto:3.05, pajak:0.46, tarif:15, ket:'Re invest'}),
+      ...dv(9,{kode:'QQQ', bruto:0.85, pajak:0.13, tarif:15, ket:'Re invest'}),
     ],
     dana: [
       {item:'Bank Digital',      masuk:9000000, now:9065000},
@@ -6961,7 +7053,7 @@ function getDemoData() {
         {id:'md7', tgl:ago(30), akun:'adRdn', jenis:'beli', jumlah:-2640000, ket:'BBRI', ref:{row:'saham'}},
         {id:'md8', tgl:ago(20), akun:'adGotrade', jenis:'setor', jumlah:100, ket:'Dana DCA'},
         {id:'md9', tgl:ago(18), akun:'adGotrade', jenis:'beli', jumlah:-120.4, ket:'VTI', ref:{row:'etf'}},
-        {id:'md10', tgl:ago(10), akun:'adGotrade', jenis:'dividen', jumlah:0.84, ket:'VTI (bersih)', ref:{div:'divEtf'}},
+        {id:'md10', tgl:ago(10), akun:'adGotrade', jenis:'dividen', jumlah:0.84, ket:'VTI (net)', ref:{div:'divEtf'}},
         {id:'md11', tgl:ago(5), akun:'adRdn', jenis:'sesuai', jumlah:-2500, ket:'biaya & bunga RDN'},
       ],
     },

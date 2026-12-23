@@ -578,7 +578,7 @@ test('tambah aset dari form memotong saldo, dividen masuk saldo, hapus baris mem
   await page.locator('#mf_saham').fill('BBRI');
   await page.locator('#mf_bruto').fill('100.000');
   await page.locator('.modal-box').getByRole('button', { name: /Simpan/ }).click();
-  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal + 90000);
+  expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal + 100000);
   await page.evaluate(() => del('divBei', APP.data.divBei.length - 1));
   expect(await page.evaluate(() => sdSaldo('adRdn'))).toBe(awal);
   expect(errors).toEqual([]);
@@ -818,5 +818,90 @@ test('pindah satu menu: penanda tidak terlempar lewat atau mundur di layar, rega
     const sy = h.log.map(x => parseFloat(x[1])).filter(v => v > 0);
     expect(Math.max(...sy)).toBeLessThan(1.05);
   }
+  expect(errors).toEqual([]);
+});
+
+
+test('dividen US: isi net dari broker, bruto & pajak AS 15% dihitung, saldo bertambah sebesar net', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const awal = await page.evaluate(() => sdSaldo('adGotrade'));
+  await page.evaluate(() => { APP.tab = 'div'; render(); openModal('divEtf'); });
+  await expect(page.locator('#mf_ppct')).toHaveValue('15');
+  await page.locator('#mf_kode').fill('VEA');
+  await page.locator('#mf_net').pressSequentially('7,89');
+  await expect(page.locator('#mf_bruto')).toHaveValue('9,28');
+  await expect(page.locator('#dv-us-prev')).toContainText('pajak AS $1,39');
+  await expect(page.locator('#mf_sdakun')).toHaveValue('adGotrade');
+  await page.locator('.modal-box').getByRole('button', { name: /Simpan/ }).click();
+  const r = await page.evaluate(() => { const d = APP.data.divEtf[APP.data.divEtf.length - 1]; return { bruto: d.bruto, pajak: d.pajak, tarif: d.tarif, net: divUsNet(d), saldo: sdSaldo('adGotrade') }; });
+  expect(r).toEqual({ bruto: 9.28, pajak: 1.39, tarif: 15, net: 7.89, saldo: Math.round((awal + 7.89) * 100) / 100 });
+  // tabel: kolom Pajak AS + Net, tidak ada lagi Pajak 30%
+  await expect(page.locator('main')).not.toContainText('Pajak 30%');
+  await expect(page.locator('main thead', { hasText: 'Pajak AS' })).toContainText('Net USD');
+  // dari bruto ke net
+  await page.evaluate(() => openModal('divEtf'));
+  await page.locator('#mf_bruto').pressSequentially('6,55');
+  await expect(page.locator('#mf_net')).toHaveValue('5,57');
+  await page.locator('.modal-box').getByRole('button', { name: 'Batal' }).click();
+  await page.evaluate(() => del('divEtf', APP.data.divEtf.length - 1));
+  expect(await page.evaluate(() => sdSaldo('adGotrade'))).toBeCloseTo(awal, 2);
+  expect(errors).toEqual([]);
+});
+
+test('perapian dividen lama: US dibaca net (pajak 15%), BEI penuh, saldo tertaut disamakan, sekali saja', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const r = await page.evaluate(() => {
+    const D = { divEtf: [{ tgl: '2026-12-02', kode: 'JEPQ', bruto: 0.65, sid: 'x1' }, { tgl: '2026-12-20', kode: 'VWO', bruto: 5.57, sid: 'x2' }, { tgl: '2026-12-23', kode: 'VEA', bruto: 7.89 }],
+      divBei: [{ tgl: '2026-06-10', saham: 'BBRI', bruto: 100000, sid: 'x3' }],
+      saldo: { akun: [{ id: 'pl', nama: 'PLUANG', cur: 'USD' }, { id: 'rdn', nama: 'RDN', cur: 'IDR' }], mutasi: [
+        { id: 'x1', akun: 'pl', jenis: 'dividen', jumlah: 0.46 }, { id: 'x2', akun: 'pl', jenis: 'dividen', jumlah: 3.9 }, { id: 'x3', akun: 'rdn', jenis: 'dividen', jumlah: 90000 }] } };
+    const pertama = divRapikan(D), kedua = divRapikan(D);
+    return { pertama, kedua, us: D.divEtf.map(x => [x.kode, x.bruto, x.pajak, x.tarif, divUsNet(x)]), mut: D.saldo.mutasi.map(m => m.jumlah), info: D.divRapi,
+      kosong: divRapikan(JSON.parse(JSON.stringify(DEFAULT_DATA))) };
+  });
+  expect(r.pertama).toBe(true);
+  expect(r.kedua).toBe(false);
+  expect(r.kosong).toBe(false);
+  expect(r.us).toEqual([['JEPQ', 0.76, 0.11, 15, 0.65], ['VWO', 6.55, 0.98, 15, 5.57], ['VEA', 9.28, 1.39, 15, 7.89]]);
+  expect(r.mut).toEqual([0.65, 5.57, 100000]);
+  expect(r.info.saldo).toEqual({ pl: 1.86, rdn: 10000 });
+  // catatan tampil di Dividen & Saldo lalu bisa ditutup
+  await page.evaluate(() => { const D = APP.data; delete D.divVer; D.divEtf = [{ tgl: '2026-12-23', kode: 'VEA', bruto: 7.89, sid: 'xv' }];
+    sdData().mutasi.push({ id: 'xv', tgl: '2026-12-23', akun: 'adGotrade', jenis: 'dividen', jumlah: 5.52 }); divRapikan(D); APP.tab = 'div'; render(); });
+  await expect(page.locator('.dv-rapi')).toContainText('1 dividen US lama dibaca sebagai net');
+  await keMenu(page, 'saldo');
+  await expect(page.locator('.dv-rapi')).toContainText('Gotrade +$2,37');
+  await page.locator('.dv-rapi').getByRole('button', { name: 'Mengerti' }).click();
+  await expect(page.locator('.dv-rapi')).toHaveCount(0);
+  expect(await page.evaluate(() => APP.data.divRapi)).toBeUndefined();
+  expect(errors).toEqual([]);
+});
+
+test('pulihkan backup lama: dividen US ikut dirapikan', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const r = await page.evaluate(() => {
+    APP.restore = { nama: 'lama.json', data: { divEtf: [{ tgl: '2026-12-23', kode: 'VEA', bruto: 7.89 }], divBei: [] } };
+    bkUnduhFile = () => {};
+    bkTerapkan();
+    const d = APP.data.divEtf[0];
+    return [d.bruto, d.pajak, divUsNet(d), APP.data.divVer];
+  });
+  expect(r).toEqual([9.28, 1.39, 7.89, 2]);
+  expect(errors).toEqual([]);
+});
+
+test('pendapatan dividen Dashboard & export: tahun berjalan saja, BEI penuh, US net', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const r = await page.evaluate(() => {
+    const y = new Date().getFullYear(), k = APP.data.kurs || 17800;
+    APP.data.divBei = [{ tgl: `${y}-03-01`, saham: 'BBCA', bruto: 200000 }, { tgl: `${y - 1}-03-01`, saham: 'BBCA', bruto: 999000 }];
+    APP.data.divEtf = [{ tgl: `${y}-03-01`, kode: 'VEA', bruto: 9.28, pajak: 1.39, tarif: 15 }, { tgl: `${y - 1}-03-01`, kode: 'VEA', bruto: 50, pajak: 7.5 }];
+    const ex = EXPORT_SECTIONS.find(x => x.id === 'divEtf').rows();
+    return { bei: tDivBei(), us: R(tDivEtf()), harap: R(7.89 * k), head: ex[0], total: ex[ex.length - 1] };
+  });
+  expect(r.bei).toBe(200000);
+  expect(r.us).toBe(r.harap);
+  expect(r.head).toEqual(['Tanggal', 'Kode', 'Bruto (USD)', 'Pajak AS (USD)', 'Net (USD)', 'Net (IDR)', 'Keterangan']);
+  expect(r.total.slice(2, 5)).toEqual(['59.28', '8.89', '50.39']);
   expect(errors).toEqual([]);
 });
