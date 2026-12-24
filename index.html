@@ -304,6 +304,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .kb-vs-row{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:13px}
 .dv-card{margin-bottom:16px;display:flex;flex-direction:column;gap:12px}
 .dv-card .metric-grid{margin-bottom:0}
+@media(min-width:900px){.dv-card .metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kn-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.45}
 .kn-row svg{flex-shrink:0;margin-top:1px}
 .kn-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)}
@@ -417,6 +418,19 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 }
 .alert-green{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0}
 .dv-pct{font-size:11px;color:var(--text3);margin-left:6px}
+.dv-baru{display:inline-block;font-size:11px;font-weight:500;color:#8f5a0c;background:#fef3c7;border-radius:20px;padding:1px 7px;margin-left:2px;white-space:nowrap}
+.cp-sk{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.cp-sk-h{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px}
+.cp-sk-h span{font-weight:400;color:var(--text3);margin-left:6px}
+.cp-sk-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cp-sk-o{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--bg2);color:var(--text);cursor:pointer;font-family:inherit;min-width:0}
+.cp-sk-o>span{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+.cp-sk-o b{font-size:16px}
+.cp-sk-o small{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cp-sk-o:hover{border-color:var(--blue)}
+.cp-sk-o.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 18%,transparent)}
+.cp-pendek{display:none}
+@media(max-width:640px){.cp-full{display:none}.cp-pendek{display:inline}.cp-sk-o{padding:9px 10px}.cp-sk-o b{font-size:14px}}
 .etf-saran{background:#fffbeb;border:1px solid #fde68a;color:var(--text);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;line-height:1.5}
 .etf-saran-act{display:flex;gap:8px;flex-shrink:0}
 .dv-rapi{background:#eff6ff;border:1px solid #bfdbfe;color:var(--text);line-height:1.5}
@@ -1895,7 +1909,7 @@ function vDash() {
     return map;
   }
 
-  const sdT = sdTotal(), gHut = goalHutangTotal(), hut = htTotalSisa(), net = invBersih(), jlY = jlYtd(), jlU = jlY.reduce((a,x)=>a+(+x.untung||0),0), dds = ddStatus();
+  const sdT = sdTotal(), gHut = goalHutangTotal(), hut = htTotalSisa(), net = invBersih(), jlY = jlYtd(), jlU = jlY.reduce((a,x)=>a+(+x.untung||0),0), dds = ddStatus(), dvP = divProyeksi();
   const duo = [vKonsenDash(), vKbDash()].filter(Boolean);
   const yr = Math.max(yearBei, yearEtf);
   const nPos = hut > 0 ? 4 : 3;
@@ -1923,6 +1937,7 @@ function vDash() {
   <div class="metric-grid dash-metrics mg-rows">
     <div class="metric-card"><div class="metric-label">Dividen BEI</div><div class="metric-value pos">${Rp(R(tDivBei()))}</div><div class="metric-sub">masuk penuh</div></div>
     <div class="metric-card"><div class="metric-label">Dividen US</div><div class="metric-value pos">${Rp(R(tDivEtf()))}</div><div class="metric-sub">net setelah pajak AS</div></div>
+    ${dvP.tot > 0 ? `<div class="metric-card"><div class="metric-label">Yield portofolio</div><div class="metric-value pos">${F(dvP.yp * 100, 1)}%</div><div class="metric-sub">perkiraan dividen 12 bln ${Rp(R(dvP.tot))}${dvP.baru ? ' · data belum setahun' : ''}</div></div>` : ''}
     ${jlY.length ? `<div class="metric-card"><div class="metric-label">Untung Jual</div><div class="metric-value ${Cls(jlU)}">${jlU>0?'+':''}${Rp(R(jlU))}</div><div class="metric-sub">${jlY.length} penjualan</div></div>` : ''}
   </div>
   ${duo.length ? `<div class="dash-duo">${duo.join('')}</div>` : ''}
@@ -4302,13 +4317,21 @@ async function kbFetchIdx() {
       const cl = (q && q.adjclose && q.adjclose[0] && q.adjclose[0].adjclose) || (q && q.quote && q.quote[0] && q.quote[0].close) || [];
       const m = {};
       ts.forEach((t, i) => { if (cl[i] > 0) m[blnKey(new Date((t + 43200) * 1000))] = cl[i]; });
-      return Object.keys(m).length ? m : null;
+      // buang lonjakan data rusak dari Yahoo (mis. kurs IDR=X Agustus 2017 tercatat 1,35): nilai yang lebih dari 2× atau
+      // kurang dari ½ rata-rata bulan tetangganya
+      const ks = Object.keys(m).sort(), bersih = {};
+      ks.forEach((k, i) => {
+        const nb = [m[ks[i - 1]], m[ks[i + 1]]].filter(v => v > 0), ref = nb.length ? nb.reduce((a, v) => a + v, 0) / nb.length : m[k];
+        if (m[k] / ref >= 0.5 && m[k] / ref <= 2) bersih[k] = m[k];
+      });
+      return Object.keys(bersih).length ? bersih : null;
     } catch (e) { return null; }
   };
-  const [ihsg, spx, usd] = await Promise.all([get('^JKSE'), get('^GSPC'), get('IDR=X')]);
-  APP.idx = {ihsg, spx, usd, t: Date.now(), ok: !!(ihsg || spx)};
+  // VT (ETF saham global, harga disesuaikan dividen) dipakai skenario return di Kalkulator Compounding
+  const [ihsg, spx, usd, vt] = await Promise.all([get('^JKSE'), get('^GSPC'), get('IDR=X'), get('VT')]);
+  APP.idx = {ihsg, spx, usd, vt, t: Date.now(), ok: !!(ihsg || spx)};
   APP.idxLoading = false;
-  if (APP.user && (APP.tab === 'kembang' || APP.tab === 'dash')) render();
+  if (APP.user && (APP.tab === 'kembang' || APP.tab === 'dash' || APP.tab === 'compound')) render();
 }
 function kbIdxLine(win, which) {
   const I = APP.idx; if (!I || !I.ok) return null;
@@ -4475,23 +4498,31 @@ function divProyeksi() {
   const pos = {bei: {}, us: {}};
   cSaham().forEach(s => { const k = jlKode(s), o = pos.bei[k] || (pos.bei[k] = {lb: 0, md: 0, nv: 0}); o.lb += (+s.lot || 0) * 100; o.md += s.m; o.nv += s.v; });
   cEtf().forEach(e => { const k = jlKode(e), o = pos.us[k] || (pos.us[k] = {lb: 0, md: 0, nv: 0}); o.lb += +e.unit || 0; o.md += e.mi; o.nv += e.vi; });
-  const bulan = Array.from({length: 12}, () => ({bei: 0, us: 0})), per = {};
-  const add = (src, kode, rp, tgl, then) => {
+  const bulan = Array.from({length: 12}, () => ({bei: 0, us: 0})), per = {}, pertama = {};
+  // tanggal dividen pertama per kode (semua catatan): kalau belum setahun, perkiraan setahunnya belum lengkap
+  (APP.data.divBei || []).forEach(d => { const k = 'bei:' + (d.saham || '').toUpperCase(); if (d.tgl && (!pertama[k] || d.tgl < pertama[k])) pertama[k] = d.tgl; });
+  (APP.data.divEtf || []).forEach(d => { const k = 'us:' + (d.kode || '').toUpperCase(); if (d.tgl && (!pertama[k] || d.tgl < pertama[k])) pertama[k] = d.tgl; });
+  // pct = pajak yang dipotong broker (US); net = yang benar-benar diterima
+  const add = (src, kode, rp, tgl, then, pct) => {
     const k = (kode || '').toUpperCase(), p = pos[src][k];
     if (!p || !(p.lb > 0) || !(rp > 0)) return;
     const v = rp * (then > 0 ? p.lb / then : 1), m = +tgl.slice(5, 7) - 1;
     if (!(m >= 0 && m < 12)) return;
     bulan[m][src] += v;
-    const o = per[src + ':' + k] || (per[src + ':' + k] = {src, k, rp: 0, ...p});
-    o.rp += v;
+    const o = per[src + ':' + k] || (per[src + ':' + k] = {src, k, rp: 0, net: 0, ...p});
+    o.rp += v; o.net += v * (1 - (pct || 0));
   };
-  (APP.data.divBei || []).forEach(d => { if (d.tgl && d.tgl > from && d.tgl <= today) add('bei', d.saham, +d.bruto || 0, d.tgl, +d.lembar || 0); });
-  (APP.data.divEtf || []).forEach(d => { if (d.tgl && d.tgl > from && d.tgl <= today) add('us', d.kode, (+d.bruto || 0) * kurs, d.tgl, +d.unit || 0); });
+  (APP.data.divBei || []).forEach(d => { if (d.tgl && d.tgl > from && d.tgl <= today) add('bei', d.saham, +d.bruto || 0, d.tgl, +d.lembar || 0, 0); });
+  (APP.data.divEtf || []).forEach(d => { if (d.tgl && d.tgl > from && d.tgl <= today) add('us', d.kode, (+d.bruto || 0) * kurs, d.tgl, +d.unit || 0, divUsPct(d)); });
   const rows = Object.values(per).map(o => ({...o, yoc: o.md > 0 ? o.rp / o.md : 0, yk: o.nv > 0 ? o.rp / o.nv : 0,
+    baru: pertama[o.src + ':' + o.k] > from ? Math.max(1, Math.round((Date.now() - new Date(pertama[o.src + ':' + o.k])) / (30.4 * 864e5))) : 0,
     dps: o.src === 'bei' ? o.rp / o.lb : o.rp / kurs / o.lb, mps: o.src === 'bei' ? o.md / o.lb : o.md / kurs / o.lb})).sort((a, b) => b.yoc - a.yoc);
-  const tot = rows.reduce((a, o) => a + o.rp, 0), md = rows.reduce((a, o) => a + o.md, 0);
+  const tot = rows.reduce((a, o) => a + o.rp, 0), md = rows.reduce((a, o) => a + o.md, 0), nv = rows.reduce((a, o) => a + o.nv, 0);
+  const net = rows.reduce((a, o) => a + o.net, 0), inv = totInvest();
   const now = ymNow(), months = Array.from({length: 12}, (_, j) => ymAdd(now.y, now.m, j + 1)).map(d => ({...d, ...bulan[d.m - 1]}));
-  return {rows, tot, bei: rows.filter(o => o.src === 'bei').reduce((a, o) => a + o.rp, 0), us: rows.filter(o => o.src === 'us').reduce((a, o) => a + o.rp, 0), yoc: md > 0 ? tot / md : 0, months};
+  // yield portofolio = perkiraan dividen setahun ÷ total investasi (semua aset, termasuk yang tidak membagi dividen)
+  return {rows, tot, net, inv, bei: rows.filter(o => o.src === 'bei').reduce((a, o) => a + o.rp, 0), us: rows.filter(o => o.src === 'us').reduce((a, o) => a + o.rp, 0),
+    yoc: md > 0 ? tot / md : 0, yk: nv > 0 ? tot / nv : 0, yp: inv > 0 ? tot / inv : 0, ypNet: inv > 0 ? net / inv : 0, baru: rows.filter(o => o.baru).length, months};
 }
 function vDivProyeksi() {
   const P = divProyeksi();
@@ -4511,19 +4542,22 @@ function vDivProyeksi() {
   return `<div class="donut-container dv-card">
     <div class="donut-title">Perkiraan dividen 12 bulan ke depan</div>
     <div class="metric-grid">
-      <div class="metric-card"><div class="metric-label">Perkiraan 12 bulan</div><div class="metric-value pos">${Rp(R(P.tot))}</div><div class="metric-sub">BEI ${Rp(R(P.bei))} · US ${Rp(R(P.us))}</div></div>
+      <div class="metric-card"><div class="metric-label">Perkiraan 12 bulan</div><div class="metric-value pos">${Rp(R(P.tot))}</div><div class="metric-sub">BEI ${Rp(R(P.bei))} · US ${Rp(R(P.us))} · net ${Rp(R(P.net))}</div></div>
+      <div class="metric-card"><div class="metric-label">Yield portofolio</div><div class="metric-value pos">${pctF(P.yp)}</div><div class="metric-sub">÷ total investasi ${Rp(R(P.inv))} · net ${pctF(P.ypNet)}</div></div>
+      <div class="metric-card"><div class="metric-label">Yield di harga kini</div><div class="metric-value">${pctF(P.yk)}</div><div class="metric-sub">÷ nilai aset yang membagi dividen</div></div>
+      <div class="metric-card"><div class="metric-label">Yield on cost</div><div class="metric-value">${pctF(P.yoc)}</div><div class="metric-sub">÷ modal aset yang membagi dividen</div></div>
       <div class="metric-card"><div class="metric-label">Rata-rata per bulan</div><div class="metric-value">${Rp(R(P.tot / 12))}</div><div class="metric-sub">kalau dibagi rata</div></div>
-      <div class="metric-card"><div class="metric-label">Yield on cost</div><div class="metric-value">${pctF(P.yoc)}</div><div class="metric-sub">dividen setahun ÷ modal aset yang membagi dividen</div></div>
       <div class="metric-card"><div class="metric-label">Bulan terbesar</div><div class="metric-value">${BULAN[big.m - 1]}</div><div class="metric-sub">±${Rp(R(big.bei + big.us))}</div></div>
     </div>
     <div class="kb-head"><span class="kb-key"><i style="background:#185FA5"></i>BEI</span><span class="kb-key"><i style="background:#F59E0B"></i>US</span></div>
     <svg class="ht-chart" role="img" aria-label="Perkiraan dividen per bulan, terbesar di ${BULAN[big.m - 1]}" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
     <div class="table-wrap" style="margin-top:12px"><table>
       <thead><tr><th>Kode</th><th>Dipegang</th><th>Modal / lembar</th><th>Dividen / lembar (12 bln)</th><th>Perkiraan setahun</th><th>Yield on cost</th><th>Yield di harga kini</th></tr></thead>
-      <tbody>${P.rows.map(o => `<tr><td><b>${esc(o.k)}</b> <span class="badge ${o.src === 'bei' ? 'badge-blue' : 'badge-green'}" style="font-size:11px">${o.src === 'bei' ? 'BEI' : 'US'}</span></td>
+      <tbody>${P.rows.map(o => `<tr><td><b>${esc(o.k)}</b> <span class="badge ${o.src === 'bei' ? 'badge-blue' : 'badge-green'}" style="font-size:11px">${o.src === 'bei' ? 'BEI' : 'US'}</span>${o.baru ? ` <span class="dv-baru" title="dividen pertama tercatat ${o.baru} bulan lalu">data ${o.baru} bln</span>` : ''}</td>
         <td>${o.src === 'bei' ? Q(F(o.lb)) + ' lembar' : Q(F(o.lb, 4)) + ' lembar'}</td><td>${o.src === 'bei' ? Rp(R(o.mps)) : Usd(o.mps)}</td><td>${o.src === 'bei' ? Rp(R(o.dps)) : Usd(o.dps)}</td>
         <td>${Rp(R(o.rp))}</td><td><b class="${o.yoc >= .05 ? 'pos' : ''}">${pctF(o.yoc)}</b></td><td>${pctF(o.yk)}</td></tr>`).join('')}</tbody>
     </table></div>
+    ${P.baru ? `<div class="bb-note dv-baru-note">${P.baru} kode bertanda “data N bln” baru tercatat kurang dari setahun, jadi perkiraan setahunnya bisa lebih kecil dari aslinya (mis. ETF yang membagi tiap kuartal baru tercatat 1–2 kali). Yield portofolio memakai perkiraan ini.</div>` : ''}
     <div class="bb-note">Perkiraan memakai dividen bruto 12 bulan terakhir (US sebelum dipotong pajak AS) di bulan yang sama; kalau saat mencatat dividen kamu isi jumlah lembar saat itu, nilainya disesuaikan ke jumlah yang dipegang sekarang. Ini perkiraan, bukan kepastian. Dividen tetap tidak ikut dihitung ke total portofolio.</div>
   </div>`;
 }
@@ -4736,11 +4770,28 @@ function computeAutoReturn() {
   return { rate: annualized, avgDays, totalModal, totalNilai, totalReturn };
 }
 
+// Hitung Otomatis (diperbaiki 24 Des 2026, temuan Indra: rugi −12,47% selama ±4 bulan diisi −33,4%/tahun lalu dianggap
+// terulang tiap tahun). Urutan: (1) Perkembangan punya ≥ 12 bulan → return time-weighted per tahun; (2) rata-rata masa
+// pegang ≥ 1 tahun → return total dijadikan per tahun (cara lama); (3) lebih pendek → return TIDAK diisi, karena untung/rugi
+// beberapa bulan yang dikali setahun hasilnya berlebihan ke arah mana pun; arahkan ke skenario data pasar.
+function blnSelisih(a, b) { const [y1, m1] = a.split('-').map(Number), [y2, m2] = b.split('-').map(Number); return (y2 - y1) * 12 + (m2 - m1); }
 function autoReturnCompound() {
   ensureCompoundDefaults();
+  const ser = kbSeries(), bln = ser.length > 1 ? blnSelisih(ser[0].bln, ser[ser.length - 1].bln) : 0;
+  if (bln >= 12) {
+    const twr = kbTwr(ser), th = Math.pow(1 + twr, 12 / bln) - 1;
+    APP.data.compound.returnPct = Math.round(th * 1000) / 10;
+    APP.compoundAutoMsg = `✅ Terisi ${Pct(th)}/tahun — dari return portofolio ${Pct(twr)} selama ${bln} bulan di Perkembangan (dihitung time-weighted, jadi setoran baru tidak dianggap untung). Ini histori kamu sendiri, bukan jaminan ke depan.`;
+    scheduleSave(); render(); return;
+  }
   const res = computeAutoReturn();
+  if (res && res.avgDays < 365) {
+    const hr = Math.round(res.avgDays), bl = Math.max(1, Math.round(res.avgDays / 30.4));
+    APP.compoundAutoMsg = `⚠️ Return tidak diisi: rata-rata aset baru dipegang ±${bl} bulan (${hr} hari), return-nya ${Pct(res.totalReturn)}. Terlalu pendek untuk dijadikan return tahunan${res.rate !== null ? ` — kalau dihitung setahun jadi ${Pct(res.rate)}/tahun, dan kalkulator akan menganggap itu terulang setiap tahun` : ''}. Pilih skenario dari data pasar di bawah, atau isi manual.`;
+    render(); return;
+  }
   if (!res || res.rate === null) {
-    APP.compoundAutoMsg = '⚠️ Data belum cukup untuk menghitung otomatis (butuh tanggal beli & modal pada Saham BEI/US/Emas/Crypto/Obligasi). Silakan isi return manual.';
+    APP.compoundAutoMsg = '⚠️ Data belum cukup untuk menghitung otomatis (butuh tanggal beli & modal pada Saham BEI/US/Emas/Crypto/Obligasi). Pilih skenario dari data pasar di bawah, atau isi return manual.';
   } else {
     APP.data.compound.returnPct = Math.round(res.rate*1000)/10;
     APP.compoundAutoMsg = `✅ Terisi ${Pct(res.rate)}/tahun — dihitung dari return total ${Pct(res.totalReturn)} selama rata-rata ${Math.round(res.avgDays)} hari (~${(res.avgDays/365).toFixed(1)} th) masa pegang seluruh Saham BEI, US, Emas, Crypto & Obligasi yang tercatat tanggal belinya. Angka ini murni histori portofolio kamu sendiri, bukan proyeksi pasar — silakan sesuaikan manual bila perlu.`;
@@ -4766,6 +4817,58 @@ function simulateCompounding(modalAwal, kontribusiBulanan, returnPctAnnual, tahu
   return yearly;
 }
 
+// Skenario return dari data pasar 10 tahun (APP.idx, lewat Worker): porsi Saham BEI = IHSG (^JKSE, harga tanpa dividen),
+// porsi US = ETF saham global VT (harga disesuaikan dividen) × kurs USD/IDR; dicampur sesuai porsi Saham BEI : US
+// sekarang dan dirangkai bulanan. Pesimis / moderat / optimis = kuartil bawah / median / kuartil atas return per tahun
+// dari semua periode 5 tahun bergulir (3 tahun kalau data < 7 tahun); rata10 = return per tahun seluruh periode.
+// Bulan yang hilang di data diisi nilai bulan sebelumnya supaya total return tetap utuh.
+function compSkenario() {
+  const I = APP.idx;
+  if (!I || !I.ihsg || !I.vt || !I.usd) return null;
+  const bei = tSaham(), us = tEtf(), w = bei + us > 0 ? bei / (bei + us) : 0.5;
+  const ks = [I.ihsg, I.vt, I.usd].map(o => Object.keys(o).sort());
+  const a = ks.map(k => k[0]).sort().pop(), z = ks.map(k => k[k.length - 1]).sort()[0];
+  if (!a || !z || a >= z) return null;
+  const isi = o => {
+    const out = []; let last = null, [y, m] = a.split('-').map(Number);
+    for (;;) { const k = `${y}-${String(m).padStart(2, '0')}`; if (k > z) break; if (o[k] > 0) last = o[k]; out.push(last); if (++m > 12) { m = 1; y++; } }
+    return out;
+  };
+  const ih = isi(I.ihsg), vt = isi(I.vt), fx = isi(I.usd), r = [];
+  for (let i = 1; i < ih.length; i++) r.push(w * (ih[i] / ih[i - 1] - 1) + (1 - w) * (vt[i] * fx[i] / (vt[i - 1] * fx[i - 1]) - 1));
+  if (r.length < 36 || r.some(x => !isFinite(x))) return null;
+  const ann = seg => Math.pow(seg.reduce((p, x) => p * (1 + x), 1), 12 / seg.length) - 1;
+  const L = r.length >= 84 ? 60 : 36, win = [];
+  for (let i = 0; i + L <= r.length; i++) win.push(ann(r.slice(i, i + L)));
+  win.sort((x, y) => x - y);
+  const q = f => { const pos = (win.length - 1) * f, lo = Math.floor(pos), hi = Math.ceil(pos); return win[lo] + (win[hi] - win[lo]) * (pos - lo); };
+  const n = ih.length - 1, tumbuh = (v0, v1) => Math.pow(v1 / v0, 12 / n) - 1;
+  return {w, dari: a, sampai: z, th: L / 12, rata10: ann(r), pesimis: q(.25), moderat: q(.5), optimis: q(.75),
+    ihsg: tumbuh(ih[0], ih[n]), us: tumbuh(vt[0] * fx[0], vt[n] * fx[n])};
+}
+const COMP_SK = [['pesimis', 'Pesimis'], ['moderat', 'Moderat'], ['optimis', 'Optimis']];
+function compPakaiSkenario(k) {
+  const S = compSkenario(), nm = (COMP_SK.find(x => x[0] === k) || [])[1];
+  if (!S || !nm) return;
+  ensureCompoundDefaults();
+  APP.data.compound.returnPct = Math.round(S[k] * 1000) / 10;
+  APP.compoundAutoMsg = `✅ Skenario ${nm}: ${Pct(S[k])}/tahun dari data pasar ${blnTxt(S.dari)}–${blnTxt(S.sampai)} sesuai porsi Saham BEI : US kamu. Gambaran masa lalu, bukan jaminan.`;
+  scheduleSave(); render();
+}
+function vCompSkenario(modalAwal, kontribusi, tahun, returnPct) {
+  const I = APP.idx;
+  if (!I && !APP.idxLoading) setTimeout(kbFetchIdx, 0);
+  const S = compSkenario();
+  const head = `<div class="cp-sk-h">Skenario dari data pasar${S ? ` <span>porsi Saham BEI ${F(S.w * 100, 0)}% : US ${F(100 - S.w * 100, 0)}% · nilai akhir th ${tahun}</span>` : ''}</div>`;
+  if (!S) return `<div class="cp-sk">${head}<div class="bb-note" style="margin:0">${!I || APP.idxLoading ? 'Memuat data pasar…' : `Data pasar belum bisa diambil sekarang. Isi return manual, atau <button class="link-btn" onclick="APP.idx=null;kbFetchIdx()">coba lagi</button>.`}</div></div>`;
+  const opts = COMP_SK.map(([k, nm]) => {
+    const v = Math.round(S[k] * 1000) / 10, ys = simulateCompounding(modalAwal, kontribusi, v, tahun), akhir = ys.length ? ys[ys.length - 1].nilai : modalAwal;
+    return `<button class="cp-sk-o${Math.abs(v - returnPct) < 0.05 ? ' on' : ''}" onclick="compPakaiSkenario('${k}')"><span>${nm}</span><b>${Pct(S[k])}</b><small><span class="cp-full">${Rp(R(akhir))}</span><span class="cp-pendek">${APP.privacy ? 'Rp ' + MASK : 'Rp ' + fAxisRp(akhir)}</span></small></button>`;
+  }).join('');
+  return `<div class="cp-sk">${head}<div class="cp-sk-opts">${opts}</div>
+    <div class="bb-note" style="margin:8px 0 0">Data ${blnTxt(S.dari)}–${blnTxt(S.sampai)}: IHSG ${Pct(S.ihsg)}/tahun (harga, tanpa dividen) dan ETF saham global VT dalam Rupiah ${Pct(S.us)}/tahun (dividen dihitung); campuran sesuai porsimu ${Pct(S.rata10)}/tahun. Pesimis, moderat, dan optimis = kuartil bawah, tengah, dan atas return per tahun dari semua periode ${S.th} tahun di data itu. Emas, crypto, reksadana, dan obligasi tidak ikut dihitung. Gambaran masa lalu, bukan jaminan.</div></div>`;
+}
+
 function fAxisRp(v) {
   if (v >= 1e9) return F(v/1e9,2)+'M';
   if (v >= 1e6) return F(v/1e6,1)+'jt';
@@ -4778,7 +4881,8 @@ function lineChartCompound(yearly, modalAwal) {
   const chartW=W-PAD_L-PAD_R, chartH=H-PAD_TOP-PAD_BOT;
   const points = [{tahunKe:0, totalSetor:modalAwal, nilai:modalAwal}, ...yearly];
   const n = points.length-1 || 1;
-  const maxVal = Math.max(...points.map(p=>p.nilai), 1);
+  // skala dari nilai DAN total disetor (dulu hanya nilai, jadi garis Total Disetor terpotong di atas saat return negatif)
+  const maxVal = Math.max(...points.map(p=>Math.max(p.nilai, p.totalSetor)), 1);
   const xAt = i => PAD_L + (chartW*i/n);
   const yAt = v => PAD_TOP + chartH - Math.max(0,Math.min(1,v/maxVal))*chartH;
   const nilaiPath = points.map((p,i)=>`${i===0?'M':'L'} ${xAt(i).toFixed(1)} ${yAt(p.nilai).toFixed(1)}`).join(' ');
@@ -4822,7 +4926,9 @@ function vCompound() {
   const yearly = simulateCompounding(modalAwal, kontribusi, returnPct, tahun);
   const last = yearly[yearly.length-1] || {totalSetor:modalAwal, nilai:modalAwal, growth:0};
   const totalGrowthPct = last.totalSetor > 0 ? last.growth/last.totalSetor : 0;
-  const autoMsg = APP.compoundAutoMsg || `💡 Klik "Hitung Otomatis" untuk mengisi return berdasarkan histori portofolio kamu di aplikasi ini, atau isi manual sesuai asumsi sendiri.`;
+  const autoMsg = APP.compoundAutoMsg || (returnPct < 0
+    ? `⚠️ Return ${F(returnPct, 1)}%/tahun berarti portofolio dianggap turun ${F(-returnPct, 1)}% <b>setiap tahun</b> selama ${tahun} tahun. Untuk gambaran yang lebih wajar, pilih skenario dari data pasar di bawah.`
+    : `💡 Klik "Hitung Otomatis" untuk mengisi return dari histori portofolio kamu (perlu data minimal setahun), pilih skenario dari data pasar di bawah, atau isi manual sesuai asumsi sendiri.`);
 
   return `
   <div class="section-header"><span class="section-title">🧮 Kalkulator Compounding (Bunga Majemuk + DCA)</span></div>
@@ -4838,12 +4944,13 @@ function vCompound() {
       <button class="btn btn-sm" onclick="autoReturnCompound()" style="background:#6d28d9;color:#fff;border:none">🧮 Hitung Otomatis dari Data Portfolio</button>
     </div>
     <div style="font-size:11px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">${autoMsg}</div>
+    ${vCompSkenario(modalAwal, kontribusi, tahun, returnPct)}
   </div>
 
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
     <div class="metric-card"><div class="metric-label">Nilai Akhir (Th ${tahun})</div><div class="metric-value">${Rp(R(last.nilai))}</div></div>
     <div class="metric-card"><div class="metric-label">Total Disetor</div><div class="metric-value">${Rp(R(last.totalSetor))}</div></div>
-    <div class="metric-card"><div class="metric-label">Growth dari Bunga Majemuk</div><div class="metric-value pos">${Rp(R(last.growth))}</div><div class="metric-sub">${Pct(totalGrowthPct)}</div></div>
+    <div class="metric-card"><div class="metric-label">Growth dari Bunga Majemuk</div><div class="metric-value ${Cls(last.growth)}">${Rp(R(last.growth))}</div><div class="metric-sub">${Pct(totalGrowthPct)}</div></div>
   </div>
 
   ${lineChartCompound(yearly, modalAwal)}
@@ -4852,7 +4959,7 @@ function vCompound() {
   <div class="table-wrap"><table>
     <thead><tr><th>Tahun</th><th>Total Disetor</th><th>Nilai Portfolio</th><th>Growth (Rp)</th><th>Growth (%)</th></tr></thead>
     <tbody>${yearly.map(y=>`<tr>
-      <td>Tahun ${y.tahunKe}</td><td>${Rp(R(y.totalSetor))}</td><td><b>${Rp(R(y.nilai))}</b></td><td class="pos">${Rp(R(y.growth))}</td><td class="pos">${Pct(y.totalSetor>0?y.growth/y.totalSetor:0)}</td>
+      <td>Tahun ${y.tahunKe}</td><td>${Rp(R(y.totalSetor))}</td><td><b>${Rp(R(y.nilai))}</b></td><td class="${Cls(y.growth)}">${Rp(R(y.growth))}</td><td class="${Cls(y.growth)}">${Pct(y.totalSetor>0?y.growth/y.totalSetor:0)}</td>
     </tr>`).join('')}</tbody>
   </table></div>
   <div style="font-size:11px;color:var(--text3);margin-top:8px">Catatan: proyeksi ini pakai asumsi return tahunan konstan (compounding bulanan) dan bukan jaminan hasil investasi di masa depan. Kondisi pasar riil bisa lebih tinggi atau lebih rendah dari asumsi ini.</div>

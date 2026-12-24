@@ -970,3 +970,80 @@ test('harga US: ETF UCITS diambil dari bursa London (USD), kode salah ketik dapa
   expect(await page.evaluate(() => fetchHargaEtf('CSP1'))).toBeNull();
   expect(errors).toEqual([]);
 });
+
+test('compounding: Hitung Otomatis tidak memperpanjang data < 1 tahun, memakai Perkembangan kalau ≥ 12 bulan', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  // aset baru ±4 bulan, Perkembangan < 12 bulan → return tidak diisi
+  const r1 = await page.evaluate(() => {
+    const t = ymd(new Date(Date.now() - 120 * 864e5));
+    ['saham', 'etf', 'emas', 'btc', 'obligasi'].forEach(k => (APP.data[k] || []).forEach(r => { r.tgl = t; }));
+    APP.data.snapshot = (APP.data.snapshot || []).slice(-3);
+    APP.data.compound = { modalAwal: 67829192, kontribusi: 3500000, returnPct: 5, tahun: 3 };
+    APP.tab = 'compound'; render(); autoReturnCompound();
+    return [APP.data.compound.returnPct, APP.compoundAutoMsg];
+  });
+  expect(r1[0]).toBe(5);
+  expect(r1[1]).toContain('Return tidak diisi');
+  // Perkembangan 13 bulan, nilai naik 1% per bulan tanpa setoran → 12,7% per tahun
+  const r2 = await page.evaluate(() => {
+    const now = ymNow(), S = [];
+    for (let j = 12; j >= 0; j--) { const d = ymAdd(now.y, now.m, -j); S.push({ bln: `${d.y}-${String(d.m).padStart(2, '0')}`, nilai: Math.round(1e8 * Math.pow(1.01, 12 - j)), modal: 1e8, manual: true }); }
+    APP.data.snapshot = S; APP.data.divBei = []; APP.data.divEtf = []; APP.data.jual = [];
+    autoReturnCompound();
+    return [APP.data.compound.returnPct, APP.compoundAutoMsg];
+  });
+  expect(r2[0]).toBe(12.7);
+  expect(r2[1]).toContain('selama 12 bulan di Perkembangan');
+  // grafik: skala ikut total disetor walau return negatif (garis setoran tidak terpotong)
+  await page.evaluate(() => { APP.data.compound.returnPct = -33.4; APP.compoundAutoMsg = null; render(); });
+  await expect(page.locator('main')).toContainText('turun 33,4% setiap tahun');
+  const ax = await page.locator('svg[viewBox="0 0 600 220"] text').allTextContents();
+  expect(ax).toContain('193,8jt');
+  expect(errors).toEqual([]);
+});
+
+test('compounding: skenario pesimis/moderat/optimis dari data pasar (lonjakan data rusak dibuang)', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  // data tiruan 10 tahun: IHSG datar, VT naik 1%/bulan, kurs 15.000 dengan satu bulan rusak (1,35)
+  const ts = [], start = Date.UTC(2017, 0, 1);
+  for (let i = 0; i <= 119; i++) ts.push(Math.floor(new Date(Date.UTC(2017, i, 1)).getTime() / 1000));
+  const seri = { '^JKSE': ts.map(() => 5000), '^GSPC': ts.map((_, i) => 2000 * Math.pow(1.008, i)), 'IDR=X': ts.map((_, i) => i === 7 ? 1.35 : 15000), 'VT': ts.map((_, i) => 60 * Math.pow(1.01, i)) };
+  await page.route(/workers\.dev/, route => {
+    const inner = new URL(route.request().url()).searchParams.get('url');
+    const sym = inner ? decodeURIComponent(new URL(inner).pathname.split('/').pop()) : null, c = seri[sym];
+    if (!c) return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ chart: { result: [{ meta: {}, timestamp: ts, indicators: { quote: [{ close: c }], adjclose: [{ adjclose: c }] } }] } }) });
+  });
+  await page.evaluate(() => { APP.idx = null; APP.data.compound = { modalAwal: 1e8, kontribusi: 1e6, returnPct: 0, tahun: 3 }; APP.tab = 'compound'; render(); });
+  await expect(page.locator('.cp-sk-o')).toHaveCount(3, { timeout: 15000 });
+  const S = await page.evaluate(() => { const S = compSkenario(); return { w: S.w, us: S.us, ihsg: S.ihsg, m: S.moderat, p: S.pesimis, o: S.optimis }; });
+  expect(S.us).toBeCloseTo(Math.pow(1.01, 12) - 1, 4);
+  expect(S.ihsg).toBeCloseTo(0, 6);
+  const harap = Math.pow(1 + (1 - S.w) * 0.01, 12) - 1;
+  expect(S.m).toBeCloseTo(harap, 4);
+  expect(S.p).toBeCloseTo(harap, 4);
+  expect(S.o).toBeCloseTo(harap, 4);
+  await page.locator('.cp-sk-o', { hasText: 'Moderat' }).click();
+  expect(await page.evaluate(() => APP.data.compound.returnPct)).toBe(Math.round(harap * 1000) / 10);
+  await expect(page.locator('.cp-sk-o', { hasText: 'Moderat' })).toHaveClass(/\bon\b/);
+  await expect(page.locator('.cp-sk')).toContainText('porsi Saham BEI');
+  expect(errors).toEqual([]);
+});
+
+test('yield portofolio: perkiraan dividen ÷ total investasi, net, tanda data belum setahun, kartu di Dashboard', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const P = await page.evaluate(() => { const P = divProyeksi(); return { tot: P.tot, inv: P.inv, yp: P.yp, net: P.net, ypNet: P.ypNet, inv2: totInvest(), baru: P.baru, n: P.rows.length }; });
+  expect(P.inv).toBeCloseTo(P.inv2, 0);
+  expect(P.yp).toBeCloseTo(P.tot / P.inv, 8);
+  expect(P.net).toBeLessThan(P.tot);           // US dipotong pajak AS, BEI penuh
+  expect(P.ypNet).toBeCloseTo(P.net / P.inv, 8);
+  expect(P.baru).toBeGreaterThan(0);           // dividen demo semua dalam 12 bulan terakhir
+  await keMenu(page, 'div');
+  await expect(page.locator('.dv-card')).toContainText('Yield portofolio');
+  await expect(page.locator('.dv-card')).toContainText('Yield di harga kini');
+  await expect(page.locator('.dv-card .dv-baru').first()).toContainText(/data \d+ bln/);
+  await keMenu(page, 'dash');
+  await expect(page.locator('.mg-rows')).toContainText('Yield portofolio');
+  await expect(page.locator('.mg-rows')).toContainText('data belum setahun');
+  expect(errors).toEqual([]);
+});
