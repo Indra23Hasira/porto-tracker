@@ -286,6 +286,15 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .ht-prev:empty{display:none}
 .ht-prev .bbc-total{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 0;font-size:13px}
 .ht-prev-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0}
+.ht-split{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--amber);margin:6px 0 2px;min-width:72px;max-width:140px}
+.ht-split>span{background:var(--green)}
+.ht-prev .ht-split{height:8px;border-radius:4px;margin:2px 0 6px;max-width:none}
+.ht-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--amber)}
+.ht-dot.p{background:var(--green)}
+.ht-pct{font-size:12px;color:var(--text2);margin-top:2px}
+.ht-pct.p{color:var(--green);font-weight:600}
+.ht-riw-sum{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--text2);margin:6px 0 10px}
+.ht-riw-sum b{color:var(--text)}
 .ht-prev-row.line{border-top:1px solid var(--border)}
 .ht-dash{margin-bottom:16px}
 .ht-dash-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
@@ -1087,6 +1096,16 @@ td small{font-size:11px}
   .rt-saham .c-st{text-align:left!important;align-self:center}
   .rt-etf tbody tr{grid-template-areas:"kode kode act" "nilai pl pct" "lot beli kini" "modal tgl tgl"}
   .rt-etf .c-tgl::before{display:block!important;margin:0 0 2px}
+  .rt-ht tbody tr{grid-template-areas:"tgl jen act" "bayar pokok bunga" "sisa sisa sisa"}
+  .rt-ht .c-tgl{font-size:13px;font-weight:600}
+  .rt-ht .c-jen{grid-area:jen}
+  .rt-ht .c-bayar{grid-area:bayar}
+  .rt-ht .c-pokok{grid-area:pokok}
+  .rt-ht .c-bunga{grid-area:bunga}
+  .rt-ht .c-sisa{grid-area:sisa;border-top:1px solid var(--border)!important;padding-top:8px!important}
+  .rt-ht .c-act:empty{display:none}
+  table.rt-ht tr.ht-pl{background:var(--green-bg)}
+  .ht-split{max-width:none}
 }
 
 /* ================= GAYA TAMPILAN =================
@@ -3359,6 +3378,9 @@ function htSiapHtml(h) {
   </div>`;
 }
 
+// porsi pokok (%) dari jumlah yang dibayar; hanya untuk cicilan bulanan
+function htPorsi(r) { return r && r.jenis === 'cicilan' && (+r.bayar || 0) > 0 ? Math.max(0, Math.min(100, (+r.pokok || 0) / r.bayar * 100)) : null; }
+function htSplit(pp) { return `<div class="ht-split" aria-hidden="true"><span style="width:${pp.toFixed(1)}%"></span></div>`; }
 function htRiwayatHtml(h) {
   const rw = h.riwayat || [];
   if (!rw.length) return htSkg(h)
@@ -3367,13 +3389,22 @@ function htRiwayatHtml(h) {
   let run = +h.awal || 0;
   const rows = rw.map(r => { run -= (+r.pokok || 0); return {r, sisa: Math.max(0, run)}; }).reverse();
   const id = bbAttr(h.id);
+  // ringkasan cicilan di tahun terakhir yang punya cicilan
+  const cic = rw.filter(r => r.jenis === 'cicilan' && r.tgl && +r.bayar > 0), th = cic.map(r => r.tgl.slice(0, 4)).sort().pop();
+  const C = cic.filter(r => r.tgl.slice(0, 4) === th), cb = sumBy(C, r => +r.bayar || 0), cp = sumBy(C, r => +r.pokok || 0), cbg = Math.max(0, cb - cp);
+  const ring = C.length ? `<div class="ht-riw-sum"><span>Cicilan ${th} · ${C.length}× · ${Rp(R(cb))}</span>
+    <span><i class="ht-dot p"></i>ke pokok <b>${Rp(R(cp))}</b> (${F(cp / cb * 100, 1)}%)</span><span><i class="ht-dot b"></i>ke bunga <b>${Rp(R(cbg))}</b> (${F(cbg / cb * 100, 1)}%)</span></div>` : '';
   return `<div class="ht-subhead" style="margin-top:14px">Riwayat pembayaran</div>
-  <div class="table-wrap"><table>
+  ${ring}
+  <div class="table-wrap"><table class="rt rt-ht">
     <thead><tr><th>Tanggal</th><th>Jenis</th><th>Dibayar</th><th>Ke pokok</th><th>Ke bunga</th><th>Sisa pokok</th><th></th></tr></thead>
-    <tbody>${rows.map(({r, sisa}, k) => `<tr${r.jenis !== 'cicilan' ? ' class="ht-pl"' : ''}>
-      <td>${esc(bbTgl(r.tgl))}</td><td>${r.jenis !== 'cicilan' ? `<b>${HT_BAYAR[r.jenis] || 'Pembayaran'}</b>` : 'Cicilan'}${r.goal ? `<div class="bb-small bb-muted">dari Goal ${esc(r.goal.nama)}</div>` : ''}${r.goals ? `<div class="bb-small bb-muted">dari Goal ${r.goals.map(x => esc(x.nama)).join(', ')}</div>` : ''}${r.cicilanBaru ? `<div class="bb-small bb-muted">cicilan jadi ${Rp(R(r.cicilanBaru))}</div>` : ''}</td>
-      <td>${Rp(R(r.bayar))}</td><td>${Rp(R(r.pokok))}</td><td>${r.bunga ? Rp(R(r.bunga)) : '–'}${r.penalti ? `<div class="bb-small bb-muted">penalti ${Rp(R(r.penalti))}</div>` : ''}</td><td><b>${Rp(R(sisa))}</b></td>
-      <td>${k === 0 ? `<button class="link-btn bb-undo" onclick="htUndo('${id}')" ${APP.privacy ? 'disabled' : ''}>Batal</button>` : ''}</td></tr>`).join('')}</tbody>
+    <tbody>${rows.map(({r, sisa}, k) => { const pp = htPorsi(r); return `<tr${r.jenis !== 'cicilan' ? ' class="ht-pl"' : ''}>
+      <td class="c-tgl">${esc(bbTgl(r.tgl))}</td><td class="c-jen">${r.jenis !== 'cicilan' ? `<b>${HT_BAYAR[r.jenis] || 'Pembayaran'}</b>` : 'Cicilan'}${r.goal ? `<div class="bb-small bb-muted">dari Goal ${esc(r.goal.nama)}</div>` : ''}${r.goals ? `<div class="bb-small bb-muted">dari Goal ${r.goals.map(x => esc(x.nama)).join(', ')}</div>` : ''}${r.cicilanBaru ? `<div class="bb-small bb-muted">cicilan jadi ${Rp(R(r.cicilanBaru))}</div>` : ''}</td>
+      <td class="c-bayar" data-l="Dibayar">${Rp(R(r.bayar))}${pp != null ? htSplit(pp) : ''}</td>
+      <td class="c-pokok" data-l="Ke pokok">${Rp(R(r.pokok))}${pp != null ? `<div class="ht-pct p">${F(pp, 1)}%</div>` : ''}</td>
+      <td class="c-bunga" data-l="Ke bunga">${r.bunga ? Rp(R(r.bunga)) : '–'}${pp != null ? `<div class="ht-pct">${F(100 - pp, 1)}%</div>` : ''}${r.penalti ? `<div class="bb-small bb-muted">penalti ${Rp(R(r.penalti))}</div>` : ''}</td>
+      <td class="c-sisa" data-l="Sisa pokok"><b>${Rp(R(sisa))}</b>${r.kira ? `<div class="bb-small bb-muted">bunga perkiraan</div>` : ''}</td>
+      <td class="c-act">${k === 0 ? `<button class="link-btn bb-undo" onclick="htUndo('${id}')" ${APP.privacy ? 'disabled' : ''}>Batal</button>` : ''}</td></tr>`; }).join('')}</tbody>
   </table></div>`;
 }
 
@@ -3609,11 +3640,11 @@ function vHtPay() {
       <div class="form-group"><label>Tanggal</label><input id="htp_tgl" type="date" value="${bbToday()}"></div>
       ${cic ? `
       <div class="form-group"><label>Dibayar</label><input id="htp_bayar" type="number" min="0" value="${R(h.cicilan)}" oninput="htPayCalc()"></div>
-      <div class="form-group"><label>Ke bunga</label><input id="htp_bunga" type="number" min="0" value="${R(sisa * rate / 1200)}" oninput="htPayCalc()"></div>` : `
+      <div class="form-group"><label for="htp_sisa">Sisa pokok setelah bayar</label><input id="htp_sisa" type="number" min="0" placeholder="lihat di aplikasi bank" oninput="htPayCalc()"></div>` : `
       <div class="form-group"><label>Nominal ke pokok</label><input id="htp_nom" type="number" min="0" value="${ppDef || ''}" oninput="htPayCalc()"></div>
       <div class="form-group"><label>Biaya penalti (kalau ada)</label><input id="htp_pen" type="number" min="0" value="0"></div>`}
     </div>
-    ${cic ? `<div class="bb-note" style="margin-top:0">Porsi bunga dihitung dari sisa pokok × ${F(rate, 2)}% ÷ 12. Sesuaikan dengan rincian di aplikasi bank kalau berbeda.</div>` : `
+    ${cic ? `<div class="bb-note" style="margin-top:0">Isi sisa pokok sesudah cicilan ini, sesuai aplikasi bank. Bagian yang masuk ke pokok dan ke bunga dihitung otomatis. Kalau dikosongkan, bunga diperkirakan dari sisa pokok × ${F(rate, 2)}% ÷ 12.</div>` : `
     <div class="ht-subhead" style="margin:4px 0 8px">Setelah pelunasan, bank:</div>
     <label class="ht-opt"><input type="radio" name="htp_mode" value="cicilan" ${h.mode !== 'tenor' ? 'checked' : ''} onchange="htPayCalc()"><span><b>Menurunkan cicilan</b><br><span class="bb-muted">tenor tetap; isi cicilan baru sesuai info dari bank</span></span></label>
     <label class="ht-opt"><input type="radio" name="htp_mode" value="tenor" ${h.mode === 'tenor' ? 'checked' : ''} onchange="htPayCalc()"><span><b>Memperpendek tenor</b><br><span class="bb-muted">cicilan tetap ${Rp(R(h.cicilan))}, lunas lebih cepat</span></span></label>
@@ -3648,8 +3679,12 @@ function htPayVals() {
   const n = id => { const el = document.getElementById(id); const x = el ? parseFloat(el.value) : NaN; return isFinite(x) ? x : 0; };
   const sisa = htSisa(h), rate = +h.bunga || 0;
   if (P.jenis === 'cicilan') {
-    const bayar = n('htp_bayar'), bunga = n('htp_bunga'), pokok = Math.min(Math.max(bayar - bunga, 0), sisa);
-    return {h, sisa, rate, bayar, bunga, pokok, sesudah: sisa - pokok};
+    // dari bank biasanya hanya ada jumlah cicilan dan sisa pokok: pokok = turunnya sisa, bunga = sisanya.
+    // Sisa pokok dikosongkan → bunga diperkirakan dari sisa × bunga/tahun ÷ 12.
+    const bayar = n('htp_bayar'), sEl = document.getElementById('htp_sisa'), bank = !!sEl && String(sEl.value).trim() !== '';
+    if (bank) { const sb = n('htp_sisa'), pokok = sisa - sb; return {h, sisa, rate, bayar, bank, sb, pokok, bunga: bayar - pokok, sesudah: sb, ef: sisa > 0 ? (bayar - pokok) / sisa * 1200 : 0}; }
+    const bunga = R(sisa * rate / 1200), pokok = Math.min(Math.max(bayar - bunga, 0), sisa);
+    return {h, sisa, rate, bayar, bank, bunga, pokok, sesudah: sisa - pokok};
   }
   const nom = Math.min(Math.max(n('htp_nom'), 0), sisa), pen = Math.max(n('htp_pen'), 0);
   if (P.jenis === 'bayar') return {h, sisa, rate: 0, nom, pen: 0, sesudah: sisa - nom};
@@ -3659,10 +3694,28 @@ function htPayVals() {
   const cb = n('htp_cb');
   return {h, sisa, rate, nom, pen, mode, sesudah, saran, cb};
 }
+// isian cicilan yang tidak masuk akal: '' kalau aman
+function htPayCek(v) {
+  if (v.bank) {
+    if (v.sb > v.sisa + 0.5) return `Sisa pokok dari bank lebih besar dari sisa sebelum bayar (${Rp(R(v.sisa))}). Cek lagi angkanya.`;
+    if (v.pokok > v.bayar + 0.5) return `Sisa pokok turun ${Rp(R(v.pokok))}, lebih besar dari yang dibayar. Cek lagi angkanya; kalau ada pembayaran tambahan, catat lewat Pelunasan sebagian.`;
+  } else if (v.bayar > 0 && v.bunga > v.bayar) return 'Yang dibayar lebih kecil dari perkiraan bunga bulan ini. Isi sisa pokok dari aplikasi bank.';
+  return '';
+}
 function htPayCalc() {
   const v = htPayVals(), el = document.getElementById('htp-prev'); if (!v || !el) return;
   if (APP.htPay.jenis === 'cicilan') {
-    el.innerHTML = `<div class="bbc-total"><span>Ke pokok <b>${Rp(R(v.pokok))}</b></span><span class="bb-muted">sisa pokok setelah ini ${Rp(R(v.sesudah))}</span></div>`;
+    const salah = htPayCek(v);
+    if (salah || !(v.bayar > 0)) { el.innerHTML = `<div class="ht-prev-row"><span class="${salah ? 'neg' : 'bb-muted'}">${salah || 'Isi jumlah yang dibayar.'}</span></div>`; return; }
+    const pp = Math.max(0, Math.min(100, v.pokok / v.bayar * 100)), jauh = v.bank && v.rate > 0 && (v.ef < v.rate * 0.6 || v.ef > v.rate * 1.4);
+    const kr = v.bank ? '' : '≈ ';
+    el.innerHTML = `<div class="ht-prev-row"><span class="bb-muted"><i class="ht-dot p"></i>Ke pokok</span><span>${kr}<b>${Rp(R(v.pokok))}</b> · ${F(pp, 1)}%</span></div>
+      <div class="ht-prev-row"><span class="bb-muted"><i class="ht-dot b"></i>Ke bunga</span><span>${kr}<b>${Rp(R(v.bunga))}</b> · ${F(100 - pp, 1)}%</span></div>
+      ${htSplit(pp)}
+      <div class="ht-prev-row line"><span class="bb-muted">Sisa pokok jadi</span><span>${kr}<b>${Rp(R(v.sesudah))}</b></span></div>
+      ${v.bank ? '' : `<div class="bb-small bb-muted" style="padding:0 0 6px">Masih perkiraan karena sisa pokok dari bank belum diisi.</div>`}
+      ${v.bank && v.rate > 0 ? `<div class="ht-prev-row"><span class="bb-muted">Bunga bulan ini setara</span><span${jauh ? ' class="neg"' : ''}>${F(v.ef, 2)}% per tahun</span></div>` : ''}
+      ${jauh ? `<div class="bb-small neg" style="padding:0 0 6px">Jauh dari bunga hutang ${F(v.rate, 2)}%. Cek lagi angka sisa pokoknya, atau mungkin ada pembayaran sebelumnya yang belum dicatat.</div>` : ''}`;
     return;
   }
   if (APP.htPay.jenis === 'bayar') {
@@ -3693,8 +3746,10 @@ function htPaySave() {
   const e = {id: htNewId('p'), tgl, jenis: APP.htPay.jenis};
   if (e.jenis === 'cicilan') {
     if (!(v.bayar > 0)) return err('Isi jumlah yang dibayar.');
-    if (v.bunga > v.bayar) return err('Porsi bunga lebih besar dari yang dibayar.');
-    Object.assign(e, {bayar: R(v.bayar), pokok: R(v.pokok), bunga: R(v.bunga), penalti: 0});
+    const salah = htPayCek(v); if (salah) return err(salah);
+    const pk = Math.max(0, R(v.pokok));
+    // sisaBank = sisa pokok yang diisi dari bank; kira = bunga hanya perkiraan
+    Object.assign(e, {bayar: R(v.bayar), pokok: pk, bunga: Math.max(0, R(v.bayar) - pk), penalti: 0}, v.bank ? {sisaBank: R(v.sb)} : {kira: 1});
   } else if (e.jenis === 'bayar') {
     if (!(v.nom > 0)) return err('Isi jumlah yang dibayar.');
     Object.assign(e, {bayar: R(v.nom), pokok: R(v.nom), bunga: 0, penalti: 0});
@@ -5908,8 +5963,9 @@ const EXPORT_SECTIONS = [
     L.forEach(h => { const {base, plan} = htLunasInfo(h);
       if (htSkg(h)) { const S = htSkgInfo(h); out.push([h.nama, HT_JENIS[h.jenis]||'', h.pemberi||'', 0, 0, R(S.sisa), `sekaligus${h.tglTarget ? ', target ' + h.tglTarget : ''}`, `terkumpul ${R(S.ada)}`]); return; }
       out.push([h.nama, HT_JENIS[h.jenis]||'', h.pemberi||'', h.bunga, R(h.cicilan), R(htSisa(h)), base.end ? ymTxt(base.end) : '', plan && plan.end ? ymTxt(plan.end) : '']); });
-    out.push(['TOTAL','','','',R(sumBy(htAktif(),h=>+h.cicilan||0)),R(htTotalSisa())], [], ['Riwayat pembayaran'], ['Hutang','Tanggal','Jenis','Dibayar','Ke pokok','Ke bunga','Penalti']);
-    L.forEach(h => (h.riwayat||[]).forEach(r => out.push([h.nama, r.tgl, HT_BAYAR[r.jenis]||'Pembayaran', R(r.bayar), R(r.pokok), R(r.bunga), R(r.penalti)])));
+    out.push(['TOTAL','','','',R(sumBy(htAktif(),h=>+h.cicilan||0)),R(htTotalSisa())], [], ['Riwayat pembayaran'], ['Hutang','Tanggal','Jenis','Dibayar','Ke pokok','Ke bunga','Penalti','% ke pokok','Sisa pokok']);
+    L.forEach(h => { let run = +h.awal || 0; (h.riwayat||[]).forEach(r => { run -= (+r.pokok || 0); const pp = htPorsi(r);
+      out.push([h.nama, r.tgl, HT_BAYAR[r.jenis]||'Pembayaran', R(r.bayar), R(r.pokok), R(r.bunga), R(r.penalti), pp == null ? '' : +pp.toFixed(1), R(Math.max(0, run))]); }); });
     return out;
   }},
   {id:'jual', l:'Riwayat Jual', g:'Laporan', n:()=>jlArr().length, rows:()=>{
