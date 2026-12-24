@@ -932,3 +932,41 @@ test('catatan terbaru di atas: tabel dividen & riwayat beli, hapus tetap kena ba
   expect(tgl).toEqual(await page.evaluate(() => { const y = new Date().getFullYear(); return [`${y}-03-10`, `${y}-02-10`, `${y}-01-10`].map(tglID); }));
   expect(errors).toEqual([]);
 });
+
+test('harga US: ETF UCITS diambil dari bursa London (USD), kode salah ketik dapat saran + ganti sekali klik', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const harga = { 'CSPX.L': [792.88, 'USD', 'iShares Core S&P 500 UCITS ETF USD (Acc)'], 'CSP1.L': [61000, 'GBp', 'iShares (GBp)'] };
+  await page.route(/workers\.dev/, route => {
+    const u = new URL(route.request().url()), inner = u.searchParams.get('url');
+    const sym = inner ? decodeURIComponent(new URL(inner).pathname.split('/').pop()) : null;
+    if (!sym) return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+    const h = harga[sym] || (/^[A-Z]{2,4}$/.test(sym) && !['CPSX', 'CSPX', 'PCSX', 'CPXS'].includes(sym) ? [100, 'USD', sym] : null);
+    if (!h) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ chart: { result: null, error: { code: 'Not Found' } } }) });
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ chart: { result: [{ meta: { regularMarketPrice: h[0], currency: h[1], longName: h[2] } }] } }) });
+  });
+  await page.evaluate(() => {
+    APP.data.etf.push({ tgl: '2026-12-23', kode: 'CPSX', unit: 0.05, beli: 825.9, now: 792.88, posisi: 'hold', ket: '' });
+    const S = bbState(); S.porsi['etf:CPSX'] = 40;
+    APP.tab = 'etf'; render();
+  });
+  await page.locator('#btnUpdateEtf').click();
+  await expect(page.locator('#updateStatusEtf')).toContainText('Gagal: CPSX', { timeout: 20000 });
+  const saran = page.locator('.etf-saran');
+  await expect(saran).toContainText('Mungkin maksudnya CSPX');
+  await expect(saran).toContainText('bursa London, USD');
+  await page.evaluate(() => { window.confirm = () => true; });
+  await saran.getByRole('button', { name: 'Ganti ke CSPX' }).click();
+  const r = await page.evaluate(() => ({ kode: APP.data.etf.filter(x => /CSPX|CPSX/.test(x.kode)).map(x => [x.kode, x.now]), porsi: [APP.data.beliBulanan.porsi['etf:CSPX'], APP.data.beliBulanan.porsi['etf:CPSX']] }));
+  expect(r.kode).toEqual([['CSPX', 792.88]]);
+  expect(r.porsi).toEqual([40, undefined]);
+  await expect(page.locator('.etf-saran')).toHaveCount(0);
+  // update berikutnya: CSPX langsung terbaca dari bursa London
+  await page.evaluate(() => { APP.data.etf.find(x => x.kode === 'CSPX').now = 1; });
+  await page.locator('#btnUpdateEtf').click();
+  await expect(page.locator('#updateStatusEtf')).toContainText('berhasil diupdate', { timeout: 20000 });
+  await expect(page.locator('#updateStatusEtf')).not.toContainText('Gagal');
+  expect(await page.evaluate(() => APP.data.etf.find(x => x.kode === 'CSPX').now)).toBe(792.88);
+  // harga London bukan USD tidak dipakai
+  expect(await page.evaluate(() => fetchHargaEtf('CSP1'))).toBeNull();
+  expect(errors).toEqual([]);
+});
