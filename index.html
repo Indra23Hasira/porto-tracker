@@ -417,6 +417,8 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 }
 .alert-green{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0}
 .dv-pct{font-size:11px;color:var(--text3);margin-left:6px}
+.etf-saran{background:#fffbeb;border:1px solid #fde68a;color:var(--text);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;line-height:1.5}
+.etf-saran-act{display:flex;gap:8px;flex-shrink:0}
 .dv-rapi{background:#eff6ff;border:1px solid #bfdbfe;color:var(--text);line-height:1.5}
 .dv-rapi-t{font-weight:600;margin-bottom:4px;color:var(--blue)}
 .dv-rapi ul{margin:0 0 10px;padding-left:18px}
@@ -2042,6 +2044,7 @@ function vEtf() {
     </div>
   </div>
   <div id="updateStatusEtf" style="display:none;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:var(--bg2);border:1px solid var(--border)"></div>
+  ${vEtfSaran()}
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
     <div class="metric-card"><div class="metric-label">Modal (IDR)</div><div class="metric-value">${Rp(R(tM))}</div></div>
     <div class="metric-card"><div class="metric-label">Nilai Kini (IDR)</div><div class="metric-value">${Rp(R(tV))}</div></div>
@@ -5541,8 +5544,76 @@ function hitungWajarSemua() {
   }
 }
 
+// Harga + mata uang + nama dari Yahoo (Worker format ?url=); null kalau simbol tidak ada.
+async function fetchYahooMeta(symbol) {
+  const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`;
+  try {
+    const res = await fetch(`${CF_WORKER}/?url=${encodeURIComponent(yUrl)}`, {signal: AbortSignal.timeout(8000)});
+    if (res.ok) {
+      const m = (await res.json())?.chart?.result?.[0]?.meta;
+      if (m && m.regularMarketPrice > 0) return {price: m.regularMarketPrice, cur: m.currency || '', nama: m.longName || m.shortName || ''};
+    }
+  } catch (e) {}
+  return null;
+}
+// kode → simbol Yahoo yang berhasil di sesi ini (mis. CSPX → CSPX.L), supaya update berikutnya langsung kena
+const ETF_SYM = {};
+// Saham/ETF US: kode dicoba apa adanya (bursa AS). Kalau tidak ada, dicoba bursa London (.L): ETF UCITS seperti
+// CSPX, VWRA, IWDA diperdagangkan di sana dalam USD (Yahoo tidak mengenal "CSPX" tanpa .L). Harga London hanya
+// dipakai kalau mata uangnya USD, bukan GBp/GBP. (Temuan Indra 24 Des 2026: CSPX tidak pernah terupdate.)
 async function fetchHargaEtf(kode) {
-  return await fetchYahooPrice(kode);
+  const k = String(kode || '').trim().toUpperCase();
+  if (ETF_SYM[k] && ETF_SYM[k] !== k) { const m = await fetchYahooMeta(ETF_SYM[k]); if (m && m.cur === 'USD') return m.price; }
+  const p = await fetchYahooPrice(k);
+  if (p) { ETF_SYM[k] = k; return p; }
+  if (/^[A-Z0-9]{2,6}$/.test(k)) {
+    const m = await fetchYahooMeta(k + '.L');
+    if (m && m.cur === 'USD') { ETF_SYM[k] = k + '.L'; return m.price; }
+  }
+  return null;
+}
+// Kode yang tidak ditemukan: coba dua huruf bersebelahan yang tertukar (CPSX → CSPX), di bursa AS dan London.
+// Hanya disarankan kalau harganya dekat dengan harga yang tercatat (±35%), supaya tidak menyarankan ETF lain.
+async function etfSaranKode(kode, ref) {
+  const k = String(kode || '').trim().toUpperCase();
+  if (!/^[A-Z]{3,5}$/.test(k) || !(ref > 0)) return null;
+  const cand = [];
+  for (let i = 0; i < k.length - 1; i++) { const c = k.slice(0, i) + k[i + 1] + k[i] + k.slice(i + 2); if (c !== k && !cand.includes(c)) cand.push(c); }
+  let best = null;
+  for (const c of cand) for (const sym of [c, c + '.L']) {
+    const m = await fetchYahooMeta(sym);
+    if (!m || m.cur !== 'USD') continue;
+    const jarak = Math.abs(Math.log(m.price / ref));
+    if (jarak <= Math.log(1.35) && (!best || jarak < best.jarak)) best = {dari: k, ke: c, sym, price: m.price, nama: m.nama, jarak};
+  }
+  return best;
+}
+function vEtfSaran() {
+  const L = APP.etfSaran || [];
+  if (!L.length || APP.privacy) return '';
+  return L.map((x, i) => `<div class="alert etf-saran"><div>Kode <b>${esc(x.dari)}</b> tidak ditemukan di bursa. Mungkin maksudnya <b>${esc(x.ke)}</b>${x.nama ? ` — ${esc(x.nama)}` : ''}${x.sym !== x.ke ? ` (bursa London, USD)` : ''}, harga kini <b>${Usd(x.price, 2)}</b>?</div>
+    <div class="etf-saran-act"><button class="btn btn-sm btn-primary" onclick="etfGantiKode(${i})">Ganti ke ${esc(x.ke)}</button><button class="btn btn-sm" onclick="etfSaranTutup(${i})">Bukan</button></div></div>`).join('');
+}
+function etfSaranTutup(i) { (APP.etfSaran || []).splice(i, 1); render(); }
+// Ganti kode di semua tempat yang memakainya: baris US, setelan Beli Bulanan (porsi/lewati/paksa), item rencana
+// terkunci yang belum dibeli, dividen US, dan riwayat jual. Riwayat Beli Bulanan yang sudah lewat dibiarkan.
+function etfGantiKode(i) {
+  const x = (APP.etfSaran || [])[i];
+  if (!x) return;
+  const D = APP.data, dari = x.dari, ke = x.ke, sama = v => String(v || '').trim().toUpperCase() === dari;
+  const rows = (D.etf || []).filter(r => sama(r.kode));
+  if (!confirm(`Ganti kode ${dari} menjadi ${ke} di ${rows.length} baris US (beserta Beli Bulanan, dividen, dan riwayat jual)?`)) return;
+  rows.forEach(r => { r.kode = ke; r.now = +x.price.toFixed(2); });
+  const S = D.beliBulanan, kOld = 'etf:' + dari, kNew = 'etf:' + ke;
+  if (S) ['porsi', 'skip', 'paksa'].forEach(f => { if (S[f] && S[f][kOld] != null) { if (S[f][kNew] == null) S[f][kNew] = S[f][kOld]; delete S[f][kOld]; } });
+  const P = D.rencanaBeli;
+  if (P && P.items) P.items.forEach(it => { if (it.key === kOld && !it.done) { it.key = kNew; it.n = ke; } });
+  (D.divEtf || []).forEach(d => { if (sama(d.kode)) d.kode = ke; });
+  (D.jual || []).forEach(j => { if (j.k === 'etf' && sama(j.kode)) j.kode = ke; });
+  ETF_SYM[ke] = x.sym;
+  APP.etfSaran.splice(i, 1);
+  APP.flash = `✅ Kode ${dari} diganti ${ke}. Harga kini ${Usd(x.price, 2)}; berikutnya ikut ter-update otomatis.`;
+  scheduleSave(); render();
 }
 
 async function updateHargaEtf() {
@@ -5578,6 +5649,14 @@ async function updateHargaEtf() {
       }
     });
     if (i + batchSize < kodes.length) await new Promise(r => setTimeout(r, 600));
+  }
+
+  // kode yang gagal: cari kemungkinan salah ketik (disimpan di sesi saja, tampil sebagai kotak saran)
+  APP.etfSaran = [];
+  for (const kode of gagal) {
+    const r0 = etf.find(e => e.kode.toUpperCase() === kode);
+    const sar = r0 ? await etfSaranKode(kode, +r0.now || +r0.beli || 0) : null;
+    if (sar) APP.etfSaran.push(sar);
   }
 
   scheduleSave();
