@@ -1047,3 +1047,45 @@ test('yield portofolio: perkiraan dividen ÷ total investasi, net, tanda data be
   await expect(page.locator('.mg-rows')).toContainText('data belum setahun');
   expect(errors).toEqual([]);
 });
+
+for (const [w, h] of [[1180, 820], [1024, 768]]) {
+  test(`iPad landscape ${w}px: semua tabel muat tanpa digeser, menu kiri dibuka maupun diciutkan`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    const errors = await bukaDemo(page);
+    const lewat = await page.evaluate(() => {
+      const out = [];
+      for (const ciut of [false, true]) {
+        APP.sidebarCollapsed = ciut;
+        for (const t of ['saham', 'etf', 'emas', 'btc', 'rdana', 'obligasi', 'saldo', 'div', 'dana', 'hutang', 'kembang', 'jual', 'spt']) {
+          APP.tab = t; render();
+          document.querySelectorAll('.table-wrap').forEach(e => { if (e.offsetParent && e.scrollWidth - e.clientWidth > 1) out.push(`${t}${ciut ? ' (ciut)' : ''}: ${e.scrollWidth - e.clientWidth}px`); });
+        }
+      }
+      return out;
+    });
+    expect(lewat).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('menu ⋯ di Emas & Obligasi (pengganti ✏️ 🗑) membuka Ubah; laptop lebar tetap punya kolom %', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errors = await bukaDemo(page);
+  await keMenu(page, 'emas');
+  await page.locator('main table tbody tr').first().locator('.row-more').click();
+  await expect(page.locator('.row-menu')).toContainText('Ubah');
+  await expect(page.locator('.row-menu')).toContainText('Hapus');
+  await page.locator('.row-menu button', { hasText: 'Ubah' }).click();
+  await expect(page.locator('.modal-box')).toBeVisible();
+  await page.locator('.modal-box').getByRole('button', { name: 'Batal' }).click();
+  await keMenu(page, 'obligasi');
+  await expect(page.locator('main thead')).toContainText('Beli → Jatuh tempo');
+  await page.locator('main table tbody tr').first().locator('.row-more').click();
+  await page.locator('.row-menu button', { hasText: 'Ubah' }).click();
+  await expect(page.locator('.modal-box')).toBeVisible();
+  await page.locator('.modal-box').getByRole('button', { name: 'Batal' }).click();
+  await keMenu(page, 'saham');
+  await expect(page.locator('.rt-saham thead th.c-pct')).toBeVisible();
+  await expect(page.locator('.rt-saham tbody .pl-pct').first()).toBeHidden();
+  expect(errors).toEqual([]);
+});
