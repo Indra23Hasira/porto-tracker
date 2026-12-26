@@ -83,7 +83,7 @@
 - **Sembunyikan nominal** (mode privasi) untuk dipakai di tempat umum.
 - **Responsif** di HP, bisa ditambahkan ke layar utama (web app manifest).
 - Transisi halus yang otomatis mati bila perangkat meminta *reduce motion*.
-- **Gaya tampilan**: Standar, Kaca (*glassmorphism*), Neumorfik, Clay (*claymorphism*), atau Skeuo (*skeuomorphism*), dipilih di Pengaturan › Tampilan. Pilihan disimpan di akun, jadi sama di semua perangkat.
+- **Liquid Glass** ala iOS 27: isi (kartu, tabel, angka) tetap padat dan mudah dibaca, kaca hanya untuk yang mengambang di atasnya (bar atas, menu samping, laci menu HP, popup, menu ⋯) dengan tepi tipis dan kilau. Kejernihan kaca diatur dengan slider **Bening ↔ Berwarna** di Pengaturan › Tampilan, tersimpan di akun. *Reduce Transparency* di perangkat membuat kaca pekat.
 
 ---
 
@@ -103,8 +103,8 @@
 </div>
 
 <div align="center">
-<img src="docs/gaya-tampilan.webp" alt="Empat gaya tampilan" width="820" />
-<br/><sub>Empat gaya tampilan: Kaca, Neumorfik, Clay, dan Skeuo</sub>
+<img src="docs/liquid-glass.webp" alt="Liquid Glass: bening, bawaan, berwarna" width="820" />
+<br/><sub>Liquid Glass di HP dengan slider Bening, Bawaan, dan Berwarna</sub>
 </div>
 
 ---
@@ -159,7 +159,6 @@ porto-tracker/
 ├── .firebaserc         # proyek Firebase default
 ├── manifest.json       # web app manifest (ikon, nama, warna)
 ├── icon-*.png, favicon # ikon aplikasi
-├── fonts/              # huruf Nunito untuk gaya Clay (lisensi SIL OFL)
 ├── tests/              # tes Playwright (Mode Demo)
 ├── playwright.config.js, package.json
 ├── .github/workflows/  # GitHub Actions: jalankan tes di setiap push & pull request

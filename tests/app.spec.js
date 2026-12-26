@@ -333,52 +333,67 @@ test('teks dari pengguna tidak dijalankan sebagai kode', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('gaya tampilan dipilih di Pengaturan, ikut data akun, dan halaman login tetap Standar', async ({ page }) => {
+test('Liquid Glass satu-satunya tampilan: slider bening ↔ berwarna di Pengaturan, ikut data akun, halaman masuk ikut Liquid Glass', async ({ page }) => {
   const errors = await bukaDemo(page);
   const ui = () => page.evaluate(() => document.documentElement.getAttribute('data-ui'));
+  const k = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--lg-k').trim());
+  const geser = v => page.evaluate(v => { const i = document.getElementById('lg-k'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, v);
+  expect(await ui()).toBe('lg');
+  expect(await k()).toBe('0.5');
+  expect(await page.evaluate(() => /blur\(/.test(getComputedStyle(document.querySelector('.sidebar')).backdropFilter || getComputedStyle(document.querySelector('.sidebar')).webkitBackdropFilter))).toBe(true);
   await keMenu(page, 'setting');
-  await expect(page.locator('.gy-opt')).toHaveCount(5);
-  await page.locator('.gy-opt', { hasText: 'Kaca' }).click();
-  expect(await ui()).toBe('glass');
-  expect(await page.evaluate(() => APP.data.gaya)).toBe('glass');
-  await expect(page.locator('.gy-opt[aria-checked="true"]')).toContainText('Kaca');
-  await page.locator('.gy-opt', { hasText: 'Standar' }).click();
-  expect(await ui()).toBe(null);
-  expect(await page.evaluate(() => 'gaya' in APP.data)).toBe(false);
+  await expect(page.locator('.gy-opt')).toHaveCount(0);
+  await expect(page.locator('#lg-k')).toHaveValue('50');
+  await expect(page.locator('#lg-k-lbl b')).toHaveText('Bawaan');
+  await geser(0);
+  expect(await k()).toBe('0');
+  expect(await page.evaluate(() => APP.data.kaca)).toBe(0);
+  await expect(page.locator('#lg-k-lbl b')).toHaveText('Bening');
+  await geser(53);
+  await expect(page.locator('#lg-k')).toHaveValue('50');
+  expect(await page.evaluate(() => 'kaca' in APP.data)).toBe(false);
 
-  // akun login (database diganti tiruan): pilihan ikut tersimpan di dokumen akun
+  // akun login (database diganti tiruan): nilai ikut tersimpan di dokumen akun
   await page.evaluate(() => {
     window.__saved = null;
     APP.db = { collection: () => ({ doc: () => ({ set: async d => { window.__saved = JSON.parse(JSON.stringify(d)); } }) }) };
     APP.demo = false;
     APP.user = { uid: 'tes', email: 'tes@contoh.id', metadata: {}, providerData: [] };
     APP.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
-    APP.data.gaya = 'neu';
+    APP.data.kaca = 80;
     APP.tab = 'setting';
     render();
   });
-  expect(await ui()).toBe('neu');
-  await page.locator('.gy-opt', { hasText: 'Clay' }).click();
-  await page.waitForFunction(() => window.__saved && window.__saved.gaya === 'clay');
-  expect(await page.evaluate(() => document.fonts.check('600 14px Nunito') && getComputedStyle(document.body).fontFamily.startsWith('Nunito'))).toBe(true);
+  expect(await k()).toBe('0.8');
+  await expect(page.locator('#lg-k')).toHaveValue('80');
+  await geser(98);
+  await page.waitForFunction(() => window.__saved && window.__saved.kaca === 100);
+  expect(await k()).toBe('1');
+  expect(await page.evaluate(() => localStorage.getItem('pt_kaca'))).toBe('100');
 
-  // keluar akun → halaman login memakai Standar
+  // keluar akun → halaman masuk tetap Liquid Glass dengan nilai bawaan
   await page.evaluate(() => { APP.user = null; APP.data = null; render(); });
-  expect(await ui()).toBe(null);
+  expect(await ui()).toBe('lg');
+  expect(await k()).toBe('0.5');
+  expect(await page.evaluate(() => localStorage.getItem('pt_kaca'))).toBe(null);
+  expect(await page.evaluate(() => /blur\(/.test(getComputedStyle(document.querySelector('.login-card')).backdropFilter || getComputedStyle(document.querySelector('.login-card')).webkitBackdropFilter))).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test('keempat gaya tampilan tidak membuat layar HP bergeser ke samping', async ({ page }) => {
+test('Liquid Glass tidak membuat layar HP bergeser ke samping; laci menu kaca di dalam layar', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   const errors = await bukaDemo(page);
-  for (const g of ['glass', 'neu', 'clay', 'skeuo']) {
-    await page.evaluate(g => setGaya(g), g);
-    for (const tab of ['dash', 'saham', 'etf', 'beli', 'hutang', 'setting']) {
-      await page.evaluate(t => { APP.tab = t; render(); }, tab);
-      const geser = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-      expect(geser, `${g} / ${tab}`).toBe(false);
-    }
+  for (const tab of ['dash', 'saham', 'etf', 'beli', 'hutang', 'setting']) {
+    await page.evaluate(t => { APP.tab = t; render(); }, tab);
+    const geser = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+    expect(geser, tab).toBe(false);
   }
+  await page.locator('.hamburger').click();
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => { const b = document.querySelector('.sidebar').getBoundingClientRect(); return { l: b.left, r: b.right, b: b.bottom }; });
+  expect(r.l).toBeGreaterThanOrEqual(8);
+  expect(r.r).toBeLessThan(360);
+  expect(r.b).toBeLessThanOrEqual(780);
   expect(errors).toEqual([]);
 });
 
@@ -772,7 +787,7 @@ test('halaman masuk tetap tampil walau SDK Firebase gagal dimuat (tanpa error)',
 test('penanda menu samping bergeser memanjang ke menu baru dan menempel pas di menu aktif', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const errors = await bukaDemo(page);
-  await page.evaluate(() => { setMotion(true); setGaya('glass'); APP.tab = 'saham'; render(); });
+  await page.evaluate(() => { setMotion(true); APP.tab = 'saham'; render(); });
   await page.waitForTimeout(300);
   await page.locator('.sb-scroll .sb-item[data-tab="dana"]').click();
   await expect(page.locator('.sb-ind')).toHaveClass(/geser/);
@@ -792,7 +807,7 @@ test('penanda menu samping bergeser memanjang ke menu baru dan menempel pas di m
 test('pindah satu menu: penanda tidak terlempar lewat atau mundur di layar, regangan kecil', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const errors = await bukaDemo(page);
-  await page.evaluate(() => { setMotion(true); setGaya('glass'); APP.tab = 'dana'; render(); });
+  await page.evaluate(() => { setMotion(true); APP.tab = 'dana'; render(); });
   await page.waitForTimeout(900);
   for (const [dari, ke] of [['dana', 'hutang'], ['hutang', 'dana']]) {
     if (dari !== 'dana') { await page.evaluate(d => setTab(d), dari); await page.waitForTimeout(900); }
