@@ -1169,3 +1169,23 @@ test('cicilan KPR: sisa pokok yang tidak masuk akal ditolak, dikosongkan = perki
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('popup kaca bening seperti folder iPhone: halaman di belakang buram, panel tembus pandang, Berwarna lebih pekat', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  const baca = () => page.evaluate(() => {
+    const o = getComputedStyle(document.querySelector('.modal-overlay')), m = getComputedStyle(document.querySelector('.modal-box'));
+    const a = [...m.backgroundImage.matchAll(/rgba\(255, 255, 255, ([\d.]+)\)/g)].map(x => +x[1]);
+    return { ob: o.backdropFilter || o.webkitBackdropFilter, mb: m.backdropFilter || m.webkitBackdropFilter, tengah: a[1], r: parseFloat(m.borderTopLeftRadius), sh: m.boxShadow };
+  });
+  await page.evaluate(() => openModal('saham'));
+  let v = await baca();
+  expect(v.ob).toContain('blur(');
+  expect(v.mb === 'none' || v.mb === '').toBe(true);
+  expect(v.tengah).toBeLessThan(0.4);
+  expect(v.r).toBeGreaterThanOrEqual(30);
+  expect(v.sh).toContain('inset');
+  await page.evaluate(() => { closeModal(); APP.data.kaca = 100; render(); openModal('saham'); });
+  v = await baca();
+  expect(v.tengah).toBeGreaterThan(0.8);
+  expect(errors).toEqual([]);
+});

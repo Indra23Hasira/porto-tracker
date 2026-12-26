@@ -1194,18 +1194,29 @@ html[data-ui=lg] .set-switch .sw::after{box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 
 /* isian */
 html[data-ui=lg] :is(.form-group,.modal-box,.set-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}
 html[data-ui=lg] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-color:rgba(30,35,60,.17)!important}
-html[data-ui=lg] .modal-box :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:rgba(255,255,255,.82)!important;box-shadow:inset 0 1px 2px rgba(20,28,60,.06)}
+html[data-ui=lg] .modal-box :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:rgba(255,255,255,calc(.52 + .36 * var(--lg-k)))!important;border-color:rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 2px rgba(20,28,60,.07),0 0 0 .5px rgba(30,35,60,.1)}
 html[data-ui=lg] :is(input,select,textarea):focus{border-color:rgba(0,102,204,.6)!important;box-shadow:0 0 0 3px rgba(0,102,204,.16)!important}
 html[data-ui=lg] :is(.form-group,.modal-box) select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23585f6b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px;padding-right:34px}
 /* tabel di dalam kartu padat */
 html[data-ui=lg] thead th{background:#f7f8fb}
 html[data-ui=lg] tbody tr:hover td{background:#f7f8fc}
 /* popup: lembar kaca di atas halaman yang diredam */
-html[data-ui=lg] .modal-overlay{background:rgba(20,25,45,.16);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
-html[data-ui=lg] .modal-box{background:var(--lg-sheen-big),rgba(255,255,255,calc(.74 + .22 * var(--lg-k)));-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:32px;
-  box-shadow:0 0 0 .5px rgba(30,35,60,.15),inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.55),0 30px 80px rgba(20,28,60,.28),0 2px 8px rgba(20,28,60,.08)}
-html[data-ui=lg] .modal-box .modal-actions{border-top-color:rgba(30,35,60,.08)}
-html[data-ui=lg] .modal-box :is(.bbc-actions,.ex-actions){background:rgba(249,250,253,.97);border-top:.5px solid rgba(30,35,60,.1);box-shadow:0 -10px 24px -14px rgba(20,28,60,.2)}
+/* popup = lembar kaca bening seperti folder iPhone (permintaan Indra 26 Des 2026): halaman di belakang diburamkan kuat oleh
+   overlay, panel sendiri hampir bening (tanpa backdrop-filter — Safari), tepi kaca tebal: garis terang + kilau kiri-atas &
+   kanan-bawah + cahaya dalam di sekeliling tepi, tepi luar digelapkan tipis (iOS 27). Bayangan inset tidak ikut tergulir. */
+html[data-ui=lg] .modal-overlay{background:rgba(25,30,55,.16);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7)}
+@media(max-width:640px){html[data-ui=lg] .modal-overlay{-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7)}}
+html[data-ui=lg] .modal-box{--mb-a:calc(.08 + .28 * var(--lg-k) + .5 * var(--lg-k) * var(--lg-k));-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:34px;
+  background:linear-gradient(160deg,rgba(255,255,255,calc(var(--mb-a) + .16)),rgba(255,255,255,var(--mb-a)) 42%,rgba(255,255,255,calc(var(--mb-a) - .04)));
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.62),inset 2.5px 2.5px 0 -1px rgba(255,255,255,.95),inset -2.5px -2.5px 0 -1px rgba(255,255,255,.75),
+    inset 0 0 28px rgba(255,255,255,.45),inset 0 18px 32px -20px rgba(255,255,255,.9),
+    0 0 0 .5px rgba(20,25,45,.22),0 30px 70px rgba(15,20,45,.22),0 2px 8px rgba(15,20,45,.08)}
+html[data-ui=lg] .modal-box .modal-actions{border-top-color:rgba(255,255,255,.55)}
+html[data-ui=lg] .modal-box :is(.ht-seg,.fb-presets){background:rgba(118,118,128,.14)}
+html[data-ui=lg] .modal-box .ht-prev{background:rgba(255,255,255,calc(.3 + .4 * var(--lg-k)));border-color:rgba(255,255,255,.7)}
+html[data-ui=lg] .modal-box .btn:not(.btn-primary):not(.btn-success):not(.btn-danger){background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.6))}
+/* bilah tombol lengket di popup panjang: isi yang tergulir di belakangnya tidak boleh tembus (panel tidak memburamkan), jadi hampir pekat */
+html[data-ui=lg] .modal-box :is(.bbc-actions,.ex-actions){background:rgba(244,246,251,.95);border-top:.5px solid rgba(255,255,255,.8);box-shadow:0 -10px 24px -14px rgba(20,28,60,.2)}
 /* menu ⋯: popover kaca */
 html[data-ui=lg] .row-menu{background:var(--lg-sheen-big),rgba(255,255,255,calc(.5 + .42 * var(--lg-k)));-webkit-backdrop-filter:blur(calc(12px + 18px * var(--lg-k))) saturate(1.9);backdrop-filter:blur(calc(12px + 18px * var(--lg-k))) saturate(1.9);
   border:0;border-radius:20px;box-shadow:var(--lg-ring),var(--lg-spec),0 20px 50px rgba(20,28,60,.22)}
