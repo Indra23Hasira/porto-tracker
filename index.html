@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-ui="lg">
 <head>
 <meta charset="UTF-8">
 <!-- Batasi sumber script, koneksi, dan frame: hanya Firebase, login Google, dan worker harga -->
@@ -23,10 +23,11 @@
   var on = p ? p === '1' : !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   document.documentElement.classList.add(on ? 'motion' : 'no-motion');
 } catch(e) { document.documentElement.classList.add('motion'); } })();
-// Gaya tampilan akun terakhir di perangkat ini, dipakai selama memuat; setelah data akun terbaca, gaya dari akun yang berlaku
+// Tingkat kaca Liquid Glass akun terakhir di perangkat ini, dipakai selama memuat; setelah data akun terbaca, nilai akun yang berlaku
 (function(){ try {
-  var g = localStorage.getItem('pt_gaya');
-  if (g && /^(glass|neu|clay|skeuo)$/.test(g)) document.documentElement.setAttribute('data-ui', g);
+  localStorage.removeItem('pt_gaya');
+  var k = localStorage.getItem('pt_kaca');
+  if (k && /^\d{1,3}$/.test(k)) document.documentElement.style.setProperty('--lg-k', String(Math.min(100, +k) / 100));
 } catch(e) {} })();
 </script>
 
@@ -819,14 +820,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .sb-scroll:has(.sb-ind.geser) .sb-item.active .sb-ico{animation:sbPop .42s cubic-bezier(.3,.9,.4,1) .1s both}
 @keyframes sbPop{0%{transform:scale(var(--sb-p0,.9))}60%{transform:scale(var(--sb-p1,1.05))}100%{transform:scale(1)}}
 html[data-ui] .sb-scroll .sb-item.active{background:transparent;box-shadow:none}
-html[data-ui=glass] .sb-ind{border:1px solid rgba(255,255,255,.95);
-  background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.58));
-  background:linear-gradient(135deg,rgba(255,255,255,.95),color-mix(in srgb,var(--ic,var(--blue)) 12%,rgba(255,255,255,.55)));
-  box-shadow:0 10px 26px rgba(40,50,110,.18),0 2px 5px rgba(40,50,110,.08),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.55)}
-html[data-ui=glass] .sb-ind::before{left:-11px}
-html[data-ui=neu] .sb-ind{background:var(--bg);box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl)}
-html[data-ui=clay] .sb-ind{background:#fff;box-shadow:6px 8px 16px rgba(110,90,170,.16),inset -3px -4px 8px rgba(110,90,170,.08),inset 3px 3px 6px #fff}
-html[data-ui=skeuo] .sb-ind{background:rgba(0,0,0,.24);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.1)}
+html[data-ui=lg] .sb-ind{border:0;border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 60%),rgba(255,255,255,.8);
+  background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 60%),color-mix(in srgb,var(--ic,var(--blue)) 11%,rgba(255,255,255,.8));
+  box-shadow:0 0 0 .5px rgba(30,35,60,.13),inset 1px 1px 0 #fff,inset -1px -1px 0 rgba(255,255,255,.6),0 6px 18px rgba(20,28,60,.12),0 1px 2px rgba(20,28,60,.06)}
+html[data-ui=lg] .sb-ind::before{display:none}
 @media (prefers-reduced-motion:reduce){.sb-ind.geser,.sb-scroll .sb-item .sb-ico{animation:none!important}}
 
 /* label menu saat sidebar diciutkan */
@@ -1108,175 +1106,144 @@ td small{font-size:11px}
   .ht-split{max-width:none}
 }
 
-/* ================= GAYA TAMPILAN =================
-   Dipilih di Pengaturan › Tampilan, disimpan per akun (APP.data.gaya).
-   Huruf Nunito (Clay) disimpan di fonts/ (lisensi OFL), hanya diunduh saat gaya Clay dipakai.
-   Atribut <html data-ui="glass|neu|clay|skeuo">; tanpa atribut = Standar.
-   Tiap gaya mengisi --ui-card-* untuk semua kotak (kartu, tabel, panel, form). */
+/* ================= LIQUID GLASS (satu-satunya tampilan; permintaan Indra 26 Des 2026) =================
+   Mengikuti Liquid Glass iOS 27: isi (kartu, tabel, angka) tetap padat & mudah dibaca; kaca hanya untuk lapisan yang
+   mengambang di atas isi — bar atas, menu samping, laci HP, popup, menu ⋯ — dan bentuk tombol/kontrol.
+   Ciri iOS 27: tepi digelapkan tipis (--lg-ring) + kilau terang (--lg-spec, --lg-sheen), isi di belakang diredam (--lg-blur).
+   --lg-k = 0 bening … 1 berwarna (bawaan .5), diatur slider Pengaturan › Tampilan (APP.data.kaca 0–100, per akun).
+   Kaca asli (backdrop-filter) hanya di lapisan mengambang; tombol & chip di dalam kartu memakai tampilan kaca tanpa
+   backdrop-filter supaya ringan di HP. Popup: buram di .modal-overlay saja, panel tanpa backdrop-filter (Safari tidak
+   memburamkan panel di atas overlay yang sudah buram). <html data-ui="lg"> dipasang tetap di tag html. */
 html[data-ui] :is(.metric-card,.table-wrap,.donut-container,.goal-card,.set-card,.bb-panel,.filter-bar,.modal-box,.row-menu){
   background:var(--ui-card-bg);border:var(--ui-card-bd);box-shadow:var(--ui-card-sh);-webkit-backdrop-filter:var(--ui-blur,none);backdrop-filter:var(--ui-blur,none)}
 html[data-ui].motion .metric-card:hover{box-shadow:var(--ui-sh-h)}
 @media(max-width:640px){
   html[data-ui] .table-wrap:has(>table.rt){background:transparent;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  html[data-ui] table.rt tr{background:var(--ui-card-bg);border:var(--ui-card-bd);box-shadow:var(--ui-card-sh);-webkit-backdrop-filter:var(--ui-blur,none);backdrop-filter:var(--ui-blur,none)}
+  html[data-ui] table.rt tr{background:var(--ui-card-bg);border:var(--ui-card-bd);box-shadow:var(--ui-card-sh);border-radius:18px}
 }
+html[data-ui=lg]{--lg-k:.5;background:#eef0f6;
+  --bg:transparent;--bg2:#fff;--bg3:#f3f4f8;--border:rgba(40,45,70,.11);--border2:rgba(40,45,70,.22);
+  --blue:#0066cc;--blue2:#0052a3;--blue-bg:#eaf3fe;--radius:12px;--radius2:22px;
+  --lg-a:calc(.18 + .68 * var(--lg-k));
+  --lg-b:calc(4px + 22px * var(--lg-k));
+  --lg-fill:rgba(255,255,255,var(--lg-a));
+  --lg-sheen:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,0) 46%);
+  --lg-sheen-big:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,0) 120px);
+  --lg-ring:0 0 0 .5px rgba(30,35,60,.17);
+  --lg-spec:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.5);
+  --lg-drop:0 10px 30px rgba(20,28,60,.12),0 1px 3px rgba(20,28,60,.06);
+  --lg-blur:blur(var(--lg-b)) saturate(1.8) brightness(1.04);
+  --lg-btn:linear-gradient(180deg,#fff,#f4f5f9);
+  --lg-btn-sh:0 0 0 .5px rgba(30,35,60,.19),inset 0 1px 0 #fff,0 1px 2px rgba(20,28,60,.08),0 4px 12px rgba(20,28,60,.06);
+  --ui-card-bg:#fff;--ui-card-bd:0 solid transparent;--ui-blur:none;
+  --ui-card-sh:0 0 0 .5px rgba(30,35,60,.08),0 1px 2px rgba(20,28,60,.04),0 8px 24px rgba(20,28,60,.05);
+  --ui-sh-h:0 0 0 .5px rgba(30,35,60,.1),0 2px 4px rgba(20,28,60,.05),0 14px 34px rgba(20,28,60,.09)}
+/* latar: abu-abu iOS dengan cahaya warna lembut, supaya kaca punya sesuatu untuk diredam */
+html[data-ui=lg] body{background:transparent}
+html[data-ui=lg] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(900px 620px at -5% -10%,rgba(110,150,255,.26),transparent 65%),
+  radial-gradient(800px 600px at 105% 0%,rgba(70,205,195,.18),transparent 60%),
+  radial-gradient(1000px 700px at 60% 115%,rgba(255,140,190,.15),transparent 60%),#eef0f6}
+/* bar atas: toolbar seragam iOS 27 — isi yang lewat di bawahnya diredam & memudar */
+html[data-ui=lg] .header{background:linear-gradient(180deg,rgba(244,245,250,calc(.6 + .36 * var(--lg-k))),rgba(244,245,250,calc(.4 + .5 * var(--lg-k))));
+  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border-bottom:0;box-shadow:0 .5px 0 rgba(30,35,60,.1)}
+html[data-ui=lg] .header::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;background:linear-gradient(rgba(238,240,246,.5),rgba(238,240,246,0))}
+html[data-ui=lg] .header-logo-icon{border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 6px rgba(0,60,140,.25)}
+/* menu samping: panel kaca mengambang */
+html[data-ui=lg] .sidebar{border:0;background:var(--lg-sheen-big),var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-ring),var(--lg-spec),var(--lg-drop)}
+html[data-ui=lg] .sb-scroll{background:transparent}
+html[data-ui=lg] .sb-footer{border-top-color:rgba(30,35,60,.09)}
+html[data-ui=lg] .sb-item{border-radius:14px}
+html[data-ui=lg] .sb-scroll .sb-item:not(.active):hover{background:rgba(118,118,128,.1)}
+html[data-ui=lg] .sb-ico{border-radius:9px}
+html[data-ui=lg] .sb-item.active::before{display:none}
+html[data-ui=lg] .sb-footer .sb-item.active{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 60%),rgba(255,255,255,.8);
+  box-shadow:0 0 0 .5px rgba(30,35,60,.13),inset 1px 1px 0 #fff,0 6px 18px rgba(20,28,60,.12)}
+@media(min-width:769px){
+  html[data-ui=lg] .sidebar{top:62px;height:calc(100vh - 72px);height:calc(100dvh - 72px);margin:10px 0 10px 10px;border-radius:24px}
+  html[data-ui=lg] .main{padding-left:16px}
+}
+@media(max-width:768px){
+  html[data-ui=lg] .sidebar{top:62px;left:10px;bottom:10px;height:auto;border-radius:24px;transform:translateX(calc(-100% - 24px));
+    background:var(--lg-sheen-big),rgba(255,255,255,calc(.55 + .4 * var(--lg-k)))}
+  html[data-ui=lg] .sb-open .sidebar{transform:none;box-shadow:var(--lg-ring),var(--lg-spec),0 24px 60px rgba(20,28,60,.28)}
+  html[data-ui=lg] .sb-backdrop{background:rgba(20,25,45,.16)}
+}
+/* tombol & kontrol: kapsul dengan tepi tipis dan kilau; tombol utama = kaca berwarna */
+html[data-ui=lg] .btn{border:0;border-radius:999px;background:var(--lg-btn);color:var(--text);box-shadow:var(--lg-btn-sh)}
+html[data-ui=lg] .btn:hover{background:linear-gradient(180deg,#fff,#eceef4)}
+html[data-ui=lg] :is(.btn-primary,.btn-success,.btn-danger){color:#fff;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.08),0 4px 14px var(--lg-tsh,rgba(0,70,170,.28))}
+html[data-ui=lg] .btn-primary{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--blue)}
+html[data-ui=lg] .btn-primary:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),var(--blue2)}
+html[data-ui=lg] .btn-success{--lg-tsh:rgba(40,90,10,.26);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--green)}
+html[data-ui=lg] .btn-danger{--lg-tsh:rgba(150,30,30,.26);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--red)}
+html[data-ui=lg] .privacy-btn.on{background:linear-gradient(180deg,#f4f9ff,#e3efff);color:var(--blue);box-shadow:0 0 0 .5px rgba(0,102,204,.35),inset 0 1px 0 #fff,0 2px 8px rgba(0,80,180,.12)}
+html[data-ui=lg] :is(.hamburger,.kurs-chip,.pos-chip,.dd-chip,.user-pill,.hb-badge,.sb-toggle){border-color:transparent;background:var(--lg-btn);box-shadow:var(--lg-btn-sh)}
+html[data-ui=lg] :is(.hamburger,.user-pill){border-radius:999px}
+html[data-ui=lg] .demo-pill{background:linear-gradient(180deg,#fffaf0,#fff1d6);box-shadow:0 0 0 .5px rgba(186,117,23,.4),inset 0 1px 0 #fff}
+html[data-ui=lg] .pos-chip{border-radius:16px}
+html[data-ui=lg] .pos-chip.on{box-shadow:0 0 0 1.5px var(--blue),inset 0 1px 0 #fff,0 4px 12px rgba(0,80,180,.12)}
+html[data-ui=lg] :is(.ht-seg,.fb-presets){background:rgba(118,118,128,.12);border-radius:999px;padding:3px}
+html[data-ui=lg] :is(.ht-seg button,.fb-p){border-radius:999px}
+html[data-ui=lg] :is(.ht-seg button.on,.fb-p.active){background:var(--lg-sheen),#fff;box-shadow:0 0 0 .5px rgba(30,35,60,.1),inset 0 1px 0 #fff,0 3px 10px rgba(20,28,60,.12)}
+html[data-ui=lg] .google-btn{border:0;border-radius:999px;background:var(--lg-btn);box-shadow:var(--lg-btn-sh)}
+html[data-ui=lg] .bb-mode button{border:0;border-radius:999px;background:var(--lg-btn);box-shadow:var(--lg-btn-sh)}
+html[data-ui=lg] .bb-mode button.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--blue);box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.42),0 4px 14px rgba(0,70,170,.26)}
+html[data-ui=lg] .set-switch .sw::after{box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.18),inset 0 1px 0 #fff}
+/* isian */
+html[data-ui=lg] :is(.form-group,.modal-box,.set-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}
+html[data-ui=lg] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-color:rgba(30,35,60,.17)!important}
+html[data-ui=lg] .modal-box :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:rgba(255,255,255,.82)!important;box-shadow:inset 0 1px 2px rgba(20,28,60,.06)}
+html[data-ui=lg] :is(input,select,textarea):focus{border-color:rgba(0,102,204,.6)!important;box-shadow:0 0 0 3px rgba(0,102,204,.16)!important}
+html[data-ui=lg] :is(.form-group,.modal-box) select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23585f6b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px;padding-right:34px}
+/* tabel di dalam kartu padat */
+html[data-ui=lg] thead th{background:#f7f8fb}
+html[data-ui=lg] tbody tr:hover td{background:#f7f8fc}
+/* popup: lembar kaca di atas halaman yang diredam */
+html[data-ui=lg] .modal-overlay{background:rgba(20,25,45,.16);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+html[data-ui=lg] .modal-box{background:var(--lg-sheen-big),rgba(255,255,255,calc(.74 + .22 * var(--lg-k)));-webkit-backdrop-filter:none;backdrop-filter:none;border:0;border-radius:32px;
+  box-shadow:0 0 0 .5px rgba(30,35,60,.15),inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.55),0 30px 80px rgba(20,28,60,.28),0 2px 8px rgba(20,28,60,.08)}
+html[data-ui=lg] .modal-box .modal-actions{border-top-color:rgba(30,35,60,.08)}
+html[data-ui=lg] .modal-box :is(.bbc-actions,.ex-actions){background:rgba(249,250,253,.97);border-top:.5px solid rgba(30,35,60,.1);box-shadow:0 -10px 24px -14px rgba(20,28,60,.2)}
+/* menu ⋯: popover kaca */
+html[data-ui=lg] .row-menu{background:var(--lg-sheen-big),rgba(255,255,255,calc(.5 + .42 * var(--lg-k)));-webkit-backdrop-filter:blur(calc(12px + 18px * var(--lg-k))) saturate(1.9);backdrop-filter:blur(calc(12px + 18px * var(--lg-k))) saturate(1.9);
+  border:0;border-radius:20px;box-shadow:var(--lg-ring),var(--lg-spec),0 20px 50px rgba(20,28,60,.22)}
+html[data-ui=lg] .row-menu button{border-radius:12px}
+html[data-ui=lg] .row-menu button:is(:hover,:focus-visible){background:rgba(118,118,128,.13)}
+/* halaman masuk: kartu kaca */
+html[data-ui=lg] .login-card{border:0;border-radius:32px;background:var(--lg-sheen-big),rgba(255,255,255,calc(.42 + .48 * var(--lg-k)));
+  -webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-ring),var(--lg-spec),0 24px 60px rgba(20,28,60,.16)}
+html[data-ui=lg] .fl input{background:rgba(255,255,255,.85);border-color:rgba(30,35,60,.17)}
+html[data-ui=lg] .login-logo-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 12px rgba(0,60,140,.28)}
+/* aksesibilitas: Reduce Transparency → kaca pekat; Increase Contrast → tepi lebih jelas */
+@media (prefers-reduced-transparency:reduce){html[data-ui=lg]{--lg-k:1!important;--lg-a:.97;--lg-b:0px}}
+@media (prefers-contrast:more){html[data-ui=lg]{--lg-ring:0 0 0 1px rgba(20,25,40,.5);--border:rgba(30,35,55,.3);--border2:rgba(30,35,55,.45)}}
 
-/* ---------- Kaca (glassmorphism) ---------- */
-html[data-ui=glass]{background:#e8ecfb;
-  --bg:transparent;--bg2:rgba(255,255,255,.62);--bg3:rgba(255,255,255,.42);--border:rgba(110,120,160,.18);--border2:rgba(110,120,160,.34);
-  --text2:#4e5562;--text3:#525a66;--amber:#8f5a0c;--blue-bg:rgba(219,234,254,.7);--green-bg:rgba(220,252,231,.7);--red-bg:rgba(254,226,226,.7);--amber-bg:rgba(254,243,199,.75);
-  --ui-card-bg:rgba(255,255,255,.55);--ui-card-bd:1px solid rgba(255,255,255,.78);--ui-blur:blur(18px) saturate(170%);
-  --ui-card-sh:0 8px 32px rgba(40,50,110,.12),inset 0 1px 0 rgba(255,255,255,.9);--ui-sh-h:0 14px 40px rgba(40,50,110,.18),inset 0 1px 0 #fff}
-html[data-ui=glass] body{background:transparent}
-html[data-ui=glass] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
-  radial-gradient(1100px 700px at 5% -10%,#c7d2fe 0%,transparent 60%),
-  radial-gradient(900px 650px at 105% 5%,#99f6e4 0%,transparent 55%),
-  radial-gradient(1000px 700px at 55% 115%,#fbcfe8 0%,transparent 55%),
-  linear-gradient(135deg,#e0e7ff 0%,#ecfeff 50%,#fdf2f8 100%)}
-html[data-ui=glass] :is(.header,.sidebar){background:rgba(255,255,255,.45);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border-color:rgba(255,255,255,.7)}
-html[data-ui=glass] .sb-scroll{background:transparent}
-html[data-ui=glass] th{background:rgba(255,255,255,.32)}
-html[data-ui=glass] tbody tr:hover td{background:rgba(255,255,255,.4)}
-html[data-ui=glass] :is(.btn:not(.btn-primary):not(.btn-success):not(.btn-danger),.hamburger,.kurs-chip,.pos-chip,.dd-chip){background:rgba(255,255,255,.6);border-color:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(40,50,110,.08)}
-html[data-ui=glass] :is(input,select,textarea){background-color:rgba(255,255,255,.72)!important}
-/* Kaca: popup & menu ⋯ ala iPhone — panel bening di atas latar yang diburamkan, tepi berkilau, isian & tombol ikut transparan.
-   Buram diletakkan di lapisan gelap (.modal-overlay), bukan di panel: panel yang bisa digulir di HP tidak selalu ikut memburamkan isi di belakangnya. */
-html[data-ui=glass] .modal-overlay{background:rgba(25,30,70,.14);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
-html[data-ui=glass] .modal-box{background:linear-gradient(150deg,rgba(255,255,255,.64),rgba(255,255,255,.38));
-  -webkit-backdrop-filter:none;backdrop-filter:none;
-  border:1px solid rgba(255,255,255,.65);border-radius:28px;
-  box-shadow:0 30px 80px rgba(25,35,90,.28),0 2px 6px rgba(25,35,90,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35)}
-html[data-ui=glass] .modal-box :is(input,select,textarea){background-color:rgba(255,255,255,.42)!important;border:1px solid rgba(255,255,255,.8)!important;border-radius:12px;box-shadow:inset 0 1px 2px rgba(25,35,90,.08)}
-html[data-ui=glass] .modal-box :is(input,select,textarea):focus{border-color:rgba(24,95,165,.55)!important;box-shadow:0 0 0 3px rgba(24,95,165,.18),inset 0 1px 2px rgba(25,35,90,.08)!important}
-html[data-ui=glass] .modal-box .modal-actions{border-top-color:rgba(255,255,255,.6)}
-html[data-ui=glass] .modal-box .btn{border-radius:999px}
-html[data-ui=glass] .modal-box .btn:not(.btn-primary):not(.btn-success):not(.btn-danger){background:rgba(255,255,255,.5);border-color:rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(25,35,90,.08),inset 0 1px 0 #fff}
-html[data-ui=glass] .modal-box :is(.btn-primary,.btn-success,.btn-danger){box-shadow:0 6px 16px rgba(25,35,90,.22),inset 0 1px 0 rgba(255,255,255,.35)}
-html[data-ui=glass] .modal-box .btn-primary{background:linear-gradient(rgba(44,124,206,.95),rgba(24,95,165,.95));border-color:rgba(255,255,255,.35)}
-/* bilah bawah popup: hampir pekat (isi di belakangnya tidak tembus walau Safari tidak memburamkan), garis tipis berkilau di atas */
-html[data-ui=glass] .modal-box :is(.bbc-actions,.ex-actions){background:rgba(243,245,251,.96);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
-  border-top:1px solid rgba(255,255,255,.9);box-shadow:0 -10px 24px -14px rgba(25,35,90,.22)}
-html[data-ui=glass] :is(.form-group,.modal-box) select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%234e5562' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px;padding-right:34px}
-html[data-ui=glass] .row-menu{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
-  border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:0 20px 50px rgba(25,35,90,.22),inset 0 1px 0 rgba(255,255,255,.9)}
-html[data-ui=glass] .row-menu button{border-radius:12px}
-html[data-ui=glass] .row-menu button:is(:hover,:focus-visible){background:rgba(255,255,255,.6)}
-@media(max-width:768px){html[data-ui=glass] .sidebar{background:rgba(255,255,255,.86)}}
-@media(max-width:640px){html[data-ui=glass]{--ui-blur:blur(12px) saturate(160%)}}
-
-/* ---------- Neumorfik (neumorphism) ---------- */
-html[data-ui=neu]{
-  --bg:#e6e9ee;--bg2:#e6e9ee;--bg3:#dde1e7;--border:#d0d5dd;--border2:#c6ccd6;--text2:#4b525e;--text3:#545b67;--amber:#8f5a0c;--radius:12px;--radius2:20px;--nd:#c2c8d2;--nl:#fff;
-  --ui-card-bg:#e6e9ee;--ui-card-bd:1px solid transparent;
-  --ui-card-sh:8px 8px 18px var(--nd),-8px -8px 18px var(--nl);--ui-sh-h:11px 11px 24px var(--nd),-11px -11px 24px var(--nl)}
-html[data-ui=neu] .modal-box{box-shadow:16px 16px 40px rgba(0,0,0,.2),-10px -10px 28px rgba(255,255,255,.55)}
-html[data-ui=neu] .header{border-bottom-color:transparent;box-shadow:0 6px 14px rgba(160,170,186,.45)}
-html[data-ui=neu] .sidebar{border-right-color:transparent;box-shadow:6px 0 14px rgba(160,170,186,.35)}
-html[data-ui=neu] th{background:transparent}
-html[data-ui=neu] :is(.btn:not(.btn-primary):not(.btn-success):not(.btn-danger),.hamburger,.kurs-chip,.pos-chip,.dd-chip,.user-pill,.hb-badge,.sb-toggle){
-  background:var(--bg);border-color:transparent;box-shadow:4px 4px 9px var(--nd),-4px -4px 9px var(--nl)}
-html[data-ui=neu] :is(.btn-primary,.btn-success,.btn-danger){box-shadow:4px 4px 10px var(--nd),-4px -4px 10px var(--nl)}
-html[data-ui=neu] :is(.btn:active,.pos-chip.on,.privacy-btn.on){background:var(--bg)!important;box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl)!important}
-html[data-ui=neu] .fb-presets{background:var(--bg);box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl)}
-html[data-ui=neu] .fb-p.active{background:var(--bg);box-shadow:3px 3px 7px var(--nd),-3px -3px 7px var(--nl)}
-html[data-ui=neu] :is(input,select,textarea){background-color:var(--bg)!important;border-color:transparent!important;box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl)!important}
-html[data-ui=neu] .sb-item.active{background:var(--bg);box-shadow:inset 3px 3px 7px var(--nd),inset -3px -3px 7px var(--nl)}
-html[data-ui=neu] .sb-item:not(.active):hover{background:transparent;color:var(--text)}
-html[data-ui=neu] .set-switch .sw{box-shadow:inset 2px 2px 5px var(--nd),inset -2px -2px 5px var(--nl)}
-
-/* ---------- Clay (claymorphism) ---------- */
-html[data-ui=clay]{
-  --bg:#efeafb;--bg2:#fff;--bg3:#f6f2fe;--border:#ebe4f8;--border2:#dcd2f1;--text2:#555c69;--text3:#5a6170;--amber:#8f5a0c;--radius:14px;--radius2:24px;
-  --ui-card-bg:#fff;--ui-card-bd:0 solid transparent;
-  --ui-card-sh:10px 14px 28px rgba(110,90,170,.18),inset -6px -8px 14px rgba(110,90,170,.10),inset 6px 6px 12px rgba(255,255,255,.95);
-  --ui-sh-h:12px 18px 34px rgba(110,90,170,.25),inset -6px -8px 14px rgba(110,90,170,.10),inset 6px 6px 12px #fff}
-@font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-wght-normal.woff2) format('woff2-variations'),url(fonts/nunito-latin-wght-normal.woff2) format('woff2');
-  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-html[data-ui=clay] body{font-family:'Nunito',ui-rounded,'SF Pro Rounded',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-html[data-ui=clay] .metric-grid>.metric-card:nth-child(4n+1){background:#e3efff}
-html[data-ui=clay] .metric-grid>.metric-card:nth-child(4n+2){background:#e2f7e9}
-html[data-ui=clay] .metric-grid>.metric-card:nth-child(4n+3){background:#fff3d6}
-html[data-ui=clay] .metric-grid>.metric-card:nth-child(4n+4){background:#fde7f1}
-html[data-ui=clay] .header{border-bottom:0;border-radius:0 0 24px 24px;box-shadow:0 10px 24px rgba(110,90,170,.14),inset 0 -4px 10px rgba(110,90,170,.06)}
-html[data-ui=clay] .sidebar{border-right:0;background:transparent}
-html[data-ui=clay] .sb-scroll{background:transparent}
-html[data-ui=clay] .sb-footer{border-top-color:var(--border2)}
-html[data-ui=clay] .sb-item.active{background:#fff;box-shadow:6px 8px 16px rgba(110,90,170,.16),inset -3px -4px 8px rgba(110,90,170,.08),inset 3px 3px 6px #fff}
-html[data-ui=clay] th{background:#f6f2fe}
-html[data-ui=clay] .btn{border:0;border-radius:999px;box-shadow:4px 6px 12px rgba(110,90,170,.2),inset -3px -4px 8px rgba(0,0,0,.08),inset 3px 3px 6px rgba(255,255,255,.6)}
-html[data-ui=clay] :is(.hamburger,.kurs-chip,.pos-chip,.dd-chip,.hb-badge,.user-pill,.sb-toggle){border:0;box-shadow:3px 4px 9px rgba(110,90,170,.18),inset -2px -3px 6px rgba(110,90,170,.1),inset 2px 2px 5px #fff}
-html[data-ui=clay] :is(input,select,textarea){border-color:transparent!important;border-radius:14px!important;background-color:#f5f1fd!important;box-shadow:inset 3px 4px 8px rgba(110,90,170,.16),inset -3px -3px 6px #fff!important}
-html[data-ui=clay] .fb-presets{box-shadow:inset 3px 4px 8px rgba(110,90,170,.14),inset -3px -3px 6px #fff}
-@media(max-width:768px){html[data-ui=clay] .sidebar{background:#f3effc;box-shadow:10px 0 28px rgba(110,90,170,.2)}}
-
-/* ---------- Skeuo (skeuomorphism: kertas buku besar, sampul kulit, logam) ---------- */
-html[data-ui=skeuo]{background:#e2dccd;
-  --bg:#e2dccd;--bg2:#fcf9f1;--bg3:#f1eadb;--border:#e0d6c0;--border2:#c4b796;--text:#2a2317;--text2:#574d3c;--text3:#5d5344;--amber:#8f5a0c;--radius:6px;--radius2:8px;
-  --ui-card-bg:linear-gradient(#fffdf7,#f8f3e6);--ui-card-bd:1px solid #d3c7aa;
-  --ui-card-sh:inset 0 1px 0 rgba(255,255,255,.85),0 1px 2px rgba(60,40,10,.18),0 6px 14px rgba(60,40,10,.12);
-  --ui-sh-h:inset 0 1px 0 #fff,0 2px 3px rgba(60,40,10,.2),0 10px 22px rgba(60,40,10,.16)}
-html[data-ui=skeuo] body{background:transparent}
-html[data-ui=skeuo] body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
-  repeating-linear-gradient(0deg,rgba(60,40,10,.035) 0 1px,transparent 1px 3px),
-  repeating-linear-gradient(90deg,rgba(60,40,10,.03) 0 1px,transparent 1px 4px),
-  linear-gradient(#e9e3d6,#ddd6c6)}
-html[data-ui=skeuo] .header{background:repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px),linear-gradient(#f7f7f5,#d9d8d3 55%,#c9c8c2);
-  border-bottom:1px solid #9d9b93;box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(0,0,0,.28)}
-html[data-ui=skeuo] .logo-text{text-shadow:0 1px 0 #fff}
-html[data-ui=skeuo] .sidebar{--text:#fbf1dc;--text2:#f0e4ca;--text3:#f3e8cf;--bg3:rgba(255,240,210,.12);--border:rgba(255,230,190,.22);
-  background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.07),transparent 60%),repeating-radial-gradient(circle at 10% 10%,rgba(0,0,0,.05) 0 1px,transparent 1px 4px),linear-gradient(#7a5234,#5e3e26);
-  border-right:1px solid #3e2817;box-shadow:inset -1px 0 0 rgba(255,255,255,.12)}
-html[data-ui=skeuo] .sidebar::after{content:'';position:absolute;top:6px;bottom:6px;right:6px;border-right:2px dashed rgba(255,226,180,.42);pointer-events:none}
-html[data-ui=skeuo] .sb-scroll{background:transparent}
-html[data-ui=skeuo] .sb-item{text-shadow:0 -1px 0 rgba(0,0,0,.35)}
-html[data-ui=skeuo] .sb-item.active{background:rgba(0,0,0,.24);box-shadow:inset 0 2px 4px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.1)}
-html[data-ui=skeuo] .sb-item:not(.active):hover{background:rgba(255,240,210,.1)}
-html[data-ui=skeuo] .sidebar .sb-ico{background:linear-gradient(#fdf8ea,#e4d7b9);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.45)}
-html[data-ui=skeuo] .sidebar .sb-item.active .sb-ico{background:var(--c);color:#fff}
-html[data-ui=skeuo] .sb-logout:hover{background:rgba(255,200,190,.16);color:#ffd9d2}
-html[data-ui=skeuo] .sb-toggle{color:#574d3c;background:linear-gradient(#fff,#e6e1d4);border-color:#b3a88f}
-html[data-ui=skeuo] th{background:linear-gradient(#f6f0e0,#e7dcc3);text-shadow:0 1px 0 #fff;border-bottom:1px solid #cdbf9e}
-html[data-ui=skeuo] tbody tr:nth-child(even) td{background:rgba(120,95,40,.045)}
-html[data-ui=skeuo] :is(.section-title,.set-title,.logo-text,.modal-title){font-family:Georgia,'Times New Roman',serif;letter-spacing:.2px}
-html[data-ui=skeuo] :is(.btn:not(.btn-primary):not(.btn-success):not(.btn-danger),.hamburger,.kurs-chip,.pos-chip,.dd-chip){
-  background:linear-gradient(#fff,#e6e1d4);border:1px solid #b3a88f;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(0,0,0,.18);text-shadow:0 1px 0 #fff}
-html[data-ui=skeuo] .btn-primary{background:linear-gradient(#4a8ad8,#1f5596);border-color:#174276;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.3);text-shadow:0 -1px 0 rgba(0,0,0,.35)}
-html[data-ui=skeuo] .btn-success{background:linear-gradient(#5f9a2a,#356312);border-color:#2a4f0e;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.3);text-shadow:0 -1px 0 rgba(0,0,0,.35)}
-html[data-ui=skeuo] .btn-danger{background:linear-gradient(#c24a4a,#8f2424);border-color:#6f1b1b;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(0,0,0,.3)}
-html[data-ui=skeuo] .btn:active{box-shadow:inset 0 2px 4px rgba(0,0,0,.25)!important}
-html[data-ui=skeuo] :is(input,select,textarea){background-color:#fff!important;border-color:#b9ad92!important;box-shadow:inset 0 2px 3px rgba(0,0,0,.12)!important}
-html[data-ui=skeuo] .fb-presets{background:linear-gradient(#e2dccd,#efe9dc);box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
-html[data-ui=skeuo] .modal-box :is(.bbc-actions,.ex-actions){background:linear-gradient(#faf6ec,#f8f3e6)}
-html[data-ui=skeuo] .fb-p.active{background:linear-gradient(#fff,#ece6d7);box-shadow:0 1px 2px rgba(0,0,0,.25)}
-
-/* pilihan gaya di Pengaturan › Tampilan */
-.gy-head{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
-.gy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
-.gy-opt{display:flex;flex-direction:column;align-items:stretch;gap:2px;text-align:left;padding:8px 8px 10px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);color:var(--text);cursor:pointer;font-family:inherit}
-.gy-opt b{font-size:13px;margin:8px 2px 0}
-.gy-opt small{font-size:11px;color:var(--text2);line-height:1.4;margin:0 2px}
-.gy-opt:hover{border-color:var(--blue)}
-.gy-opt.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
-.gy-opt.on b::after{content:' ✓';color:var(--blue)}
-.gy-opt:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.gy-pv{position:relative;display:block;height:58px;border-radius:8px;overflow:hidden}
-.gy-pv i{position:absolute;top:13px;width:36%;height:32px;border-radius:6px}
-.gy-pv i:first-child{left:9%}
-.gy-pv i:last-child{right:9%}
-.gy-pv-std{background:#f8f9fa;border:1px solid #e5e7eb}
-.gy-pv-std i{background:#fff;border:1px solid #e5e7eb}
-.gy-pv-glass{background:radial-gradient(circle at 15% 10%,#c7d2fe,transparent 60%),radial-gradient(circle at 95% 20%,#99f6e4,transparent 55%),linear-gradient(135deg,#e0e7ff,#fdf2f8)}
-.gy-pv-glass i{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(40,50,110,.15)}
-.gy-pv-neu{background:#e6e9ee}
-.gy-pv-neu i{background:#e6e9ee;border-radius:10px;box-shadow:4px 4px 8px #c2c8d2,-4px -4px 8px #fff}
-.gy-pv-clay{background:#efeafb}
-.gy-pv-clay i{border-radius:14px;box-shadow:4px 6px 10px rgba(110,90,170,.2),inset -3px -4px 6px rgba(110,90,170,.12),inset 3px 3px 5px rgba(255,255,255,.9)}
-.gy-pv-clay i:first-child{background:#e3efff}
-.gy-pv-clay i:last-child{background:#fde7f1}
-.gy-pv-skeuo{background:linear-gradient(90deg,#6b4a2e 0 22%,#d8d1c1 22%)}
-.gy-pv-skeuo i{background:linear-gradient(#fffdf7,#f3ecdc);border:1px solid #cdbf9e;border-radius:4px;box-shadow:0 2px 4px rgba(60,40,10,.22)}
-.gy-pv-skeuo i:first-child{left:30%;width:30%}
-.gy-pv-skeuo i:last-child{right:6%;width:30%}
+/* Pengaturan › Tampilan: slider Liquid Glass (Bening ↔ Berwarna) dengan contoh */
+.lg-head{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.lg-pv{position:relative;height:150px;border-radius:22px;overflow:hidden;margin:12px 0 12px;background:
+  repeating-linear-gradient(112deg,rgba(255,255,255,.22) 0 5px,transparent 5px 17px) 0 70%/100% 42% no-repeat,
+  radial-gradient(60% 55% at 22% 108%,#2f7d4a 0 60%,transparent 61%),radial-gradient(70% 60% at 88% 112%,#3f9a5c 0 58%,transparent 59%),
+  radial-gradient(40% 40% at 78% 26%,#ffe08a,transparent 70%),linear-gradient(180deg,#5b9dff 0%,#9fd0ff 52%,#d9ecff 70%,#86c779 71%,#e3b864 100%)}
+.lg-pv-t{position:absolute;left:16px;top:14px;color:#fff;font-size:16px;font-weight:600;text-shadow:0 1px 6px rgba(0,40,90,.35)}
+.lg-pv-b{position:absolute;left:14px;bottom:14px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#16181d}
+.lg-pv-c{position:absolute;left:66px;right:14px;bottom:14px;height:44px;border-radius:999px;display:flex;align-items:center;gap:8px;padding:0 16px;color:#16181d;font-size:15px}
+.lg-pv-c span{color:rgba(22,24,29,.62)}
+:is(.lg-pv-b,.lg-pv-c){background:var(--lg-sheen),var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-ring),inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(255,255,255,.55),0 6px 18px rgba(10,30,70,.18)}
+:is(.lg-pv-b,.lg-pv-c) svg{width:18px;height:18px;flex-shrink:0}
+.lg-sl{display:flex;align-items:center;gap:12px;background:var(--bg3);border-radius:999px;padding:10px 14px}
+.lg-sl svg{width:22px;height:22px;color:var(--text2);flex-shrink:0}
+.lg-sl-in{position:relative;flex:1;min-width:0}
+.lg-sl input[type=range]{position:relative;z-index:1;display:block;width:100%;height:28px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.lg-sl input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(118,118,128,.24)}
+.lg-sl input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(118,118,128,.24)}
+.lg-sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:24px;margin-top:-9px;border-radius:999px;border:0;background:linear-gradient(180deg,#fff,#f4f5f9);box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.18),inset 0 1px 0 #fff}
+.lg-sl input[type=range]::-moz-range-thumb{width:38px;height:24px;border-radius:999px;border:0;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 3px 8px rgba(0,0,0,.18)}
+.lg-sl input[type=range]:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:999px}
+.lg-tick{position:absolute;top:22px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:rgba(118,118,128,.45);pointer-events:none}
+.lg-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin:6px 50px 0}
+.lg-lbl b{color:var(--blue);font-weight:600}
 </style>
 </head>
 <body>
@@ -1412,15 +1379,6 @@ let APP = {
   compoundAutoMsg: null,
 };
 
-// ── GAYA TAMPILAN (per akun: APP.data.gaya; kosong = Standar) ──
-const GAYA = [
-  {id:'', nama:'Standar', ket:'Bersih dan datar, seperti biasa'},
-  {id:'glass', nama:'Kaca', ket:'Glassmorphism: kartu bening di atas latar warna'},
-  {id:'neu', nama:'Neumorfik', ket:'Neumorphism: kartu timbul dari latar yang sama'},
-  {id:'clay', nama:'Clay', ket:'Claymorphism: kartu tebal membulat, warna pastel'},
-  {id:'skeuo', nama:'Skeuo', ket:'Skeuomorphism: kertas, sampul kulit, tombol mengkilap'},
-];
-
 // Status tombol proses per id tombol (lihat btnMulai); disimpan di luar DOM supaya tetap benar walau halaman dirender ulang
 const BTN_ST = {};
 // ── FIREBASE INIT ─────────────────────────────────────────
@@ -1434,6 +1392,7 @@ if (IS_CONFIGURED) {
       if (user) {
         APP.user = user;
         APP.data = await loadFromFirestore(user.uid);
+        if (APP.data) delete APP.data.gaya; // pilihan gaya lama (sebelum Liquid Glass); terhapus di simpan berikutnya
         if (divRapikan(APP.data)) scheduleSave();
       } else {
         APP.user = null;
@@ -4764,6 +4723,7 @@ function bkTerapkan() {
   bkUnduhFile('sebelum-pulihkan');
   const clean = JSON.parse(JSON.stringify(X.data));
   APP.data = {...JSON.parse(JSON.stringify(DEFAULT_DATA)), ...clean};
+  delete APP.data.gaya;
   divRapikan(APP.data);
   APP.restore = null;
   APP.flash = '✅ Data dipulihkan dari backup. Data sebelumnya sudah diunduh sebagai file cadangan.';
@@ -7092,34 +7052,51 @@ async function sendResetFromSettings() {
 }
 
 function vSetTampilan() {
-  const on = motionOn(), cur = gayaAktif();
+  const on = motionOn(), k = kacaNilai();
   return `<div class="set-card">
     <div class="set-title">Tampilan</div>
     <div class="set-switch"><div><b>Animasi halus</b><div style="font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5">Layar pembuka, transisi antar halaman, angka menghitung naik, dan grafik yang tumbuh. Matikan kalau HP terasa berat. Pengaturan ini per perangkat.</div></div>
       <button class="sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Animasi halus" onclick="setMotion(${!on})"></button></div>
-    <div class="gy-head"><b style="font-size:13px">Gaya tampilan</b>
-      <div style="font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5">${APP.demo ? 'Di Mode Demo pilihan ini hanya untuk dicoba, tidak disimpan.' : 'Tersimpan di akun ini, jadi tampilannya sama di HP, laptop, atau perangkat lain.'}</div></div>
-    <div class="gy-grid" role="radiogroup" aria-label="Gaya tampilan">
-      ${GAYA.map(g => `<button type="button" class="gy-opt${cur === g.id ? ' on' : ''}" role="radio" aria-checked="${cur === g.id}" onclick="setGaya('${g.id}')">
-        <span class="gy-pv gy-pv-${g.id || 'std'}" aria-hidden="true"><i></i><i></i></span><b>${g.nama}</b><small>${g.ket}</small></button>`).join('')}
-    </div>
+    <div class="lg-head"><b style="font-size:13px">Liquid Glass</b>
+      <div class="lg-pv" aria-hidden="true"><span class="lg-pv-t">Portfolio Tracker</span>
+        <span class="lg-pv-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg></span>
+        <span class="lg-pv-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Cari</span></span></div>
+      <div class="lg-sl">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="13" height="11" rx="4"/><rect x="8" y="9" width="13" height="11" rx="4"/></svg>
+        <div class="lg-sl-in"><input type="range" id="lg-k" min="0" max="100" step="1" value="${k}" aria-label="Liquid Glass, bening sampai berwarna" aria-valuetext="${kacaLabel(k)}" oninput="kacaGeser(this.value)" onchange="kacaSimpan(this.value)">
+          <i class="lg-tick" style="left:19px"></i><i class="lg-tick" style="left:50%"></i><i class="lg-tick" style="left:calc(100% - 19px)"></i></div>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="5" width="13" height="11" rx="4" opacity=".45"/><rect x="8" y="9" width="13" height="11" rx="4"/></svg>
+      </div>
+      <div class="lg-lbl" id="lg-k-lbl">${kacaLblHtml(k)}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5">Bening lebih tembus pandang; berwarna lebih pekat sehingga teks dan tombol lebih kontras. ${APP.demo ? 'Di Mode Demo hanya untuk dicoba, tidak disimpan.' : 'Tersimpan di akun ini, jadi sama di HP, iPad, dan laptop.'}</div></div>
   </div>`;
 }
-function gayaAktif() {
-  const g = (APP.user || APP.demo) && APP.data && APP.data.gaya;
-  return GAYA.some(x => x.id && x.id === g) ? g : '';
+// ── LIQUID GLASS: tingkat kaca per akun (APP.data.kaca 0 bening … 100 berwarna; tidak ada = 50 bawaan) ──
+function kacaNilai() {
+  const v = (APP.user || APP.demo) && APP.data ? APP.data.kaca : undefined;
+  return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 50;
 }
-function terapkanGaya() {
-  const g = gayaAktif(), el = document.documentElement;
-  if ((el.getAttribute('data-ui') || '') !== g) { if (g) el.setAttribute('data-ui', g); else el.removeAttribute('data-ui'); }
+function kacaLabel(v) { return v <= 20 ? 'Bening' : v >= 80 ? 'Berwarna' : 'Bawaan'; }
+function kacaLblHtml(v) { const l = kacaLabel(v); return ['Bening', 'Bawaan', 'Berwarna'].map(x => x === l ? `<b>${x}</b>` : `<span>${x}</span>`).join(''); }
+function kacaSetVar(v) { const el = document.documentElement, x = String(Math.round(v) / 100); if (el.style.getPropertyValue('--lg-k') !== x) el.style.setProperty('--lg-k', x); }
+function terapkanKaca() {
+  const v = kacaNilai(); kacaSetVar(v);
   // petunjuk untuk layar memuat berikutnya; Mode Demo tidak mengubahnya
-  if (!APP.demo) try { if (APP.user && APP.data && g) localStorage.setItem('pt_gaya', g); else if (!APP.user || APP.data) localStorage.removeItem('pt_gaya'); } catch(e) {}
+  if (!APP.demo) try { if (APP.user && APP.data && v !== 50) localStorage.setItem('pt_kaca', String(v)); else if (!APP.user || APP.data) localStorage.removeItem('pt_kaca'); } catch(e) {}
 }
-function setGaya(g) {
-  if (!APP.data || !GAYA.some(x => x.id === g)) return;
-  if (g) APP.data.gaya = g; else delete APP.data.gaya;
-  scheduleSave();
-  render();
+// geser = pratinjau langsung tanpa render; lepas = simpan (menempel ke Bening/Bawaan/Berwarna kalau dekat, seperti iPhone)
+function kacaGeser(v) {
+  v = +v; kacaSetVar(v);
+  const l = document.getElementById('lg-k-lbl'), i = document.getElementById('lg-k');
+  if (l) l.innerHTML = kacaLblHtml(v); if (i) i.setAttribute('aria-valuetext', kacaLabel(v));
+}
+function kacaSimpan(v) {
+  if (!APP.data) return;
+  v = Math.round(+v); for (const t of [0, 50, 100]) if (Math.abs(v - t) <= 4) v = t;
+  const i = document.getElementById('lg-k'); if (i && +i.value !== v) i.value = v;
+  kacaGeser(v);
+  if (v === 50) delete APP.data.kaca; else APP.data.kaca = v;
+  scheduleSave(); terapkanKaca();
 }
 function vSetting() {
   if (APP.demo) {
@@ -7721,7 +7698,7 @@ function render() {
   if (!root) return;
   const enter = !!APP.animEnter && motionOn(), nums = !!APP.animNums;
   APP.animEnter = false; APP.animNums = false;
-  terapkanGaya();
+  terapkanKaca();
   if (!IS_CONFIGURED || !APP.user) { root.innerHTML = vLogin(); APP._mSig = ''; mAfterRender({enter, login:true}); return; }
   const fromInd = mReadInd();
   const flash = APP.flash; APP.flash = null;
