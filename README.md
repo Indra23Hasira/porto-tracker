@@ -84,6 +84,7 @@
 - **Responsif** di HP, bisa ditambahkan ke layar utama (web app manifest).
 - Transisi halus yang otomatis mati bila perangkat meminta *reduce motion*.
 - **Liquid Glass** ala iOS 27: isi (kartu, tabel, angka) tetap padat dan mudah dibaca, kaca hanya untuk yang mengambang di atasnya (bar atas, menu samping, laci menu HP, popup, menu ⋯) dengan tepi tipis dan kilau. Kejernihan kaca diatur dengan slider **Bening ↔ Berwarna** di Pengaturan › Tampilan, tersimpan di akun. *Reduce Transparency* di perangkat membuat kaca pekat.
+- **Mode Terang / Gelap / Sistem** (Pengaturan › Tampilan, tersimpan di akun): Sistem mengikuti tampilan perangkat secara langsung, jadi kalau iPhone diatur gelap otomatis di malam hari, aplikasi ikut gelap tanpa dimuat ulang. Mode gelap ala iOS: latar hampir hitam dengan cahaya warna redup, kaca gelap bertepi terang tipis, grafik dan warna teks dicerahkan supaya kontras tetap ≥ 4,5:1.
 
 ---
 
@@ -105,6 +106,11 @@
 <div align="center">
 <img src="docs/liquid-glass.webp" alt="Liquid Glass: bening, bawaan, berwarna" width="820" />
 <br/><sub>Liquid Glass di HP dengan slider Bening, Bawaan, dan Berwarna</sub>
+</div>
+
+<div align="center">
+<img src="docs/mode-gelap.webp" alt="Mode terang, mode gelap, dan pilihan mode di Pengaturan" width="820" />
+<br/><sub>Mode terang dan gelap di HP, serta pilihan Terang / Gelap / Sistem di Pengaturan › Tampilan</sub>
 </div>
 
 ---

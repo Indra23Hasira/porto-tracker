@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin/>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin/>
 <meta name="theme-color" content="#0a0e1a"/>
+<meta name="color-scheme" content="light dark"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
@@ -34,6 +35,12 @@
   var k = localStorage.getItem('pt_kaca');
   if (k && /^\d{1,3}$/.test(k)) document.documentElement.style.setProperty('--lg-k', String(Math.min(100, +k) / 100));
 } catch(e) {} })();
+// Mode tampilan: pilihan akun terakhir di perangkat ini (pt_tema terang/gelap); tanpa pilihan = Sistem, ikut tampilan perangkat
+(function(){ var d = false; try {
+  var t = localStorage.getItem('pt_tema');
+  d = t === 'gelap' ? true : t === 'terang' ? false : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+} catch(e) {}
+document.documentElement.setAttribute('data-mode', d ? 'dark' : 'light'); })();
 </script>
 
 <style>
@@ -46,7 +53,16 @@
   --red:#A32D2D;--red-bg:#FEF2F2;
   --amber:#BA7517;--amber-bg:#FFFBEB;
   --radius:8px;--radius2:12px;
+  /* warna tambahan untuk mode gelap: nilai terang = warna yang dulu ditulis langsung (lihat blok MODE GELAP) */
+  --blue-bd:#bfdbfe;--blue-tx:#1e40af;--blue-bg2:#F8FBFF;
+  --green-bd:#bbf7d0;--green-tx:#2F5A0D;--green-tx2:#065f46;
+  --red-bd:#fca5a5;--red-bd2:#fecaca;--red-tx:#991b1b;
+  --amber-bd:#fcd34d;--amber-bd2:#fde68a;--amber-tx:#7A4A06;--amber-tx2:#92400e;
+  --blue-f:#185FA5;--blue-fh:#0C447C;--green-f:#3B6D11;--green-fh:#27500A;--red-f:#A32D2D;--red-fh:#8a2424;
+  --grid:#f1f3f5;--grid2:#e5e7eb;--grid3:#d1d5db;--c-gray:#6b7280;--c-ink:#374151;
+  --c-bei:#185FA5;--c-us:#F59E0B;--c-etf:#3B6D11;--c-emas:#BA7517;--c-btc:#A32D2D;--c-rdana:#7c3aed;--c-obl:#0891b2;--c-ihsg:#C2410C;--c-red:#dc2626;
 }
+html{color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;color:var(--text);background:var(--bg);min-height:100vh}
 /* tombol & kotak isian memakai huruf yang sama dengan teks (di Windows/Android bawaannya Arial) */
@@ -56,7 +72,7 @@ button,input,select,textarea{font-family:inherit}
 .login-page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
 .login-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:2rem;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,.06)}
 .login-logo{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem}
-.login-logo-icon{width:40px;height:40px;background:var(--blue);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.login-logo-icon{width:40px;height:40px;background:var(--blue-f);border-radius:12px;display:flex;align-items:center;justify-content:center}
 .login-logo-icon svg{width:22px;height:22px}
 .login-title{font-size:18px;font-weight:600}
 .login-sub{font-size:13px;color:var(--text2)}
@@ -133,7 +149,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-mode{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .bb-mode button{flex:1;min-width:180px;padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg2);font-size:13px;font-weight:600;cursor:pointer;color:var(--text)}
 .bb-mode button span{font-weight:400;color:var(--text2);margin-left:4px;font-size:12px}
-.bb-mode button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.bb-mode button.on{background:var(--blue-f);border-color:var(--blue-f);color:#fff}
 .bb-mode button.on span{color:#dbeafe}
 .bb-phead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:10px;font-size:14px}
 .bb-phead b{font-weight:600}
@@ -148,16 +164,16 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .cell-input.bb-num{width:62px;text-align:right;padding:5px 7px}
 .bb-i-po{white-space:nowrap}
 .bb-tg{border:1px solid;border-radius:20px;padding:3px 11px;font-size:12px;font-weight:600;cursor:pointer;min-width:58px}
-.bb-tg.on{background:var(--green-bg);border-color:#bbf7d0;color:var(--green)}
-.bb-tg.off{background:var(--amber-bg);border-color:#fcd34d;color:var(--amber)}
+.bb-tg.on{background:var(--green-bg);border-color:var(--green-bd);color:var(--green)}
+.bb-tg.off{background:var(--amber-bg);border-color:var(--amber-bd);color:var(--amber)}
 .bb-items{margin:8px 0 0 18px;font-size:13px}
 .bb-ihead,.bb-irow{display:grid;grid-template-columns:70px minmax(140px,1.6fr) 1fr 1fr 110px;gap:8px;align-items:center;padding:5px 0}
 .bb-ihead{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;padding-bottom:2px}
 .bb-irow{border-top:1px dashed var(--border)}
 .bb-irow.off>span:not(:first-child){opacity:.5}
 .bb-items .r{text-align:right}
-.bb-usd{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:8px;background:#F0FDF4;color:#3B6D11;border:1px solid #BBF7D0;font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bb-usd-sub{font-size:12px;font-weight:600;color:#3B6D11;margin-top:1px}
+.bb-usd{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:8px;background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bb-usd-sub{font-size:12px;font-weight:600;color:var(--green);margin-top:1px}
 .bb-ckurs{font-size:11px;color:var(--text3);margin-left:6px;white-space:nowrap}
 .bb-mnote{font-size:11px;color:var(--red);font-weight:500;white-space:nowrap}
 .bb-ifoot{font-size:12px;color:var(--text2);padding-top:6px}
@@ -177,8 +193,8 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .bb-empty{font-size:13px;color:var(--text2);padding:18px;text-align:center;background:var(--bg);border-radius:var(--radius)}
 .bb-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bb-act-gap{flex:1}
-.bb-flash{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0;border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:10px}
-.bb-done{background:var(--blue-bg);color:#1e40af;border:1px solid #bfdbfe;border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:12px;line-height:1.5}
+.bb-flash{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd);border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:10px}
+.bb-done{background:var(--blue-bg);color:var(--blue-tx);border:1px solid var(--blue-bd);border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:12px;line-height:1.5}
 .bbc-box{max-width:640px}
 .bbc-row{border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;transition:opacity .15s}
 .bbc-row.off{opacity:.45}
@@ -209,7 +225,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 /* rencana terkunci (beli dicicil) */
 .rb-prog{height:8px;background:var(--bg3);border-radius:8px;overflow:hidden;margin:-2px 0 12px}
 .rb-prog span{display:block;height:100%;background:var(--green);border-radius:8px;transition:width .3s}
-.rb-warn{background:var(--amber-bg);color:var(--amber);border:1px solid #fcd34d;border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:12px;line-height:1.5}
+.rb-warn{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);border-radius:var(--radius);padding:9px 12px;font-size:13px;margin-bottom:12px;line-height:1.5}
 .rb-kelas{margin-top:6px}
 .rb-khead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;padding:10px 0 6px;border-bottom:1px solid var(--border)}
 .rb-khead .bb-muted{font-weight:500}
@@ -217,7 +233,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .rb-chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);background:var(--bg2);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;padding:0;line-height:1}
 .rb-chk:hover:not(:disabled){border-color:var(--green)}
 .rb-chk:disabled{cursor:not-allowed;opacity:.5}
-.rb-row.done .rb-chk{background:var(--green);border-color:var(--green)}
+.rb-row.done .rb-chk{background:var(--green-f);border-color:var(--green-f)}
 .rb-plan{font-size:13px;color:var(--text2);margin-top:2px;line-height:1.5}
 .rb-plan b{color:var(--text)}
 .rb-row.done .rb-plan{color:var(--green)}
@@ -261,17 +277,17 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .ht-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .ht-box{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--bg)}
 .ht-box.on{border:2px solid var(--green);background:var(--green-bg);padding:11px 13px}
-.ht-box.on .metric-label,.ht-box.on .ht-big,.ht-box.on .metric-sub{color:#2F5A0D}
+.ht-box.on .metric-label,.ht-box.on .ht-big,.ht-box.on .metric-sub{color:var(--green-tx)}
 .ht-box.dash{border-style:dashed;background:var(--bg2)}
 .ht-big{font-size:22px;font-weight:700;margin:5px 0 2px}
-.ht-win{background:var(--green-bg);border:1px solid #bbf7d0;color:#2F5A0D;border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.5}
+.ht-win{background:var(--green-bg);border:1px solid var(--green-bd);color:var(--green-tx);border-radius:8px;padding:9px 13px;font-size:13px;line-height:1.5}
 .ht-legend,.kb-head{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;font-size:13px}
 .ht-legend i,.kb-key i{display:inline-block;width:20px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
-.ht-legend i.dash,.kb-key i.dash{background:repeating-linear-gradient(90deg,#6b7280 0 5px,transparent 5px 8px)}
-.kb-key i.dash.dark{background:repeating-linear-gradient(90deg,#374151 0 6px,transparent 6px 9px)}
+.ht-legend i.dash,.kb-key i.dash{background:repeating-linear-gradient(90deg,var(--c-gray) 0 5px,transparent 5px 8px)}
+.kb-key i.dash.dark{background:repeating-linear-gradient(90deg,var(--c-ink) 0 6px,transparent 6px 9px)}
 .kb-key{display:inline-flex;align-items:center;white-space:nowrap}
 .ht-chart{width:100%;height:auto;display:block}
-.ht-ax{font-size:11px;fill:#6b7280}
+.ht-ax{font-size:11px;fill:var(--c-gray)}
 .ht-pl td{background:var(--green-bg)}
 .ht-foot{display:flex;justify-content:flex-end}
 .ht-modal{max-width:560px}
@@ -282,7 +298,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .ht-seg.sm{margin:0;padding:3px}
 .ht-seg.sm button{font-size:12px;min-height:34px;padding:0 12px;flex:0 1 auto}
 .ht-need{min-height:40px;display:flex;align-items:center;padding:0 12px;border:1px dashed var(--border2);border-radius:var(--radius);background:var(--bg);font-size:16px}
-.ht-box.bad{border-color:#fca5a5;background:var(--red-bg)}
+.ht-box.bad{border-color:var(--red-bd);background:var(--red-bg)}
 .ht-opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.45;cursor:pointer}
 .ht-opt input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0}
 .ht-opt:has(input:checked){border-color:var(--blue);background:var(--blue-bg)}
@@ -307,7 +323,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .ht-dash-row:first-of-type{border-top:none;padding-top:0}
 .ht-dash-val{font-size:18px;font-weight:600;color:var(--red);margin-top:3px}
 .ht-dash-end{font-size:13px;line-height:1.5}
-.kn-net{border-color:#bfdbfe;background:#F8FBFF}
+.kn-net{border-color:var(--blue-bd);background:var(--blue-bg2)}
 .dash-metrics{grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
 @media(max-width:640px){.dash-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dash-duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:16px}
@@ -323,13 +339,13 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .kn-row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border);font-size:13px;line-height:1.45}
 .kn-row svg{flex-shrink:0;margin-top:1px}
 .kn-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--text2)}
-.bk-banner{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--amber-bg);border:1px solid #fcd34d;color:#7A4A06;border-radius:var(--radius);padding:10px 14px;font-size:13px;margin-bottom:14px;line-height:1.5}
-.bk-warn{background:var(--amber-bg);border:1px solid #fcd34d;color:#7A4A06;border-radius:8px;padding:8px 12px;font-size:13px}
+.bk-banner{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber-tx);border-radius:var(--radius);padding:10px 14px;font-size:13px;margin-bottom:14px;line-height:1.5}
+.bk-warn{background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber-tx);border-radius:8px;padding:8px 12px;font-size:13px}
 .bk-ok{font-size:13px;color:var(--text2)}
 .bk-pills{display:flex;flex-wrap:wrap;gap:6px}
 .bk-pill{font-size:13px;padding:4px 10px;border-radius:20px;background:var(--bg3)}
-.bk-danger{background:var(--red);border-color:var(--red);color:#fff}
-.btn-jual{padding:3px 8px;font-size:11px;font-weight:600;color:var(--red);border-color:#fca5a5;background:var(--bg2)}
+.bk-danger{background:var(--red-f);border-color:var(--red-f);color:#fff}
+.btn-jual{padding:3px 8px;font-size:11px;font-weight:600;color:var(--red);border-color:var(--red-bd);background:var(--bg2)}
 .btn-jual:hover:not(:disabled){background:var(--red-bg)}
 .btn-jual:disabled{opacity:.45;cursor:not-allowed}
 /* ── dana darurat: pemakaian & isi ulang ── */
@@ -337,7 +353,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 /* Rekap Harta per kelompok SPT */
 .sp-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .sp-chip{font:inherit;font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap}
-.sp-chip.on{background:var(--text);border-color:var(--text);color:#fff}
+.sp-chip.on{background:var(--text);border-color:var(--text);color:var(--bg2)}
 .sp-rk td:not(:first-child),.sp-rk th:not(:first-child){text-align:right;white-space:nowrap}
 .sp-rk tr.sp-gh td{background:var(--bg3);font-weight:600}
 .sp-rk tr.sp-it td:first-child{padding-left:22px}
@@ -386,7 +402,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .dd-kat{font-size:13px;color:var(--text2)}
 .dd-hist{margin-bottom:8px}
 .dd-hist summary{cursor:pointer;font-size:13px;font-weight:600;padding:6px 0 10px}
-.bb-dd{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.55}
+.bb-dd{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.55}
 .bb-dd-t{flex:1 1 300px;min-width:0}
 .bb-dd-a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ht-prev-row b{white-space:nowrap}
@@ -431,7 +447,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
   .rb-chk{grid-area:c}.rb-main{grid-area:m}
   .rb-right{grid-area:r;flex-direction:row;align-items:center;justify-content:space-between;white-space:normal}
 }
-.alert-green{background:var(--green-bg);color:var(--green);border:1px solid #bbf7d0}
+.alert-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
 .dv-pct{font-size:11px;color:var(--text3);margin-left:6px}
 .dv-baru{display:inline-block;font-size:11px;font-weight:500;color:#8f5a0c;background:#fef3c7;border-radius:20px;padding:1px 7px;margin-left:2px;white-space:nowrap}
 .cp-sk{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
@@ -446,9 +462,9 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .cp-sk-o.on{border-color:var(--blue);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 18%,transparent)}
 .cp-pendek{display:none}
 @media(max-width:640px){.cp-full{display:none}.cp-pendek{display:inline}.cp-sk-o{padding:9px 10px}.cp-sk-o b{font-size:14px}}
-.etf-saran{background:#fffbeb;border:1px solid #fde68a;color:var(--text);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;line-height:1.5}
+.etf-saran{background:var(--amber-bg);border:1px solid var(--amber-bd2);color:var(--text);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;line-height:1.5}
 .etf-saran-act{display:flex;gap:8px;flex-shrink:0}
-.dv-rapi{background:#eff6ff;border:1px solid #bfdbfe;color:var(--text);line-height:1.5}
+.dv-rapi{background:var(--blue-bg);border:1px solid var(--blue-bd);color:var(--text);line-height:1.5}
 .dv-rapi-t{font-weight:600;margin-bottom:4px;color:var(--blue)}
 .dv-rapi ul{margin:0 0 10px;padding-left:18px}
 .dv-rapi li{margin:2px 0}
@@ -476,7 +492,7 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 @media(max-width:480px){.ex-grid{grid-template-columns:1fr}}
 .ex-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);font-size:13px;cursor:pointer;transition:border-color .15s,background .15s}
 .ex-item:hover{border-color:var(--border2)}
-.ex-item:has(input:checked){border-color:#bfdbfe;background:var(--blue-bg)}
+.ex-item:has(input:checked){border-color:var(--blue-bd);background:var(--blue-bg)}
 .ex-item input,.ex-all-row input{width:15px;height:15px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}
 .ex-n{margin-left:auto;font-size:11px;color:var(--text3)}
 .ex-actions{flex-wrap:wrap;position:sticky;bottom:-1.5rem;background:var(--bg2);margin-bottom:-1.5rem;padding-bottom:1.5rem;z-index:1}
@@ -523,11 +539,11 @@ button.bm{width:var(--bm-w)!important;min-width:0!important;max-width:none!impor
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;background:var(--bg2);color:var(--text);transition:all .15s;white-space:nowrap}
 .btn:hover{background:var(--bg3);border-color:var(--border)}
 .btn:active{transform:scale(.98)}
-.btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
-.btn-primary:hover{background:var(--blue2);border-color:var(--blue2)}
-.btn-success{background:var(--green);color:#fff;border-color:var(--green)}
-.btn-success:hover{background:#27500A;border-color:#27500A}
-.btn-danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn-primary{background:var(--blue-f);color:#fff;border-color:var(--blue-f)}
+.btn-primary:hover{background:var(--blue-fh);border-color:var(--blue-fh)}
+.btn-success{background:var(--green-f);color:#fff;border-color:var(--green-f)}
+.btn-success:hover{background:var(--green-fh);border-color:var(--green-fh)}
+.btn-danger{background:var(--red-f);color:#fff;border-color:var(--red-f)}
 .btn-sm{padding:5px 10px;font-size:12px}
 .btn-full{width:100%}
 .btn-icon{padding:5px 8px;font-size:13px;color:var(--text2)}
@@ -541,24 +557,24 @@ button.bm{width:var(--bm-w)!important;min-width:0!important;max-width:none!impor
 .google-btn{background:#fff;border:1px solid var(--border2);color:var(--text);width:100%;padding:10px;border-radius:var(--radius);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:500;transition:all .15s}
 .google-btn:hover{background:var(--bg3);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .alert{padding:10px 14px;border-radius:var(--radius);font-size:13px;margin-bottom:12px}
-.alert-red{background:var(--red-bg);color:var(--red);border:1px solid #fca5a5}
-.alert-blue{background:var(--blue-bg);color:var(--blue);border:1px solid #bfdbfe}
+.alert-red{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+.alert-blue{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd)}
 
 /* APP LAYOUT */
 .app{display:flex;flex-direction:column;min-height:100vh}
 .header{display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:52px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
 .header-left{display:flex;align-items:center;gap:12px}
 .header-logo{display:flex;align-items:center;gap:8px}
-.header-logo-icon{width:28px;height:28px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.header-logo-icon{width:28px;height:28px;background:var(--blue-f);border-radius:8px;display:flex;align-items:center;justify-content:center}
 .header-logo-icon svg{width:16px;height:16px}
 .logo-text{font-size:16px;font-weight:600}
 .user-pill{font-size:12px;color:var(--text2);background:var(--bg3);padding:3px 10px;border-radius:20px;border:1px solid var(--border)}
 .save-status{font-size:11px;color:var(--text3);display:flex;align-items:center;gap:4px}
 .save-status.saved{color:var(--green)}
-.demo-pill{background:var(--amber-bg);color:var(--amber);border-color:#fcd34d;font-weight:600}
+.demo-pill{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd);font-weight:600}
 .privacy-btn{color:var(--text2)}
 .privacy-btn svg{width:16px;height:16px}
-.privacy-btn.on{background:var(--blue-bg);color:var(--blue);border-color:#bfdbfe}
+.privacy-btn.on{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-bd)}
 /* SIDEBAR */
 .app-body{display:flex;align-items:flex-start;flex:1}
 .sidebar{position:sticky;top:52px;height:calc(100vh - 52px);height:calc(100dvh - 52px);width:200px;flex-shrink:0;display:flex;flex-direction:column;background:var(--bg2);border-right:1px solid var(--border);transition:width .2s ease;z-index:5}
@@ -734,11 +750,11 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .kurs-value{font-size:16px;font-weight:600;color:var(--blue)}
 
 /* SETUP FIREBASE PROMPT */
-.setup-card{background:var(--amber-bg);border:1px solid #fcd34d;border-radius:var(--radius2);padding:1.25rem;margin-bottom:16px}
+.setup-card{background:var(--amber-bg);border:1px solid var(--amber-bd);border-radius:var(--radius2);padding:1.25rem;margin-bottom:16px}
 .setup-title{font-size:14px;font-weight:600;color:var(--amber);margin-bottom:8px}
 .setup-step{font-size:13px;color:var(--text);margin-bottom:6px;padding-left:16px;position:relative}
 .setup-step::before{content:attr(data-n);position:absolute;left:0;font-weight:600;color:var(--amber)}
-.setup-code{background:#fff;border:1px solid #fcd34d;border-radius:8px;padding:8px 12px;font-family:monospace;font-size:12px;color:var(--text);margin:6px 0;word-break:break-all}
+.setup-code{background:var(--bg2);border:1px solid var(--amber-bd);border-radius:8px;padding:8px 12px;font-family:monospace;font-size:12px;color:var(--text);margin:6px 0;word-break:break-all}
 
 /* SPINNER */
 .spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;animation:spin .6s linear infinite;margin:40px auto}
@@ -859,7 +875,7 @@ html[data-ui=lg] .sb-ind::before{display:none}
 .set-switch{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:13px}
 .set-switch .sw{position:relative;width:42px;height:24px;border-radius:12px;background:var(--border2);border:none;cursor:pointer;flex-shrink:0;transition:background .2s}
 .set-switch .sw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .22s cubic-bezier(.3,.8,.3,1)}
-.set-switch .sw.on{background:var(--blue)}
+.set-switch .sw.on{background:var(--blue-f)}
 .set-switch .sw.on::after{transform:translateX(18px)}
 
 /* ══ RAPIKAN TAMPILAN (Des 2026) ══════════════════════════════
@@ -966,14 +982,14 @@ html[data-ui=lg] .sb-ind::before{display:none}
 .lg-dot{width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
 
 /* Beli Bulanan: dana & daftar belanja di atas, pengaturan dilipat */
-.bb-warnline{background:var(--amber-bg);border:1px solid #fcd34d;color:#7A4A06;border-radius:12px;padding:9px 14px;font-size:13px;line-height:1.5;margin-bottom:10px}
+.bb-warnline{background:var(--amber-bg);border:1px solid var(--amber-bd);color:var(--amber-tx);border-radius:12px;padding:9px 14px;font-size:13px;line-height:1.5;margin-bottom:10px}
 .bb-dana .bb-grid{grid-template-columns:minmax(0,320px)}
 
 /* teks kecil di tabel (selisih harga wajar, sisa hari) tetap terbaca */
 td small{font-size:11px}
 
 /* satu baris per kode: ajakan gabung & penanda riwayat beli */
-.hb-gabung{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.5}
+.hb-gabung{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13px;line-height:1.5}
 .hb-gabung>div{flex:1 1 320px;min-width:0}
 .hb-badge{display:inline-block;margin-left:6px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);border-radius:20px;padding:1px 8px;font-size:11px;font-weight:600;cursor:pointer;vertical-align:1px;white-space:nowrap}
 .hb-badge:hover{border-color:var(--blue);color:var(--blue)}
@@ -1026,7 +1042,7 @@ td small{font-size:11px}
 .jl-sd .link-btn{font-size:12px}
 .jl-act{white-space:nowrap}
 .jl-act .link-btn+.link-btn{margin-left:10px}
-.sd-jl-lama{border-color:#bfdbfe;background:var(--blue-bg)}
+.sd-jl-lama{border-color:var(--blue-bd);background:var(--blue-bg)}
 .sd-jl-lama p{font-size:13px;line-height:1.5;color:var(--text2);margin:4px 0 8px}
 .sd-jl-row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--border);font-size:13px}
 .sd-jl-row>span:last-child{display:flex;align-items:center;gap:12px}
@@ -1139,7 +1155,7 @@ html[data-ui].motion .metric-card:hover{box-shadow:var(--ui-sh-h)}
 }
 html[data-ui=lg]{--lg-k:.5;background:#eef0f6;
   --bg:transparent;--bg2:#fff;--bg3:#f3f4f8;--border:rgba(40,45,70,.11);--border2:rgba(40,45,70,.22);
-  --blue:#0066cc;--blue2:#0052a3;--blue-bg:#eaf3fe;--radius:12px;--radius2:22px;
+  --blue:#0066cc;--blue2:#0052a3;--blue-bg:#eaf3fe;--blue-f:#0066cc;--blue-fh:#0052a3;--green-fh:#2f5a0d;--radius:12px;--radius2:22px;
   --lg-a:calc(.18 + .68 * var(--lg-k));
   --lg-b:calc(4px + 22px * var(--lg-k));
   --lg-fill:rgba(255,255,255,var(--lg-a));
@@ -1188,15 +1204,15 @@ html[data-ui=lg] .sb-footer .sb-item.active{background:linear-gradient(180deg,rg
 html[data-ui=lg] .btn{border:0;border-radius:999px;background:var(--lg-btn);color:var(--text);box-shadow:var(--lg-btn-sh)}
 html[data-ui=lg] :is(.btn-primary,.btn-success,.btn-danger){color:#fff;
   box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.08),0 4px 14px var(--lg-tsh,rgba(0,70,170,.28))}
-html[data-ui=lg] .btn-primary{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--blue)}
-html[data-ui=lg] .btn-success{--lg-tsh:rgba(40,90,10,.26);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--green)}
-html[data-ui=lg] .btn-danger{--lg-tsh:rgba(150,30,30,.26);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--red)}
+html[data-ui=lg] .btn-primary{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--blue-f)}
+html[data-ui=lg] .btn-success{--lg-tsh:rgba(40,90,10,.26);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--green-f)}
+html[data-ui=lg] .btn-danger{--lg-tsh:rgba(150,30,30,.26);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--red-f)}
 /* sorot hanya untuk tetikus/trackpad: di iPhone :hover menempel setelah tombol disentuh (tombol hijau sempat tampak abu-abu) */
 @media (hover:hover){
   html[data-ui=lg] .btn:not(.btn-primary):not(.btn-success):not(.btn-danger):hover{background:linear-gradient(180deg,#fff,#eceef4)}
-  html[data-ui=lg] .btn-primary:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),var(--blue2)}
-  html[data-ui=lg] .btn-success:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),#2f5a0d}
-  html[data-ui=lg] .btn-danger:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),#8a2424}
+  html[data-ui=lg] .btn-primary:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),var(--blue-fh)}
+  html[data-ui=lg] .btn-success:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),var(--green-fh)}
+  html[data-ui=lg] .btn-danger:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),var(--red-fh)}
   html[data-ui=lg] .sb-scroll .sb-item:not(.active):hover{background:rgba(118,118,128,.1)}
 }
 @media (hover:none){html[data-ui=lg] .btn:not(.bm){transition:transform .15s ease,box-shadow .15s ease}}
@@ -1211,7 +1227,7 @@ html[data-ui=lg] :is(.ht-seg button,.fb-p){border-radius:999px}
 html[data-ui=lg] :is(.ht-seg button.on,.fb-p.active){background:var(--lg-sheen),#fff;box-shadow:0 0 0 .5px rgba(30,35,60,.1),inset 0 1px 0 #fff,0 3px 10px rgba(20,28,60,.12)}
 html[data-ui=lg] .google-btn{border:0;border-radius:999px;background:var(--lg-btn);box-shadow:var(--lg-btn-sh)}
 html[data-ui=lg] .bb-mode button{border:0;border-radius:999px;background:var(--lg-btn);box-shadow:var(--lg-btn-sh)}
-html[data-ui=lg] .bb-mode button.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--blue);box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.42),0 4px 14px rgba(0,70,170,.26)}
+html[data-ui=lg] .bb-mode button.on{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--blue-f);box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.42),0 4px 14px rgba(0,70,170,.26)}
 html[data-ui=lg] .set-switch .sw::after{box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.18),inset 0 1px 0 #fff}
 /* isian */
 html[data-ui=lg] :is(.form-group,.modal-box,.set-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:12px}
@@ -1252,6 +1268,161 @@ html[data-ui=lg] .login-logo-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)
 /* aksesibilitas: Reduce Transparency → kaca pekat; Increase Contrast → tepi lebih jelas */
 @media (prefers-reduced-transparency:reduce){html[data-ui=lg]{--lg-k:1!important;--lg-a:.97;--lg-b:0px}}
 @media (prefers-contrast:more){html[data-ui=lg]{--lg-ring:0 0 0 1px rgba(20,25,40,.5);--border:rgba(30,35,55,.3);--border2:rgba(30,35,55,.45)}}
+
+/* ================= MODE GELAP (permintaan Indra 26 Des 2026) =================
+   <html data-mode="dark|light"> dipasang script head (pilihan akun terakhir di perangkat ini, atau tampilan perangkat) lalu
+   terapkanTema() di setiap render; pilihan Sistem mengikuti prefers-color-scheme secara langsung (iPhone gelap otomatis
+   di malam hari). Semua warna lewat variabel: nilai terang di :root / blok Liquid Glass, nilai gelap di sini.
+   Prinsip iOS 27 gelap: latar hampir hitam dengan cahaya warna redup, kartu #1c1d23, kaca berwarna gelap dengan tepi
+   terang tipis (bukan digelapkan), warna teks lebih terang; tombol berisi warna memakai --*-f yang lebih gelap supaya
+   huruf putih tetap kontras (≥ 4,9:1). */
+html[data-ui][data-mode=dark]{color-scheme:dark;background:#0b0c10;
+  --bg:transparent;--bg2:#1c1d23;--bg3:#26272e;
+  --text:#f2f3f5;--text2:#a8adb7;--text3:#9298a2;
+  --border:rgba(255,255,255,.1);--border2:rgba(255,255,255,.18);
+  --blue:#5aa9ff;--blue2:#8cc4ff;--blue-bg:#16263b;--blue-bg2:#182232;--blue-bd:#2a4a70;--blue-tx:#9ec5ff;
+  --green:#5fcf7b;--green-bg:#13281b;--green-bd:#28553a;--green-tx:#86e09d;--green-tx2:#86e09d;
+  --red:#ff7b72;--red-bg:#2e1719;--red-bd:#63302f;--red-bd2:#63302f;--red-tx:#ffa39c;
+  --amber:#f0b44c;--amber-bg:#2c2313;--amber-bd:#5e481b;--amber-bd2:#5e481b;--amber-tx:#f5c878;--amber-tx2:#f5c878;
+  --blue-f:#0a6fd6;--blue-fh:#0b62bd;--green-f:#2b7d3f;--green-fh:#246a35;--red-f:#c8372e;--red-fh:#ad2f27;
+  --grid:rgba(255,255,255,.06);--grid2:rgba(255,255,255,.13);--grid3:rgba(255,255,255,.22);--c-gray:#8f959f;--c-ink:#c9cdd4;
+  --c-bei:#5aa9ff;--c-us:#f5a524;--c-etf:#5fcf7b;--c-emas:#e0a03a;--c-btc:#ff7b72;--c-rdana:#a78bfa;--c-obl:#38bdf8;--c-ihsg:#ff8a4c;--c-red:#ff7b72;--warn-ic:#f5c878;
+  --lg-fill:rgba(34,36,44,var(--lg-a));
+  --lg-sheen:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 46%);
+  --lg-sheen-big:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 120px);
+  --lg-ring:0 0 0 .5px rgba(255,255,255,.16);
+  --lg-spec:inset 1px 1px 0 rgba(255,255,255,.2),inset -1px -1px 0 rgba(255,255,255,.07);
+  --lg-drop:0 10px 30px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.3);
+  --lg-blur:blur(var(--lg-b)) saturate(1.6);
+  --lg-btn:linear-gradient(180deg,#373942,#2c2e35);
+  --lg-btn-sh:0 0 0 .5px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.22);
+  --ui-card-bg:#1c1d23;
+  --ui-card-sh:0 0 0 .5px rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.28);
+  --ui-sh-h:0 0 0 .5px rgba(255,255,255,.12),0 2px 4px rgba(0,0,0,.3),0 14px 34px rgba(0,0,0,.42)}
+@media (prefers-contrast:more){html[data-ui][data-mode=dark]{--lg-ring:0 0 0 1px rgba(255,255,255,.5);--border:rgba(255,255,255,.3);--border2:rgba(255,255,255,.45);--text2:#c3c7cf;--text3:#b3b8c1}}
+/* ganti mode tanpa animasi warna (seperti iPhone) */
+html.tm-ganti *,html.tm-ganti *::before,html.tm-ganti *::after{transition:none!important}
+/* latar malam: hampir hitam dengan cahaya warna redup supaya kaca tetap punya sesuatu untuk diredam */
+html[data-mode=dark][data-ui=lg] body::before{background:
+  radial-gradient(900px 620px at -5% -10%,rgba(70,110,255,.22),transparent 65%),
+  radial-gradient(800px 600px at 105% 0%,rgba(30,170,160,.14),transparent 60%),
+  radial-gradient(1000px 700px at 60% 115%,rgba(220,70,150,.13),transparent 60%),#0b0c10}
+html[data-mode=dark][data-ui=lg] .header{background:linear-gradient(180deg,rgba(22,23,29,calc(.6 + .36 * var(--lg-k))),rgba(22,23,29,calc(.4 + .5 * var(--lg-k))));box-shadow:0 .5px 0 rgba(255,255,255,.09)}
+html[data-mode=dark][data-ui=lg] .header::after{background:linear-gradient(rgba(11,12,16,.5),rgba(11,12,16,0))}
+html[data-mode=dark][data-ui=lg] .sb-footer{border-top-color:rgba(255,255,255,.08)}
+html[data-mode=dark][data-ui=lg] .sb-footer .sb-item.active{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),rgba(255,255,255,.08);
+  box-shadow:0 0 0 .5px rgba(255,255,255,.14),inset 1px 1px 0 rgba(255,255,255,.16),0 6px 18px rgba(0,0,0,.3)}
+html[data-mode=dark][data-ui=lg] .sb-ind{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),color-mix(in srgb,var(--ic,var(--blue)) 22%,rgba(58,60,70,.75));
+  box-shadow:0 0 0 .5px rgba(255,255,255,.14),inset 1px 1px 0 rgba(255,255,255,.16),inset -1px -1px 0 rgba(255,255,255,.05),0 6px 18px rgba(0,0,0,.35)}
+html[data-mode=dark] .sb-ico{background:color-mix(in srgb,var(--c) 26%,transparent);color:color-mix(in srgb,var(--c) 50%,#fff)}
+html[data-mode=dark] .sb-item.active .sb-ico{background:var(--c);color:#fff}
+html[data-mode=dark] :is(.sb-tip,.sb-tip::before){background:#3a3c45}
+html[data-mode=dark] .sb-tip{box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.4)}
+@media(max-width:768px){
+  html[data-mode=dark][data-ui=lg] .sidebar{background:var(--lg-sheen-big),rgba(30,32,40,calc(.55 + .4 * var(--lg-k)))}
+  html[data-mode=dark][data-ui=lg] .sb-open .sidebar{box-shadow:var(--lg-ring),var(--lg-spec),0 24px 60px rgba(0,0,0,.55)}
+  html[data-mode=dark][data-ui=lg] .sb-backdrop{background:rgba(0,0,0,.35)}
+}
+/* tombol & kontrol */
+@media (hover:hover){
+  html[data-mode=dark][data-ui=lg] .btn:not(.btn-primary):not(.btn-success):not(.btn-danger):hover{background:linear-gradient(180deg,#41434d,#33353d)}
+  html[data-mode=dark][data-ui=lg] .sb-scroll .sb-item:not(.active):hover{background:rgba(118,118,128,.18)}
+}
+html[data-mode=dark][data-ui=lg] .privacy-btn.on{background:linear-gradient(180deg,#1d3352,#16283f);color:var(--blue);box-shadow:0 0 0 .5px rgba(90,169,255,.45),inset 0 1px 0 rgba(255,255,255,.08),0 2px 8px rgba(0,0,0,.3)}
+html[data-mode=dark][data-ui=lg] .demo-pill{background:linear-gradient(180deg,#3a2e17,#2c2313);box-shadow:0 0 0 .5px rgba(240,180,76,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-mode=dark][data-ui=lg] .pos-chip.on{box-shadow:0 0 0 1.5px var(--blue),inset 0 1px 0 rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.3)}
+html[data-mode=dark][data-ui=lg] :is(.ht-seg,.fb-presets){background:rgba(118,118,128,.24)}
+html[data-mode=dark][data-ui=lg] :is(.ht-seg button.on,.fb-p.active){background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 46%),#55565f;box-shadow:0 0 0 .5px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12),0 3px 10px rgba(0,0,0,.35)}
+html[data-mode=dark][data-ui=lg] .fb-p.active{color:#fff}
+html[data-mode=dark][data-ui=lg] .set-switch .sw:not(.on){background:rgba(118,118,128,.32)}
+html[data-mode=dark] .bb-mode button.on span{color:#f5f9ff}
+/* isian: kotak sedikit lebih gelap dari kartu (seperti iOS) */
+html[data-mode=dark] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:#131419;color:var(--text)}
+html[data-mode=dark][data-ui=lg] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-color:rgba(255,255,255,.14)!important}
+html[data-mode=dark][data-ui=lg] .modal-box :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:rgba(14,15,20,calc(.4 + .4 * var(--lg-k)))!important;border-color:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+html[data-mode=dark][data-ui=lg] :is(input,select,textarea):focus{border-color:rgba(90,169,255,.75)!important;box-shadow:0 0 0 3px rgba(90,169,255,.24)!important}
+html[data-mode=dark][data-ui=lg] :is(.form-group,.modal-box) select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23a8adb7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+:where(html[data-mode=dark]) input::placeholder{color:#7d838d}
+html[data-mode=dark][data-ui=lg] thead th{background:#23242b}
+html[data-mode=dark][data-ui=lg] tbody tr:hover td{background:#22232a}
+/* popup kaca gelap: tetap bening di atas halaman yang diburamkan, tepi kaca terang tipis */
+html[data-mode=dark][data-ui=lg] .modal-overlay{background:rgba(0,0,0,.32)}
+html[data-mode=dark][data-ui=lg] .modal-box{
+  background:linear-gradient(160deg,rgba(62,64,76,calc(var(--mb-a) + .16)),rgba(40,42,52,var(--mb-a)) 42%,rgba(33,35,43,calc(var(--mb-a) - .04)));
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),inset 2.5px 2.5px 0 -1px rgba(255,255,255,.34),inset -2.5px -2.5px 0 -1px rgba(255,255,255,.12),
+    inset 0 0 28px rgba(255,255,255,.04),inset 0 18px 32px -20px rgba(255,255,255,.16),
+    0 0 0 .5px rgba(0,0,0,.6),0 30px 70px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.3)}
+html[data-mode=dark][data-ui=lg] .modal-box .modal-actions{border-top-color:rgba(255,255,255,.1)}
+html[data-mode=dark][data-ui=lg] .modal-box :is(.ht-seg,.fb-presets){background:rgba(118,118,128,.26)}
+html[data-mode=dark][data-ui=lg] .modal-box .ht-prev{background:rgba(255,255,255,calc(.04 + .04 * var(--lg-k)));border-color:rgba(255,255,255,.1)}
+html[data-mode=dark][data-ui=lg] .modal-box .btn:not(.btn-primary):not(.btn-success):not(.btn-danger){background:linear-gradient(180deg,rgba(84,86,98,.75),rgba(62,64,74,.6))}
+html[data-mode=dark][data-ui=lg] .modal-box :is(.bbc-actions,.ex-actions){background:rgba(32,33,40,.95);border-top:.5px solid rgba(255,255,255,.1);box-shadow:0 -10px 24px -14px rgba(0,0,0,.5)}
+html[data-mode=dark][data-ui=lg] .row-menu{background:var(--lg-sheen-big),rgba(36,38,46,calc(.5 + .42 * var(--lg-k)));box-shadow:var(--lg-ring),var(--lg-spec),0 20px 50px rgba(0,0,0,.5)}
+html[data-mode=dark][data-ui=lg] .row-menu button:is(:hover,:focus-visible){background:rgba(118,118,128,.24)}
+html[data-mode=dark][data-ui=lg] .login-card{background:var(--lg-sheen-big),rgba(30,32,40,calc(.42 + .48 * var(--lg-k)));box-shadow:var(--lg-ring),var(--lg-spec),0 24px 60px rgba(0,0,0,.5)}
+html[data-mode=dark][data-ui=lg] .fl input{background:rgba(14,15,20,.6)}
+/* label & lencana khusus */
+html[data-mode=dark] .pos-pill.hold{background:#1f2340;color:#a5b4fc;border-color:#3b3f74}
+html[data-mode=dark] .pos-pill.swing{background:#2e1f12;color:#fdba74;border-color:#5c3a1c}
+html[data-mode=dark] :is(.pos-chip.hold .pc-l::before,.pos-chip.none .pc-l::before){background:#818cf8}
+html[data-mode=dark] .pos-chip.swing .pc-l::before{background:#fb923c}
+html[data-mode=dark] .sp-g-kas{background:#12302a;color:#7ee0c0}
+html[data-mode=dark] .sp-g-inv{background:#14273d;color:#9ec5ff}
+html[data-mode=dark] .sp-g-lain{background:#33280f;color:#f5c878}
+html[data-mode=dark] .sp-g-dk{background:#23214a;color:#b9b3ff}
+html[data-mode=dark] .dv-baru{color:var(--amber-tx);background:var(--amber-bg)}
+html[data-mode=dark] :is(.ta-band,.lg-band){background:#24502c}
+html[data-mode=dark] :is(.ta-dot,.lg-dot){border-color:var(--bg2);box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+/* lencana & teks berwarna dari data (kategori risiko, jenis dana, jenis emas/obligasi): warna asli dicerahkan */
+.tb{background:var(--tb);color:var(--tf)}
+.tc{color:var(--tf)}
+html[data-mode=dark] .tb{background:color-mix(in srgb,var(--tf) 22%,#23242b);color:color-mix(in srgb,var(--tf) 42%,#fff)}
+html[data-mode=dark] .tc{color:color-mix(in srgb,var(--tf) 42%,#fff)}
+/* contoh Liquid Glass di Pengaturan: langit malam */
+html[data-mode=dark] .lg-pv{background:
+  repeating-linear-gradient(112deg,rgba(255,255,255,.06) 0 5px,transparent 5px 17px) 0 70%/100% 42% no-repeat,
+  radial-gradient(60% 55% at 22% 108%,#173d26 0 60%,transparent 61%),radial-gradient(70% 60% at 88% 112%,#1f4c2f 0 58%,transparent 59%),
+  radial-gradient(9% 14% at 78% 26%,#f4f1de 0 70%,transparent 74%),radial-gradient(30% 34% at 78% 26%,rgba(244,241,222,.25),transparent 70%),
+  radial-gradient(1px 1px at 20% 22%,#fff,transparent),radial-gradient(1px 1px at 42% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 58% 34%,#fff,transparent),radial-gradient(1px 1px at 90% 10%,#fff,transparent),
+  linear-gradient(180deg,#081634 0%,#1b3466 52%,#2c4a80 70%,#1e3d27 71%,#3b3220 100%)}
+html[data-mode=dark] :is(.lg-pv-b,.lg-pv-c){color:var(--text);box-shadow:var(--lg-ring),inset 1.5px 1.5px 0 rgba(255,255,255,.28),inset -1px -1px 0 rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.4)}
+html[data-mode=dark] .lg-pv-c span{color:rgba(242,243,245,.62)}
+html[data-mode=dark] .lg-sl input[type=range]::-webkit-slider-runnable-track{background:rgba(118,118,128,.4)}
+html[data-mode=dark] .lg-sl input[type=range]::-moz-range-track{background:rgba(118,118,128,.4)}
+
+/* Pengaturan › Tampilan: Mode tampilan Terang / Gelap / Sistem dengan contoh layar (seperti Settings › Display iPhone) */
+.tm-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 8px}
+.tm-o{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:12px 8px 12px;border:0;border-radius:18px;background:var(--bg3);color:var(--text);font:inherit;cursor:pointer;transition:box-shadow .15s ease,transform .15s ease}
+.tm-o.on{box-shadow:0 0 0 2px var(--blue)}
+.tm-o:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.motion .tm-o:active{transform:scale(.97)}
+@media (hover:hover){.tm-o:not(.on):hover{box-shadow:0 0 0 1px var(--border2)}}
+.tm-pv{position:relative;display:block;width:100%;max-width:112px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.12);margin-bottom:3px}
+.tm-scr{position:absolute;inset:0;display:block}
+.tm-scr.l{background:radial-gradient(90% 70% at 0 0,rgba(110,150,255,.3),transparent 70%),#eef0f6}
+.tm-scr.d{background:radial-gradient(90% 70% at 0 0,rgba(70,110,255,.3),transparent 70%),#0b0c10}
+.tm-pv-sistem .tm-scr.d{clip-path:polygon(60% 0,100% 0,100% 100%,40% 100%)}
+.tm-scr i{position:absolute;display:block;border-radius:5px}
+.tm-scr i:nth-child(1){left:0;right:0;top:0;height:17%;border-radius:0}
+.tm-scr i:nth-child(2){left:9%;right:9%;top:28%;height:29%}
+.tm-scr i:nth-child(3){left:9%;right:42%;top:65%;height:24%}
+.tm-scr.l i{background:#fff;box-shadow:0 0 0 .5px rgba(30,35,60,.1)}
+.tm-scr.l i:nth-child(1){background:rgba(255,255,255,.8)}
+.tm-scr.l i:nth-child(2){background:linear-gradient(#0066cc,#0066cc) 12% 34%/38% 16% no-repeat,linear-gradient(#d9dce3,#d9dce3) 12% 72%/60% 12% no-repeat,#fff}
+.tm-scr.d i{background:#1c1d23;box-shadow:0 0 0 .5px rgba(255,255,255,.1)}
+.tm-scr.d i:nth-child(1){background:rgba(28,29,35,.9)}
+.tm-scr.d i:nth-child(2){background:linear-gradient(#5aa9ff,#5aa9ff) 12% 34%/38% 16% no-repeat,linear-gradient(#3a3c45,#3a3c45) 12% 72%/60% 12% no-repeat,#1c1d23}
+.tm-lbl{font-size:13px;font-weight:600}
+.tm-sub{font-size:11px;color:var(--text2);margin-top:-3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tm-rad{width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--border2);margin-top:3px;display:flex;align-items:center;justify-content:center}
+.tm-o.on .tm-rad{background:var(--blue-f);box-shadow:none}
+.tm-o.on .tm-rad::after{content:'';width:9px;height:5px;border:solid #fff;border-width:0 0 2px 2px;rotate:-45deg;translate:0 -1px}
+.tm-hint{font-size:12px;color:var(--text2);line-height:1.5}
+.tm-next{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+html[data-ui=lg] .tm-o{background:var(--lg-btn);box-shadow:var(--lg-btn-sh)}
+html[data-ui=lg] .tm-o.on{box-shadow:0 0 0 2px var(--blue),inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,80,180,.14)}
+html[data-mode=dark][data-ui=lg] .tm-o.on{box-shadow:0 0 0 2px var(--blue),inset 0 1px 0 rgba(255,255,255,.1),0 4px 14px rgba(0,0,0,.35)}
+@media(max-width:380px){.tm-opts{gap:7px}.tm-o{padding:10px 5px}}
 
 /* Pengaturan › Tampilan: slider Liquid Glass (Bening ↔ Berwarna) dengan contoh */
 .lg-head{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
@@ -1937,7 +2108,7 @@ function vTargetAlokasi(tot, ts, te, tem, tb) {
 function vDash() {
   const ts=tSaham(), te=tEtf(), tem=tEmas(), tb=tBtc(), td=tDana(), trd=tRdana(), tob=tObligasi();
   const tot = ts+te+tem+tb+trd+tob;
-  const items = [['Saham BEI',ts,'#185FA5'],['US',te,'#3B6D11'],['Emas',tem,'#BA7517'],['Crypto',tb,'#A32D2D'],['Reksadana',trd,'#7c3aed'],['Obligasi',tob,'#0891b2']];
+  const items = [['Saham BEI',ts,'var(--c-bei)'],['US',te,'var(--c-etf)'],['Emas',tem,'var(--c-emas)'],['Crypto',tb,'var(--c-btc)'],['Reksadana',trd,'var(--c-rdana)'],['Obligasi',tob,'var(--c-obl)']];
   // Modal per kelas aset, untuk P&L belum terealisasi (dividen tidak dihitung)
   const modalKelas = [
     cSaham().reduce((a,r)=>a+r.m,0),
@@ -2026,10 +2197,10 @@ function vDash() {
     <div class="donut-wrap">
       <svg width="120" height="120" viewBox="0 0 96 96" role="img" aria-label="Komposisi portofolio per kelas aset">
         <defs><mask id="donut-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="96" height="96"><circle class="m-sweep" cx="48" cy="48" r="38" fill="none" stroke="#fff" stroke-width="20" stroke-dasharray="240" stroke-dashoffset="0" transform="rotate(-90 48 48)"/></mask></defs>
-        <circle cx="48" cy="48" r="38" fill="none" stroke="#e5e7eb" stroke-width="18"/>
+        <circle cx="48" cy="48" r="38" fill="none" stroke="var(--grid2)" stroke-width="18"/>
         <g mask="url(#donut-mask)">${donut}</g>
-        <text x="48" y="45" text-anchor="middle" font-size="9" fill="#5f6672">Total</text>
-        <text x="48" y="57" text-anchor="middle" font-size="10" font-weight="600" fill="#1a1a1a">${APP.privacy?'•••':F(tot/1e6,1)+' jt'}</text>
+        <text x="48" y="45" text-anchor="middle" font-size="9" fill="var(--text2)">Total</text>
+        <text x="48" y="57" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text)">${APP.privacy?'•••':F(tot/1e6,1)+' jt'}</text>
       </svg>
       <div class="al-wrap"><table class="al-tbl">
         <thead><tr><th>Aset</th><th class="al-num">Nilai</th><th class="al-num">Porsi</th><th class="al-num">P&amp;L</th><th class="al-num" title="P&L dibanding modal kelas aset itu sendiri">Thd Modal</th><th class="al-num" title="P&L dibanding total modal semua investasi. Kalau dijumlah = P&L total portofolio">Thd Total</th></tr></thead>
@@ -2060,14 +2231,14 @@ function vDivDash(bei, us, yr) {
   const slot = (W - L - Rr) / 12, bw = Math.min(24, slot * .32), Y = v => T + (1 - v / max) * (H - T - B);
   const bars = bei.map((b, i) => {
     const cx = L + slot * (i + .5), u = us[i];
-    return `${b > 0 ? `<rect class="m-col" style="--i:${i*35}ms" x="${(cx - bw - 1).toFixed(1)}" y="${Y(b).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(b)).toFixed(1)}" rx="3" fill="#185FA5"><title>BEI ${BULAN[i]}: ${APP.privacy ? '•••' : Rp(R(b))}</title></rect>` : ''}
-      ${u > 0 ? `<rect class="m-col" style="--i:${i*35}ms" x="${(cx + 1).toFixed(1)}" y="${Y(u).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(u)).toFixed(1)}" rx="3" fill="#F59E0B"><title>US ${BULAN[i]}: ${APP.privacy ? '•••' : Rp(R(u))}</title></rect>` : ''}
+    return `${b > 0 ? `<rect class="m-col" style="--i:${i*35}ms" x="${(cx - bw - 1).toFixed(1)}" y="${Y(b).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(b)).toFixed(1)}" rx="3" fill="var(--c-bei)"><title>BEI ${BULAN[i]}: ${APP.privacy ? '•••' : Rp(R(b))}</title></rect>` : ''}
+      ${u > 0 ? `<rect class="m-col" style="--i:${i*35}ms" x="${(cx + 1).toFixed(1)}" y="${Y(u).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(u)).toFixed(1)}" rx="3" fill="var(--c-us)"><title>US ${BULAN[i]}: ${APP.privacy ? '•••' : Rp(R(u))}</title></rect>` : ''}
       <text class="ht-ax" x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${W < 1000 ? BLN3[i].slice(0, 1) : BLN3[i]}</text>`;
   }).join('');
-  const grid = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(max * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(max * f).toFixed(1)}" stroke="${f ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(max * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : f ? (max * f >= 1e6 ? F(max * f / 1e6, 1) + ' jt' : F(max * f / 1e3, 0) + ' rb') : '0'}</text>`).join('');
+  const grid = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(max * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(max * f).toFixed(1)}" stroke="${f ? 'var(--grid)' : 'var(--grid2)'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(max * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : f ? (max * f >= 1e6 ? F(max * f / 1e6, 1) + ' jt' : F(max * f / 1e3, 0) + ' rb') : '0'}</text>`).join('');
   return `<div class="donut-container dash-div">
     <div class="donut-title" style="display:flex;align-items:center;gap:8px">Dividen ${yr} per bulan<span class="ht-gap"></span><button class="link-btn" onclick="setTab('div')">Lihat Dividen →</button></div>
-    <div class="kb-head"><span class="kb-key"><i style="background:#185FA5"></i>BEI <b>${Rp(R(tB))}</b></span><span class="kb-key"><i style="background:#F59E0B"></i>US <b>${Rp(R(tU))}</b></span><span class="bb-muted bb-small">uang diterima · US net setelah pajak AS, dalam Rupiah</span></div>
+    <div class="kb-head"><span class="kb-key"><i style="background:var(--c-bei)"></i>BEI <b>${Rp(R(tB))}</b></span><span class="kb-key"><i style="background:var(--c-us)"></i>US <b>${Rp(R(tU))}</b></span><span class="bb-muted bb-small">uang diterima · US net setelah pajak AS, dalam Rupiah</span></div>
     <svg class="ht-chart" role="img" aria-label="Dividen ${yr} per bulan: BEI ${APP.privacy ? '' : Rp(R(tB))}, US ${APP.privacy ? '' : Rp(R(tU))}" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
   </div>`;
 }
@@ -2113,7 +2284,7 @@ function vSaham() {
         }
       }
       return `<tr>
-      <td class="td-tgl c-tgl" data-l="Beli">${tglID(s.tgl)}</td><td class="kode-cell c-kode"><b>${esc(s.kode)}</b>${posPill('saham',i,s)}${hbBadge('saham',i)}</td><td class="c-kat td-wrap"><span class="badge" title="${katObj.l}" style="background:${katObj.bg};color:${katObj.fg}">${katObj.s||katObj.l}</span></td><td class="c-lot" data-l="Lot">${Q(s.lot)}</td><td class="c-beli" data-l="Hrg beli">${F(s.beli)}</td><td class="td-num c-modal" data-l="Modal">${Rp(R(s.m))}</td>
+      <td class="td-tgl c-tgl" data-l="Beli">${tglID(s.tgl)}</td><td class="kode-cell c-kode"><b>${esc(s.kode)}</b>${posPill('saham',i,s)}${hbBadge('saham',i)}</td><td class="c-kat td-wrap"><span class="badge tb" title="${katObj.l}" style="--tb:${katObj.bg};--tf:${katObj.fg}">${katObj.s||katObj.l}</span></td><td class="c-lot" data-l="Lot">${Q(s.lot)}</td><td class="c-beli" data-l="Hrg beli">${F(s.beli)}</td><td class="td-num c-modal" data-l="Modal">${Rp(R(s.m))}</td>
       <td class="c-kini" data-l="Hrg kini">${ce('saham',i,'now',s.now,s.now?F(s.now):'',{label:'harga kini '+s.kode})}</td>
       <td class="td-num c-nilai" data-l="Nilai">${Rp(R(s.v))}</td><td class="td-num c-pl ${Cls(s.pl)}" data-l="P&amp;L">${Rp(R(s.pl))}<span class="pl-pct">${Pct(s.pct)}</span></td><td class="td-num c-pct ${Cls(s.pct)}" data-l="%">${Pct(s.pct)}</td>
       <td class="c-wajar td-wrap" data-l="Wajar">
@@ -2175,7 +2346,7 @@ function vEmas() {
     <thead><tr><th>Tanggal</th><th>Jenis</th><th>Lokasi</th><th>Gram</th><th>Beli/gr</th><th>Modal</th><th>Kini/gr</th><th>Nilai</th><th>P&L</th><th></th></tr></thead>
     <tbody>${rows.map((e,i)=>`<tr>
       <td class="td-tgl">${tglID(e.tgl)}</td>
-      <td><span style="font-size:11px;padding:2px 6px;border-radius:4px;background:${e.jenis==='fisik'?'#fef3c7':'#eff6ff'};color:${e.jenis==='fisik'?'#92400e':'#1e40af'}">${esc(e.jenis||'digital')}</span></td>
+      <td><span class="tb" style="font-size:11px;padding:2px 6px;border-radius:4px;--tb:${e.jenis==='fisik'?'#fef3c7':'#eff6ff'};--tf:${e.jenis==='fisik'?'#92400e':'#1e40af'}">${esc(e.jenis||'digital')}</span></td>
       <td>${esc(e.lokasi)}${hbBadge('emas',i)}</td><td>${Q(F(e.gram,4))}</td><td>${Rp(e.beli)}</td><td>${Rp(R(e.m))}</td>
       <td>${ce('emas',i,'now',e.now,e.now?Rp(e.now):'',{label:'harga emas kini per gram'})}</td>
       <td>${Rp(R(e.v))}</td><td class="${Cls(e.pl)}">${Rp(R(e.pl))}</td>
@@ -2487,7 +2658,7 @@ function vDana() {
         const J=DANA_JENIS[j]; const v=grp[j];
         const st = byJenis(j).some(r=>r.status==='over')?'over':byJenis(j).some(r=>r.status==='near'||r.status==='above')?'near':'ok';
         const ket = J.rata ? `target ${F(AD.rdpuTarget)}% · dibagi rata${byJenis(j).length>1?' ('+byJenis(j).length+' item)':''}` : `maks ${J.max}%`;
-        return `<span class="badge" style="background:${J.bg};color:${J.c};font-size:11px">${J.s} ${fPct(v)} <span style="color:${ST[st].c};margin-left:4px">· ${ket}</span></span>`;
+        return `<span class="badge tb" style="--tb:${J.bg};--tf:${J.c};font-size:11px">${J.s} ${fPct(v)} <span style="color:${ST[st].c};margin-left:4px">· ${ket}</span></span>`;
       }).join('')}</span>
     </div>
     ${APP.danaEdit ? `<div class="dd-edit" data-gap="${AD.bankMax - AD.bankWarn}" data-nrdpu="${rdpuRows.length}">
@@ -2546,7 +2717,7 @@ function vDana() {
     <thead><tr><th>Item</th><th>Jenis</th><th>Modal Masuk</th><th>Nilai Sekarang</th><th>Keuntungan</th><th>Porsi</th><th>Status</th><th></th></tr></thead>
     <tbody>${rows.map(r=>{ const d=r.d, i=r.i, J=DANA_JENIS[r.jenis]; return `<tr>
       <td>${esc(d.item)}</td>
-      <td><span class="badge" style="font-size:11px;background:${J.bg};color:${J.c}">${J.s}</span></td>
+      <td><span class="badge tb" style="font-size:11px;--tb:${J.bg};--tf:${J.c}">${J.s}</span></td>
       <td>${Rp(d.masuk)}</td>
       <td>${ce('dana',i,'now',d.now||d.masuk,Rp(R(d.now||d.masuk)),{label:'nilai sekarang '+d.item})}</td>
       <td class="${Cls((d.now||d.masuk)-d.masuk)}">${Rp(R((d.now||d.masuk)-d.masuk))}</td>
@@ -2653,7 +2824,7 @@ function vObligasi() {
       const hariJalan = tglBeli ? Math.max(0, Math.floor((today-tglBeli)/(1000*60*60*24))) : 0;
       const sisaHari = r.jatuhTempo ? Math.max(0, Math.floor((new Date(r.jatuhTempo)-today)/(1000*60*60*24))) : null;
       return `<tr>
-        <td><b>${esc(r.nama||'-')}</b><br><span style="font-size:11px;padding:1px 6px;border-radius:4px;background:#eff6ff;color:#1e40af">${esc(r.jenis||'SBN')}</span></td>
+        <td><b>${esc(r.nama||'-')}</b><br><span class="tb" style="font-size:11px;padding:1px 6px;border-radius:4px;--tb:#eff6ff;--tf:#1e40af">${esc(r.jenis||'SBN')}</span></td>
         <td class="td-tgl">${tglID(r.tgl)}<br><small style="color:var(--text2)">→ ${tglID(r.jatuhTempo)}</small>${sisaHari!==null?`<br><small style="color:${sisaHari<90?'var(--red)':'var(--text2)'}">sisa ${F(sisaHari)} hr</small>`:''}</td>
         <td style="font-size:12px">${Q(r.unit||0)} unit<br><small style="color:var(--text2)">@ ${Fd(r.hargaPct||100)}%</small></td>
         <td style="font-size:12px">${Rp(R(modal))}</td>
@@ -2667,7 +2838,7 @@ function vObligasi() {
     }).join('')}</tbody>
     <tfoot><tr class="tr-total"><td colspan="3">TOTAL</td><td>${Rp(R(tModal))}</td><td>${Rp(R(tNominal))}</td><td></td><td>${Rp(R(tBunga))}</td><td>${Rp(R(tTotal))}</td><td class="${Cls(tPL)}">${Rp(R(tPL))}</td><td></td></tr></tfoot>
   </table></div>
-  <div style="margin-top:12px;padding:10px 14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:var(--radius2);font-size:12px;color:#065f46">
+  <div style="margin-top:12px;padding:10px 14px;background:var(--green-bg);border:1px solid var(--green-bd);border-radius:var(--radius2);font-size:12px;color:var(--green-tx2)">
     🔄 <b>Bunga Akrual otomatis</b>: Nominal × Kupon% ÷ 365 × Hari Berjalan &nbsp;|&nbsp;
     💡 <b>Harga Beli</b>: isi 100 untuk ORI/SBR/SR (harga par), kurang dari 100 untuk FR yang beli di pasar sekunder.
   </div>`;
@@ -2777,12 +2948,12 @@ function vSpt() {
     <div style="font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:600">🔴 Risiko Tinggi</div>
     ${sptSimpleRow('Saham BEI',  pct(mSaham),    'var(--blue)')}
     ${sptSimpleRow('US / ETF',   pct(mEtf),      'var(--blue)')}
-    ${sptSimpleRow('Crypto',     pct(mBtc),      '#dc2626')}
+    ${sptSimpleRow('Crypto',     pct(mBtc),      'var(--c-red)')}
 
     <div style="font-size:11px;color:var(--text2);margin:10px 0 4px;font-weight:600">🟡 Moderat</div>
     ${sptSimpleRow('Emas',       pct(mEmas),     'var(--amber)')}
-    ${sptSimpleRow('Reksadana',  pct(mRdana),    '#7c3aed')}
-    ${sptSimpleRow('Obligasi/SBN', pct(mObligasi), '#0891b2')}
+    ${sptSimpleRow('Reksadana',  pct(mRdana),    'var(--c-rdana)')}
+    ${sptSimpleRow('Obligasi/SBN', pct(mObligasi), 'var(--c-obl)')}
 
     <div style="font-size:11px;color:var(--text2);margin:10px 0 4px;font-weight:600">🟢 Aman</div>
     ${sptSimpleRow('Dana Darurat', pct(mDana),   'var(--green)')}
@@ -3225,13 +3396,13 @@ function htChart(base, plan, P0) {
   const st = base.start || ymNow();
   let ticks = '';
   for (let k = 1; k <= N; k++) { const d = ymAdd(st.y, st.m, k - 1); if (d.m === 1 && (N < (W < 1000 ? 48 : 100) || d.y % 2 === 0)) ticks += `<text class="ht-ax" x="${X(k).toFixed(1)}" y="${H - 8}" text-anchor="middle">${d.y}</text>`; }
-  const yl = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(P0 * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(P0 * f).toFixed(1)}" stroke="${f ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(P0 * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : (f ? F(P0 * f / 1e6, 0) + ' jt' : '0')}</text>`).join('');
-  const endA = !base.macet && base.end ? `<circle cx="${X(nA).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4.5" fill="#6b7280"/>` : '';
-  const endB = plan && plan.end ? `<circle cx="${X(nB).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="6" fill="#3B6D11"/><text x="${Math.min(X(nB) + 10, W - 110).toFixed(1)}" y="${(Y(0) - 10).toFixed(1)}" font-size="12" font-weight="600" fill="#2F5A0D">Lunas ${ymTxt(plan.end)}</text>` : '';
+  const yl = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(P0 * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(P0 * f).toFixed(1)}" stroke="${f ? 'var(--grid)' : 'var(--grid2)'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(P0 * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : (f ? F(P0 * f / 1e6, 0) + ' jt' : '0')}</text>`).join('');
+  const endA = !base.macet && base.end ? `<circle cx="${X(nA).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="4.5" fill="var(--c-gray)"/>` : '';
+  const endB = plan && plan.end ? `<circle cx="${X(nB).toFixed(1)}" cy="${Y(0).toFixed(1)}" r="6" fill="var(--c-etf)"/><text x="${Math.min(X(nB) + 10, W - 110).toFixed(1)}" y="${(Y(0) - 10).toFixed(1)}" font-size="12" font-weight="600" fill="var(--green-tx)">Lunas ${ymTxt(plan.end)}</text>` : '';
   const desc = `Sisa pokok turun dari ${APP.privacy ? 'nilai sekarang' : Rp(R(P0))}${plan && plan.end ? `, lunas ${ymTxt(plan.end)} dengan pelunasan sebagian` : ''}${base.end ? `, lunas ${ymTxt(base.end)} dengan cicilan saja` : ''}`;
   return `<svg class="ht-chart" role="img" aria-label="${esc(desc)}" viewBox="0 0 ${W} ${H}">${yl}
-    ${base.macet ? '' : `<path d="${path(base.path)}" fill="none" stroke="#6b7280" stroke-width="2" stroke-dasharray="7 5"/>`}
-    ${plan ? `<path d="${path(plan.path, plan.drop)}" fill="none" stroke="#3B6D11" stroke-width="3" stroke-linejoin="round"/>` : ''}
+    ${base.macet ? '' : `<path d="${path(base.path)}" fill="none" stroke="var(--c-gray)" stroke-width="2" stroke-dasharray="7 5"/>`}
+    ${plan ? `<path d="${path(plan.path, plan.drop)}" fill="none" stroke="var(--c-etf)" stroke-width="3" stroke-linejoin="round"/>` : ''}
     ${endA}${endB}${ticks}</svg>`;
 }
 
@@ -3388,7 +3559,7 @@ function htSimHtml(h, base, plan) {
     <div class="ht-inputs">${inputs}</div>
     <div class="ht-boxes">${boxA}${boxB}</div>
     ${hasil}
-    <div class="ht-legend"><span><i style="background:#3B6D11"></i>${tgtMode ? 'Rencana dari target' : 'Dengan pelunasan sebagian'}</span><span><i class="dash"></i>Cicilan saja</span></div>
+    <div class="ht-legend"><span><i style="background:var(--c-etf)"></i>${tgtMode ? 'Rencana dari target' : 'Dengan pelunasan sebagian'}</span><span><i class="dash"></i>Cicilan saja</span></div>
     ${htChart(base, plan, htSisa(h))}
   </div>`;
 }
@@ -4463,7 +4634,7 @@ function kbSvgLines(series, opt) {
   if (!(hi > lo)) { lo -= 1; hi += 1; }
   const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
   const X = i => L + (n > 1 ? i * (W - L - Rr) / (n - 1) : (W - L - Rr) / 2), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  const grid = [0, 1, 2, 3].map(j => { const v = lo + (hi - lo) * j / 3; return `<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W - Rr}" y2="${Y(v).toFixed(1)}" stroke="${j ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${APP.privacy && opt.money ? '•••' : opt.fmt(v)}</text>`; }).join('');
+  const grid = [0, 1, 2, 3].map(j => { const v = lo + (hi - lo) * j / 3; return `<line x1="${L}" y1="${Y(v).toFixed(1)}" x2="${W - Rr}" y2="${Y(v).toFixed(1)}" stroke="${j ? 'var(--grid)' : 'var(--grid2)'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${APP.privacy && opt.money ? '•••' : opt.fmt(v)}</text>`; }).join('');
   const step = Math.max(1, Math.ceil(n / (W < 1000 ? 4 : 8)));
   const xl = opt.labels.map((l, i) => (i % step === 0 || i === n - 1) && !(i !== n - 1 && n - 1 - i < step / 2) ? `<text class="ht-ax" x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 && n > 1 ? 'start' : i === n - 1 && n > 1 ? 'end' : 'middle'}">${l}</text>` : '').join('');
   const lines = series.map(s => {
@@ -4504,17 +4675,17 @@ function vKembang() {
   </div>
   <div class="donut-container kb-card">
     <div class="kb-head"><b>Nilai portofolio vs modal disetor</b><span class="ht-gap"></span>
-      <span class="kb-key"><i style="background:#185FA5"></i>Nilai</span><span class="kb-key"><i class="dash"></i>Modal disetor</span></div>
-    ${kbSvgLines([{vals: win.map(s => s.setor), color: '#6b7280', w: 2, dash: '6 5'}, {vals: win.map(s => s.nilai), color: '#185FA5', w: 3, area: true}],
+      <span class="kb-key"><i style="background:var(--c-bei)"></i>Nilai</span><span class="kb-key"><i class="dash"></i>Modal disetor</span></div>
+    ${kbSvgLines([{vals: win.map(s => s.setor), color: 'var(--c-gray)', w: 2, dash: '6 5'}, {vals: win.map(s => s.nilai), color: 'var(--c-bei)', w: 3, area: true}],
       {labels, money: true, fmt: jtFmt, label: `Nilai portofolio ${blnTxt(first.bln)} sampai ${blnTxt(last.bln)}: dari ${APP.privacy ? '' : Rp(R(first.nilai))} ke ${APP.privacy ? '' : Rp(R(last.nilai))}`})}
     <div class="bb-note">Jarak antara dua garis = untung total. ${last.live ? `Titik terakhir (${blnTxt(last.bln)}) masih berjalan dan ikut berubah saat harga di-update.` : ''}</div>
   </div>
   <div class="donut-container kb-card">
     <div class="kb-head"><b>Dibanding indeks</b><span class="bb-muted bb-small">semua mulai dari 100 di ${blnTxt(first.bln)}</span><span class="ht-gap"></span>
-      <span class="kb-key"><i style="background:#185FA5"></i>Portofolio ${pctS(twr)}</span>
-      ${ih ? `<span class="kb-key"><i style="background:#C2410C"></i>IHSG ${pctS(rI)}</span>` : ''}
+      <span class="kb-key"><i style="background:var(--c-bei)"></i>Portofolio ${pctS(twr)}</span>
+      ${ih ? `<span class="kb-key"><i style="background:var(--c-ihsg)"></i>IHSG ${pctS(rI)}</span>` : ''}
       ${sp ? `<span class="kb-key"><i class="dash dark"></i>S&amp;P 500 (Rupiah) ${pctS(rS)}</span>` : ''}</div>
-    ${kbSvgLines([...(sp ? [{vals: sp, color: '#374151', w: 2, dash: '7 4'}] : []), ...(ih ? [{vals: ih, color: '#C2410C', w: 2.5}] : []), {vals: port, color: '#185FA5', w: 3}],
+    ${kbSvgLines([...(sp ? [{vals: sp, color: 'var(--c-ink)', w: 2, dash: '7 4'}] : []), ...(ih ? [{vals: ih, color: 'var(--c-ihsg)', w: 2.5}] : []), {vals: port, color: 'var(--c-bei)', w: 3}],
       {labels, h: 220, fmt: v => F(v, 0), label: `Indeks 100 di ${blnTxt(first.bln)}: portofolio ${pctS(twr)}${rI != null ? ', IHSG ' + pctS(rI) : ''}${rS != null ? ', S&P 500 ' + pctS(rS) : ''}`})}
     <div class="bb-note">${idxNote ? idxNote + ' ' : ''}IHSG (^JKSE) dan S&amp;P 500 (^GSPC, dikonversi ke Rupiah) diambil lewat Worker Yahoo. Return portofolio dihitung time-weighted, jadi setoran bulanan tidak membuatnya terlihat lebih besar.</div>
   </div>
@@ -4584,7 +4755,7 @@ function vKbDash() {
   return `<div class="donut-container">
     <div class="donut-title" style="display:flex;align-items:center;gap:8px">Perkembangan ${n - 1} bulan<span class="ht-gap"></span><button class="link-btn" onclick="setTab('kembang')">Lihat Perkembangan →</button></div>
     <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="metric-value ${Cls(untung)}">${untung > 0 ? '+' : ''}${Rp(R(untung))}</span><span class="metric-sub">nilai − modal disetor</span></div>
-    <svg viewBox="0 0 ${W} ${H}" class="kb-spark" role="img" aria-label="Grafik nilai portofolio ${n - 1} bulan terakhir"><path d="${d(s => s.setor)}" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4 3"/><path d="${d(s => s.nilai)}" fill="none" stroke="#185FA5" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 ${W} ${H}" class="kb-spark" role="img" aria-label="Grafik nilai portofolio ${n - 1} bulan terakhir"><path d="${d(s => s.setor)}" fill="none" stroke="var(--c-gray)" stroke-width="1.5" stroke-dasharray="4 3"/><path d="${d(s => s.nilai)}" fill="none" stroke="var(--c-bei)" stroke-width="2.5" stroke-linejoin="round"/></svg>
     <div class="kb-vs-row"><span>Portofolio <b class="${Cls(twr)}">${pctS(twr)}</b></span>${ih ? `<span>IHSG <b>${pctS(ih[ih.length - 1] / 100 - 1)}</b></span>` : ''}${sp ? `<span>S&amp;P 500 <b>${pctS(sp[sp.length - 1] / 100 - 1)}</b></span>` : ''}</div>
   </div>`;
 }
@@ -4644,11 +4815,11 @@ function vDivProyeksi() {
   const slot = (W - L - Rr) / 12, bw = Math.min(26, slot * .32), Y = v => T + (1 - v / max) * (H - T - B);
   const bars = P.months.map((m, i) => {
     const cx = L + slot * (i + .5);
-    return `${m.bei > 0 ? `<rect x="${(cx - bw - 1).toFixed(1)}" y="${Y(m.bei).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(m.bei)).toFixed(1)}" rx="3" fill="#185FA5"/>` : ''}
-      ${m.us > 0 ? `<rect x="${(cx + 1).toFixed(1)}" y="${Y(m.us).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(m.us)).toFixed(1)}" rx="3" fill="#F59E0B"/>` : ''}
+    return `${m.bei > 0 ? `<rect x="${(cx - bw - 1).toFixed(1)}" y="${Y(m.bei).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(m.bei)).toFixed(1)}" rx="3" fill="var(--c-bei)"/>` : ''}
+      ${m.us > 0 ? `<rect x="${(cx + 1).toFixed(1)}" y="${Y(m.us).toFixed(1)}" width="${bw.toFixed(1)}" height="${(H - B - Y(m.us)).toFixed(1)}" rx="3" fill="var(--c-us)"/>` : ''}
       <text class="ht-ax" x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle">${W < 1000 ? BLN3[m.m - 1].slice(0, 1) : BLN3[m.m - 1] + (m.m === 1 ? ` '${String(m.y).slice(2)}` : '')}</text>`;
   }).join('');
-  const grid = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(max * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(max * f).toFixed(1)}" stroke="${f ? '#f1f3f5' : '#e5e7eb'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(max * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : f ? (max * f >= 1e6 ? F(max * f / 1e6, 1) + ' jt' : F(max * f / 1e3, 0) + ' rb') : '0'}</text>`).join('');
+  const grid = [0, .5, 1].map(f => `<line x1="${L}" y1="${Y(max * f).toFixed(1)}" x2="${W - Rr}" y2="${Y(max * f).toFixed(1)}" stroke="${f ? 'var(--grid)' : 'var(--grid2)'}"/><text class="ht-ax" x="${L - 8}" y="${(Y(max * f) + 4).toFixed(1)}" text-anchor="end">${APP.privacy ? '•••' : f ? (max * f >= 1e6 ? F(max * f / 1e6, 1) + ' jt' : F(max * f / 1e3, 0) + ' rb') : '0'}</text>`).join('');
   const pctF = v => F(v * 100, 1) + '%';
   return `<div class="donut-container dv-card">
     <div class="donut-title">Perkiraan dividen 12 bulan ke depan</div>
@@ -4660,7 +4831,7 @@ function vDivProyeksi() {
       <div class="metric-card"><div class="metric-label">Rata-rata per bulan</div><div class="metric-value">${Rp(R(P.tot / 12))}</div><div class="metric-sub">kalau dibagi rata</div></div>
       <div class="metric-card"><div class="metric-label">Bulan terbesar</div><div class="metric-value">${BULAN[big.m - 1]}</div><div class="metric-sub">±${Rp(R(big.bei + big.us))}</div></div>
     </div>
-    <div class="kb-head"><span class="kb-key"><i style="background:#185FA5"></i>BEI</span><span class="kb-key"><i style="background:#F59E0B"></i>US</span></div>
+    <div class="kb-head"><span class="kb-key"><i style="background:var(--c-bei)"></i>BEI</span><span class="kb-key"><i style="background:var(--c-us)"></i>US</span></div>
     <svg class="ht-chart" role="img" aria-label="Perkiraan dividen per bulan, terbesar di ${BULAN[big.m - 1]}" viewBox="0 0 ${W} ${H}">${grid}${bars}</svg>
     <div class="table-wrap" style="margin-top:12px"><table>
       <thead><tr><th>Kode</th><th>Dipegang</th><th>Modal / lembar</th><th>Dividen / lembar (12 bln)</th><th>Perkiraan setahun</th><th>Yield on cost</th><th>Yield di harga kini</th></tr></thead>
@@ -4707,7 +4878,7 @@ function vKonsenDash() {
   const L = konsenList(), st = ddStatus(), ddOn = st.kurang > 0;
   if (!L.length && !ddOn) return '';
   const B = batasCfg(), pn = ddOn ? ddPenuh(st) : null;
-  const warn = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#92560A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Peringatan"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>`;
+  const warn = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--warn-ic,#92560A)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Peringatan"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>`;
   const ddRow = ddOn ? `<div class="kn-row">${warn}<div><b>Dana darurat kurang ${Rp(R(st.kurang))}</b><div class="metric-sub">Terpakai untuk keperluan mendesak dan harus diisi ulang${pn ? `: ${Rp(R(pn.per))} per bulan lewat Beli Bulanan, penuh lagi ${ymTxt(pn.end)}` : ''}. <button class="link-btn" onclick="setTab('dana')">Lihat rinciannya</button></div></div></div>` : '';
   return `<div class="donut-container kn-card">
     <div class="donut-title" style="display:flex;align-items:center;gap:8px">Perlu perhatian<span class="ht-gap"></span><span class="bb-muted bb-small">${L.length + (ddOn ? 1 : 0)} peringatan</span></div>
@@ -5002,26 +5173,26 @@ function lineChartCompound(yearly, modalAwal) {
   const ticks=[0, maxVal/2, maxVal];
   const yLines = ticks.map(t=>{
     const y=yAt(t);
-    return `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${W-PAD_R}" y2="${y.toFixed(1)}" stroke="#e5e7eb" stroke-width="1"/><text x="${PAD_L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="#6e7580">${APP.privacy?'•••':fAxisRp(t)}</text>`;
+    return `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${W-PAD_R}" y2="${y.toFixed(1)}" stroke="var(--grid2)" stroke-width="1"/><text x="${PAD_L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--text3)">${APP.privacy?'•••':fAxisRp(t)}</text>`;
   }).join('');
   const step = n > 12 ? Math.ceil(n/12) : 1;
   const xLabels = points.map((p,i)=>({p,i})).filter(({i})=>i%step===0||i===n)
-    .map(({p,i})=>`<text x="${xAt(i).toFixed(1)}" y="${PAD_TOP+chartH+16}" text-anchor="middle" font-size="11" fill="#6b7280">${i===0?'Now':'Th '+p.tahunKe}</text>`).join('');
+    .map(({p,i})=>`<text x="${xAt(i).toFixed(1)}" y="${PAD_TOP+chartH+16}" text-anchor="middle" font-size="11" fill="var(--c-gray)">${i===0?'Now':'Th '+p.tahunKe}</text>`).join('');
   return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px;margin-bottom:16px">
     <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">📈 Grafik Pertumbuhan</div>
     <div style="overflow-x:auto">
     <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:320px;max-height:340px;display:block">
       ${yLines}
-      <path d="${setorPath}" fill="none" stroke="#6e7580" stroke-width="1.75" stroke-dasharray="4 3"/>
-      <path d="${nilaiPath}" fill="none" stroke="#185FA5" stroke-width="2.5"/>
-      <line x1="${PAD_L}" y1="${PAD_TOP}" x2="${PAD_L}" y2="${PAD_TOP+chartH}" stroke="#d1d5db" stroke-width="1"/>
-      <line x1="${PAD_L}" y1="${PAD_TOP+chartH}" x2="${W-PAD_R}" y2="${PAD_TOP+chartH}" stroke="#d1d5db" stroke-width="1"/>
+      <path d="${setorPath}" fill="none" stroke="var(--text3)" stroke-width="1.75" stroke-dasharray="4 3"/>
+      <path d="${nilaiPath}" fill="none" stroke="var(--c-bei)" stroke-width="2.5"/>
+      <line x1="${PAD_L}" y1="${PAD_TOP}" x2="${PAD_L}" y2="${PAD_TOP+chartH}" stroke="var(--grid3)" stroke-width="1"/>
+      <line x1="${PAD_L}" y1="${PAD_TOP+chartH}" x2="${W-PAD_R}" y2="${PAD_TOP+chartH}" stroke="var(--grid3)" stroke-width="1"/>
       ${xLabels}
     </svg>
     </div>
     <div style="display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--text2)">
-      <span><span style="display:inline-block;width:14px;height:2px;background:#185FA5;vertical-align:middle;margin-right:4px"></span>Nilai Portfolio</span>
-      <span><span style="display:inline-block;width:14px;height:0;border-top:2px dashed #6e7580;vertical-align:middle;margin-right:4px"></span>Total Disetor</span>
+      <span><span style="display:inline-block;width:14px;height:2px;background:var(--c-bei);vertical-align:middle;margin-right:4px"></span>Nilai Portfolio</span>
+      <span><span style="display:inline-block;width:14px;height:0;border-top:2px dashed var(--text3);vertical-align:middle;margin-right:4px"></span>Total Disetor</span>
     </div>
   </div>`;
 }
@@ -5604,7 +5775,7 @@ async function updateHargaOtomatis() {
   const statusEl = document.getElementById('updateStatus');
   if (statusEl) {
     statusEl.innerHTML = '⏳ Mengambil harga semua saham...';
-    statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
+    statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:var(--blue-bg);border:1px solid var(--blue-bd);color:var(--blue-tx)';
   }
 
   const kodes = [...new Set(saham.map(s => s.kode.toUpperCase()))];
@@ -5641,9 +5812,9 @@ async function updateHargaOtomatis() {
     const isPartial = berhasil > 0 && gagal.length > 0;
     const isFail = berhasil === 0;
     let icon = isOk ? '✅' : isPartial ? '⚠️' : '❌';
-    let bg = isOk ? '#f0fdf4' : isPartial ? '#fffbeb' : '#fef2f2';
-    let border = isOk ? '#bbf7d0' : isPartial ? '#fde68a' : '#fecaca';
-    let color = isOk ? '#065f46' : isPartial ? '#92400e' : '#991b1b';
+    let bg = isOk ? 'var(--green-bg)' : isPartial ? 'var(--amber-bg)' : 'var(--red-bg)';
+    let border = isOk ? 'var(--green-bd)' : isPartial ? 'var(--amber-bd2)' : 'var(--red-bd2)';
+    let color = isOk ? 'var(--green-tx2)' : isPartial ? 'var(--amber-tx2)' : 'var(--red-tx)';
     let msg = `${icon} <b>${berhasil}/${semua} saham berhasil diupdate</b>`;
     if (gagal.length > 0) msg += ` &nbsp;|&nbsp; ⚠️ Gagal: <b>${gagal.map(esc).join(', ')}</b>`;
     msg += ` &nbsp;—&nbsp; ${new Date().toLocaleTimeString('id-ID')}`;
@@ -5843,7 +6014,7 @@ async function updateHargaEtf() {
   const statusEl = document.getElementById('updateStatusEtf');
   if (statusEl) {
     statusEl.innerHTML = '⏳ Mengambil harga US/ETF...';
-    statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af';
+    statusEl.style.cssText = 'display:block;font-size:11px;padding:6px 10px;margin-bottom:6px;border-radius:8px;background:var(--blue-bg);border:1px solid var(--blue-bd);color:var(--blue-tx)';
   }
 
   const kodes = [...new Set(etf.map(e => e.kode.toUpperCase()))];
@@ -5887,9 +6058,9 @@ async function updateHargaEtf() {
     const isOk = gagal.length === 0;
     const isPartial = berhasil > 0 && gagal.length > 0;
     let icon = isOk ? '✅' : isPartial ? '⚠️' : '❌';
-    let bg = isOk ? '#f0fdf4' : isPartial ? '#fffbeb' : '#fef2f2';
-    let border = isOk ? '#bbf7d0' : isPartial ? '#fde68a' : '#fecaca';
-    let color = isOk ? '#065f46' : isPartial ? '#92400e' : '#991b1b';
+    let bg = isOk ? 'var(--green-bg)' : isPartial ? 'var(--amber-bg)' : 'var(--red-bg)';
+    let border = isOk ? 'var(--green-bd)' : isPartial ? 'var(--amber-bd2)' : 'var(--red-bd2)';
+    let color = isOk ? 'var(--green-tx2)' : isPartial ? 'var(--amber-tx2)' : 'var(--red-tx)';
     let msg = `${icon} <b>${berhasil}/${semua} ETF berhasil diupdate</b>`;
     if (gagal.length > 0) msg += ` &nbsp;|&nbsp; ⚠️ Gagal: <b>${gagal.map(esc).join(', ')}</b>`;
     msg += ` &nbsp;—&nbsp; ${new Date().toLocaleTimeString('id-ID')}`;
@@ -6176,12 +6347,12 @@ const NAV_LOGOUT = {id:'logout', l:'Keluar', c:'#DC2626', act:'doLogout()', cls:
 // (2) jatah tiap kelas dibagi ke kode di dalamnya sesuai porsi (default rata),
 // lalu dibulatkan ke satuan beli (lot / lembar / gram / Rp 1.000 / unit SBN).
 const BB_KELAS = [
-  {k:'saham',    l:'Saham BEI', c:'#185FA5'},
-  {k:'etf',      l:'US',        c:'#3B6D11'},
-  {k:'emas',     l:'Emas',      c:'#BA7517'},
-  {k:'btc',      l:'Crypto',    c:'#A32D2D'},
-  {k:'rdana',    l:'Reksadana', c:'#7C3AED'},
-  {k:'obligasi', l:'Obligasi',  c:'#0891B2'},
+  {k:'saham',    l:'Saham BEI', c:'var(--c-bei)'},
+  {k:'etf',      l:'US',        c:'var(--c-etf)'},
+  {k:'emas',     l:'Emas',      c:'var(--c-emas)'},
+  {k:'btc',      l:'Crypto',    c:'var(--c-btc)'},
+  {k:'rdana',    l:'Reksadana', c:'var(--c-rdana)'},
+  {k:'obligasi', l:'Obligasi',  c:'var(--c-obl)'},
 ];
 
 const bbAttr = v => String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
@@ -7129,7 +7300,10 @@ function vSetTampilan() {
   const on = motionOn(), k = kacaNilai();
   return `<div class="set-card">
     <div class="set-title">Tampilan</div>
-    <div class="set-switch"><div><b>Animasi halus</b><div style="font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5">Layar pembuka, transisi antar halaman, angka menghitung naik, dan grafik yang tumbuh. Matikan kalau HP terasa berat. Pengaturan ini per perangkat.</div></div>
+    <b style="font-size:13px">Mode tampilan</b>
+    ${vTemaPilih()}
+    <div class="tm-hint">Sistem mengikuti tampilan perangkat: kalau iPhone diatur gelap otomatis di malam hari, aplikasi ikut gelap. ${APP.demo ? 'Di Mode Demo hanya untuk dicoba, tidak disimpan.' : 'Pilihan tersimpan di akun ini, jadi sama di HP, iPad, dan laptop.'}</div>
+    <div class="set-switch tm-next"><div><b>Animasi halus</b><div style="font-size:12px;color:var(--text2);margin-top:3px;line-height:1.5">Layar pembuka, transisi antar halaman, angka menghitung naik, dan grafik yang tumbuh. Matikan kalau HP terasa berat. Pengaturan ini per perangkat.</div></div>
       <button class="sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="Animasi halus" onclick="setMotion(${!on})"></button></div>
     <div class="lg-head"><b style="font-size:13px">Liquid Glass</b>
       <div class="lg-pv" aria-hidden="true"><span class="lg-pv-t">Portfolio Tracker</span>
@@ -7144,6 +7318,50 @@ function vSetTampilan() {
       <div class="lg-lbl" id="lg-k-lbl">${kacaLblHtml(k)}</div>
       <div style="font-size:12px;color:var(--text2);margin-top:8px;line-height:1.5">Bening lebih tembus pandang; berwarna lebih pekat sehingga teks dan tombol lebih kontras. ${APP.demo ? 'Di Mode Demo hanya untuk dicoba, tidak disimpan.' : 'Tersimpan di akun ini, jadi sama di HP, iPad, dan laptop.'}</div></div>
   </div>`;
+}
+// ── MODE TAMPILAN: Terang / Gelap / Sistem per akun (APP.data.tema 'terang'|'gelap'; tidak ada = Sistem, ikut perangkat) ──
+// Sistem mengikuti prefers-color-scheme secara langsung (iPhone yang gelap otomatis di malam hari ikut berganti tanpa dimuat ulang).
+function temaNilai() {
+  const v = (APP.user || APP.demo) && APP.data ? APP.data.tema : undefined;
+  return v === 'terang' || v === 'gelap' ? v : 'sistem';
+}
+function temaPerangkatGelap() { try { return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch(e) { return false; } }
+function temaPasang(gelap) {
+  const el = document.documentElement, m = gelap ? 'dark' : 'light';
+  if (el.getAttribute('data-mode') !== m) {
+    el.classList.add('tm-ganti'); el.setAttribute('data-mode', m);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('tm-ganti')));
+  }
+  // warna bilah browser mengikuti halaman setelah layar pembuka (yang selalu gelap) selesai
+  const sp = document.getElementById('splash'), meta = document.querySelector('meta[name="theme-color"]');
+  if (meta && !(sp && !sp.dataset.done)) { const c = gelap ? '#0b0c10' : '#eef0f6'; if (meta.content !== c) meta.content = c; }
+}
+function terapkanTema() {
+  const t = temaNilai();
+  temaPasang(t === 'gelap' || (t === 'sistem' && temaPerangkatGelap()));
+  if (!terapkanTema.mq && window.matchMedia) try {
+    const mq = terapkanTema.mq = matchMedia('(prefers-color-scheme: dark)');
+    const ubah = () => {
+      if (temaNilai() === 'sistem') temaPasang(mq.matches);
+      const el = document.getElementById('tm-sys-now'); if (el) el.textContent = mq.matches ? 'sekarang gelap' : 'sekarang terang';
+    };
+    mq.addEventListener ? mq.addEventListener('change', ubah) : mq.addListener(ubah);
+  } catch(e) {}
+  // petunjuk untuk layar memuat berikutnya; Mode Demo tidak mengubahnya
+  if (!APP.demo) try { if (APP.user && APP.data && t !== 'sistem') localStorage.setItem('pt_tema', t); else if (!APP.user || APP.data) localStorage.removeItem('pt_tema'); } catch(e) {}
+}
+function temaSimpan(t) {
+  if (!APP.data || !['terang', 'gelap', 'sistem'].includes(t) || temaNilai() === t) return;
+  if (t === 'sistem') delete APP.data.tema; else APP.data.tema = t;
+  scheduleSave(); render();
+}
+function vTemaPilih() {
+  const t = temaNilai(), gelap = temaPerangkatGelap();
+  const layar = c => `<i class="tm-scr ${c}"><i></i><i></i><i></i></i>`;
+  return `<div class="tm-opts" role="radiogroup" aria-label="Mode tampilan">${[['terang', 'Terang', layar('l')], ['gelap', 'Gelap', layar('d')], ['sistem', 'Sistem', layar('l') + layar('d')]].map(([v, l, pv]) =>
+    `<button type="button" class="tm-o${t === v ? ' on' : ''}" role="radio" aria-checked="${t === v}" data-tema="${v}" onclick="temaSimpan('${v}')">
+      <span class="tm-pv tm-pv-${v}" aria-hidden="true">${pv}</span><span class="tm-lbl">${l}</span>
+      <span class="tm-sub"${v === 'sistem' ? ' id="tm-sys-now"' : ''}>${v === 'sistem' ? (gelap ? 'sekarang gelap' : 'sekarang terang') : v === 'terang' ? 'selalu terang' : 'selalu gelap'}</span><span class="tm-rad"></span></button>`).join('')}</div>`;
 }
 // ── LIQUID GLASS: tingkat kaca per akun (APP.data.kaca 0 bening … 100 berwarna; tidak ada = 50 bawaan) ──
 function kacaNilai() {
@@ -7455,6 +7673,7 @@ function mRevealSplash() {
   const sp = document.getElementById('splash');
   if (!sp || sp.dataset.done) return -1;
   sp.dataset.done = '1';
+  try { terapkanTema(); } catch(e) {}
   const wrap = document.getElementById('root').firstElementChild;
   if (!motionOn() || !wrap) { sp.remove(); return -1; }
   let seen = false;
@@ -7772,7 +7991,7 @@ function render() {
   if (!root) return;
   const enter = !!APP.animEnter && motionOn(), nums = !!APP.animNums;
   APP.animEnter = false; APP.animNums = false;
-  terapkanKaca();
+  terapkanKaca(); terapkanTema();
   if (!IS_CONFIGURED || !APP.user) { root.innerHTML = vLogin(); APP._mSig = ''; mAfterRender({enter, login:true}); return; }
   if (!APP.data) { root.innerHTML = vMemuat(); APP._mSig = ''; mAfterRender({enter:false, login:true}); return; }
   const fromInd = mReadInd();
