@@ -1189,3 +1189,73 @@ test('popup kaca bening seperti folder iPhone: halaman di belakang buram, panel 
   expect(v.tengah).toBeGreaterThan(0.8);
   expect(errors).toEqual([]);
 });
+
+test('layar pembuka menampilkan indikator memuat selama sistem login & data akun belum siap', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(String(e)));
+  let lepas; const tahan = new Promise(r => { lepas = r; });
+  await page.route(/firebasejs/, async r => { await tahan; await r.continue(); });
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('.splash-load')).toBeVisible();
+  await expect(page.locator('#splash-msg')).toHaveText('Menyiapkan aplikasi…');
+  await expect.poll(() => page.evaluate(() => +getComputedStyle(document.querySelector('.splash-load')).opacity), { timeout: 3000 }).toBe(1);
+  lepas();
+  await expect(page.locator('.login-card')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 5000 });
+  expect(errors).toEqual([]);
+});
+
+test('data akun gagal dimuat: tidak memakai portofolio kosong, ada Coba lagi; berhasil → Dashboard', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(String(e)));
+  await page.goto('/');
+  await expect(page.locator('.login-card')).toBeVisible({ timeout: 15000 });
+  await page.evaluate(() => {
+    window.__n = 0; window.__set = 0;
+    APP.db = { collection: () => ({ doc: () => ({
+      get: async () => { window.__n++; await new Promise(r => setTimeout(r, 300)); if (window.__n === 1) throw new Error('offline'); return { exists: true, data: () => getDemoData() }; },
+      set: async () => { window.__set++; } }) }) };
+    APP.user = { uid: 'tes', email: 'tes@contoh.id', metadata: {}, providerData: [] };
+    APP.data = null;
+    muatUlang();
+  });
+  await expect(page.locator('.memuat-spin')).toBeVisible();
+  await expect(page.locator('.memuat-row')).toContainText('Memuat data akun');
+  await expect(page.locator('.memuat-row')).toContainText('gagal dimuat');
+  await expect(page.getByRole('button', { name: 'Coba lagi' })).toBeVisible();
+  expect(await page.evaluate(() => APP.data)).toBe(null);
+  await page.getByRole('button', { name: 'Coba lagi' }).click();
+  await expect(page.locator('.sidebar')).toBeVisible();
+  expect(await page.evaluate(() => [window.__n, window.__set, APP.data.saham.length > 0])).toEqual([2, 0, true]);
+  expect(errors).toEqual([]);
+});
+
+test('tombol hijau tetap hijau: disorot tetikus jadi hijau tua, di HP tidak tertinggal abu-abu setelah disentuh', async ({ browser }) => {
+  for (const hp of [false, true]) {
+    const ctx = await browser.newContext(hp ? { viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 860 } });
+    const page = await ctx.newPage();
+    const errors = await bukaDemo(page);
+    await page.evaluate(() => { APP.tab = 'emas'; render(); });
+    const btn = page.locator('.section-header .btn-success').first();
+    const warna = () => btn.evaluate(b => getComputedStyle(b).backgroundColor);
+    if (hp) {
+      expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(false);
+      // iPhone: :hover menempel di tombol yang terakhir disentuh → paksa :hover lewat DevTools, warnanya harus tetap hijau
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+      const { root } = await cdp.send('DOM.getDocument');
+      const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.section-header .btn-success' });
+      await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
+      expect(await btn.evaluate(b => b.matches(':hover'))).toBe(true);
+      await page.waitForTimeout(300);
+      expect(await warna()).toBe('rgb(59, 109, 17)');
+      expect(await btn.evaluate(b => getComputedStyle(b).backgroundImage)).toContain('linear-gradient');
+    } else {
+      expect(await page.evaluate(() => matchMedia('(hover: hover)').matches)).toBe(true);
+      await btn.hover();
+      await expect.poll(warna).toBe('rgb(47, 90, 13)');
+      await page.mouse.move(5, 500);
+      await expect.poll(warna).toBe('rgb(59, 109, 17)');
+    }
+    expect(errors).toEqual([]);
+    await ctx.close();
+  }
+});

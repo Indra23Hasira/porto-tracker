@@ -10,6 +10,11 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png"/>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180x180.png"/>
 <link rel="manifest" href="manifest.json"/>
+<!-- buka sambungan ke Firebase sejak awal (paralel dengan memuat halaman), supaya data akun lebih cepat tampil -->
+<link rel="preconnect" href="https://www.gstatic.com"/>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin/>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin/>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin/>
 <meta name="theme-color" content="#0a0e1a"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -766,6 +771,17 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 .splash-logo svg{width:30px;height:30px}
 .splash-name{font-size:18px;font-weight:600;letter-spacing:.2px;margin-top:6px}
 .splash-sub{font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.6px;text-transform:uppercase}
+/* indikator memuat: muncul setelah 0,6 detik (kalau cepat tidak sempat tampil), teksnya mengikuti tahap (lihat memuatStatus) */
+.splash-load{display:flex;align-items:center;gap:9px;margin-top:26px;padding:8px 15px 8px 12px;border-radius:999px;font-size:12px;color:rgba(255,255,255,.82);
+  background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 1px 1px 0 rgba(255,255,255,.14);opacity:0;animation:spLoad .35s .6s ease forwards}
+@keyframes spLoad{to{opacity:1}}
+.splash-spin{width:14px;height:14px;flex-shrink:0;border-radius:50%;border:2px solid rgba(255,255,255,.22);border-top-color:#fff;animation:spin .8s linear infinite}
+.splash.out .splash-load{animation:none;opacity:0}
+@media (prefers-reduced-motion:reduce){.splash-spin{animation-duration:1.8s}}
+/* halaman memuat (setelah masuk dari halaman login, atau kalau data gagal dimuat) */
+.memuat-row{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2);line-height:1.5}
+.memuat-spin{width:18px;height:18px;flex-shrink:0;border-radius:50%;border:2.5px solid rgba(0,102,204,.18);border-top-color:var(--blue);animation:spin .8s linear infinite}
+.memuat-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .motion .splash-logo{animation:spLogo .7s cubic-bezier(.2,.8,.2,1) both}
 .motion .splash-logo polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw .9s .25s cubic-bezier(.6,0,.2,1) forwards}
 .motion .splash-name{animation:mIn .6s .45s cubic-bezier(.2,.75,.25,1) both}
@@ -1154,7 +1170,6 @@ html[data-ui=lg] .sidebar{border:0;background:var(--lg-sheen-big),var(--lg-fill)
 html[data-ui=lg] .sb-scroll{background:transparent}
 html[data-ui=lg] .sb-footer{border-top-color:rgba(30,35,60,.09)}
 html[data-ui=lg] .sb-item{border-radius:14px}
-html[data-ui=lg] .sb-scroll .sb-item:not(.active):hover{background:rgba(118,118,128,.1)}
 html[data-ui=lg] .sb-ico{border-radius:9px}
 html[data-ui=lg] .sb-item.active::before{display:none}
 html[data-ui=lg] .sb-footer .sb-item.active{background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0) 60%),rgba(255,255,255,.8);
@@ -1171,13 +1186,20 @@ html[data-ui=lg] .sb-footer .sb-item.active{background:linear-gradient(180deg,rg
 }
 /* tombol & kontrol: kapsul dengan tepi tipis dan kilau; tombol utama = kaca berwarna */
 html[data-ui=lg] .btn{border:0;border-radius:999px;background:var(--lg-btn);color:var(--text);box-shadow:var(--lg-btn-sh)}
-html[data-ui=lg] .btn:hover{background:linear-gradient(180deg,#fff,#eceef4)}
 html[data-ui=lg] :is(.btn-primary,.btn-success,.btn-danger){color:#fff;
   box-shadow:0 0 0 .5px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.08),0 4px 14px var(--lg-tsh,rgba(0,70,170,.28))}
 html[data-ui=lg] .btn-primary{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 55%),var(--blue)}
-html[data-ui=lg] .btn-primary:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),var(--blue2)}
 html[data-ui=lg] .btn-success{--lg-tsh:rgba(40,90,10,.26);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--green)}
 html[data-ui=lg] .btn-danger{--lg-tsh:rgba(150,30,30,.26);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--red)}
+/* sorot hanya untuk tetikus/trackpad: di iPhone :hover menempel setelah tombol disentuh (tombol hijau sempat tampak abu-abu) */
+@media (hover:hover){
+  html[data-ui=lg] .btn:not(.btn-primary):not(.btn-success):not(.btn-danger):hover{background:linear-gradient(180deg,#fff,#eceef4)}
+  html[data-ui=lg] .btn-primary:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),var(--blue2)}
+  html[data-ui=lg] .btn-success:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),#2f5a0d}
+  html[data-ui=lg] .btn-danger:hover{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 55%),#8a2424}
+  html[data-ui=lg] .sb-scroll .sb-item:not(.active):hover{background:rgba(118,118,128,.1)}
+}
+@media (hover:none){html[data-ui=lg] .btn:not(.bm){transition:transform .15s ease,box-shadow .15s ease}}
 html[data-ui=lg] .privacy-btn.on{background:linear-gradient(180deg,#f4f9ff,#e3efff);color:var(--blue);box-shadow:0 0 0 .5px rgba(0,102,204,.35),inset 0 1px 0 #fff,0 2px 8px rgba(0,80,180,.12)}
 html[data-ui=lg] :is(.hamburger,.kurs-chip,.pos-chip,.dd-chip,.user-pill,.hb-badge,.sb-toggle){border-color:transparent;background:var(--lg-btn);box-shadow:var(--lg-btn-sh)}
 html[data-ui=lg] :is(.hamburger,.user-pill){border-radius:999px}
@@ -1264,6 +1286,7 @@ html[data-ui=lg] .login-logo-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.35)
     <div class="splash-logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline pathLength="1" points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
     <div class="splash-name">Porto Tracker</div>
     <div class="splash-sub">Portfolio &amp; Asset Tracker</div>
+    <div class="splash-load"><i class="splash-spin" aria-hidden="true"></i><span id="splash-msg">Menyiapkan aplikasi…</span></div>
   </div>
 </div>
 <div id="root"></div>
@@ -1402,9 +1425,10 @@ if (IS_CONFIGURED) {
       if (APP.demo) return; // mode demo tidak boleh tertimpa/terganggu login
       if (user) {
         APP.user = user;
-        APP.data = await loadFromFirestore(user.uid);
-        if (APP.data) delete APP.data.gaya; // pilihan gaya lama (sebelum Liquid Glass); terhapus di simpan berikutnya
-        if (divRapikan(APP.data)) scheduleSave();
+        const d = await muatAkun(user.uid);
+        if (!d || APP.user !== user) return; // gagal: halaman "Coba lagi" sudah tampil
+        terimaData(d);
+        return;
       } else {
         APP.user = null;
         APP.data = null;
@@ -1421,12 +1445,51 @@ if (IS_CONFIGURED) {
 }
 
 // ── FIRESTORE ─────────────────────────────────────────────
+// null = gagal dimuat (jaringan dll.) — JANGAN diganti data kosong, karena data kosong yang tersimpan akan menimpa portofolio di server.
+// Dokumen belum ada (akun baru) = data bawaan.
 async function loadFromFirestore(uid) {
   try {
     const doc = await APP.db.collection('portfolios').doc(uid).get();
     if (doc.exists) return doc.data();
-  } catch(e) { console.error(e); }
-  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    return JSON.parse(JSON.stringify(DEFAULT_DATA));
+  } catch(e) { console.error(e); return null; }
+}
+// ── MEMUAT DATA AKUN (indikator + coba lagi; permintaan Indra 26 Des 2026) ──
+// Di layar pembuka kalau masih tampil, kalau tidak di halaman memuat (vMemuat). Teks: Menyiapkan → Memuat data akun → Koneksi lambat.
+function memuatStatus(msg, err) {
+  APP.memuat = {msg, err: !!err};
+  const sp = document.getElementById('splash'), m = document.getElementById('splash-msg');
+  if (sp && !sp.dataset.done && m && !err) { m.textContent = msg; return; }
+  render();
+}
+async function muatAkun(uid) {
+  memuatStatus('Memuat data akun…');
+  const lambat = setTimeout(() => { if (APP.memuat && !APP.memuat.err) memuatStatus('Koneksi lambat, data akun masih dimuat…'); }, 9000);
+  const d = await loadFromFirestore(uid);
+  clearTimeout(lambat);
+  if (!d) memuatStatus('Data akun gagal dimuat. Periksa koneksi internet, lalu coba lagi.', true);
+  return d;
+}
+function terimaData(d) {
+  APP.data = d; APP.memuat = null;
+  delete APP.data.gaya; // pilihan gaya lama (sebelum Liquid Glass); terhapus di simpan berikutnya
+  if (divRapikan(APP.data)) scheduleSave();
+  APP.animEnter = true;
+  render();
+}
+async function muatUlang() {
+  const u = APP.user; if (!u) return;
+  const d = await muatAkun(u.uid);
+  if (d && APP.user === u) terimaData(d);
+}
+function vMemuat() {
+  const M = APP.memuat || {msg: 'Memuat data akun…'};
+  return `<div class="login-page"><div class="login-card">
+    <div class="login-logo"><div class="login-logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div><div class="login-title">Portfolio Tracker</div><div class="login-sub">${esc((APP.user && APP.user.email) || '')}</div></div></div>
+    <div class="memuat-row" role="status" aria-live="polite">${M.err ? '<span aria-hidden="true">⚠️</span>' : '<i class="memuat-spin" aria-hidden="true"></i>'}<span>${esc(M.msg)}</span></div>
+    ${M.err ? `<div class="memuat-act"><button class="btn btn-primary" onclick="muatUlang()">Coba lagi</button><button class="btn" onclick="doLogout()">Keluar</button></div>` : ''}
+  </div></div>`;
 }
 
 function scheduleSave() {
@@ -5061,8 +5124,8 @@ function divRapikan(D) {
   });
   (D.divBei || []).forEach(r => samakan(r.sid, (m, c) => c === 'USD' ? divR2(m.jumlah / 0.9) : Math.round(+r.bruto || 0)));
   if (info.us || info.bei) D.divRapi = info;
-  // simpan hanya kalau memang ada dividen yang dirapikan: kalau pemuatan gagal, loadFromFirestore memberi data kosong
-  // bawaan dan data itu tidak boleh langsung tersimpan menimpa data asli
+  // simpan hanya kalau memang ada dividen yang dirapikan: akun baru mendapat data bawaan dan data itu tidak perlu
+  // langsung disimpan (sejak 26 Des 2026 pemuatan yang gagal tidak lagi memberi data kosong, lihat loadFromFirestore)
   return !!D.divRapi;
 }
 function vDivRapi(diSaldo) {
@@ -7711,6 +7774,7 @@ function render() {
   APP.animEnter = false; APP.animNums = false;
   terapkanKaca();
   if (!IS_CONFIGURED || !APP.user) { root.innerHTML = vLogin(); APP._mSig = ''; mAfterRender({enter, login:true}); return; }
+  if (!APP.data) { root.innerHTML = vMemuat(); APP._mSig = ''; mAfterRender({enter:false, login:true}); return; }
   const fromInd = mReadInd();
   const flash = APP.flash; APP.flash = null;
   const content = (flash ? `<div class="alert alert-green app-flash" role="status">${flash}</div>` : '') + (VIEWS[APP.tab] || vDash)();
