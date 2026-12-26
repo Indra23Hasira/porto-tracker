@@ -1259,3 +1259,123 @@ test('tombol hijau tetap hijau: disorot tetikus jadi hijau tua, di HP tidak tert
     await ctx.close();
   }
 });
+
+// ── Mode gelap (permintaan Indra 26 Des 2026): Terang / Gelap / Sistem ──
+test('mode tampilan: Sistem ikut perangkat langsung tanpa muat ulang; Terang/Gelap tersimpan di akun', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  const errors = await bukaDemo(page);
+  const mode = () => page.evaluate(() => document.documentElement.getAttribute('data-mode'));
+  expect(await mode()).toBe('light');
+  await keMenu(page, 'setting');
+  await expect(page.locator('.tm-o')).toHaveCount(3);
+  await expect(page.locator('.tm-o.on')).toHaveAttribute('data-tema', 'sistem');
+  await expect(page.locator('#tm-sys-now')).toHaveText('sekarang terang');
+  // perangkat berganti gelap (mis. iPhone gelap otomatis di malam hari): aplikasi ikut tanpa dimuat ulang
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect.poll(mode).toBe('dark');
+  await expect(page.locator('#tm-sys-now')).toHaveText('sekarang gelap');
+  expect(await page.evaluate(() => [getComputedStyle(document.body).color, getComputedStyle(document.documentElement).colorScheme])).toEqual(['rgb(242, 243, 245)', 'dark']);
+  // Terang: tetap terang walau perangkat gelap
+  await page.locator('.tm-o[data-tema=terang]').click();
+  expect(await mode()).toBe('light');
+  expect(await page.evaluate(() => APP.data.tema)).toBe('terang');
+  await expect(page.locator('.tm-o.on')).toHaveAttribute('data-tema', 'terang');
+  await expect(page.locator('.tm-o[data-tema=terang]')).toHaveAttribute('aria-checked', 'true');
+  // Gelap: tetap gelap walau perangkat terang
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.locator('.tm-o[data-tema=gelap]').click();
+  expect(await mode()).toBe('dark');
+  await page.locator('.tm-o[data-tema=sistem]').click();
+  expect(await mode()).toBe('light');
+  expect(await page.evaluate(() => 'tema' in APP.data)).toBe(false);
+  expect(await page.evaluate(() => localStorage.getItem('pt_tema'))).toBe(null); // Mode Demo tidak meninggalkan petunjuk
+
+  // akun login (database diganti tiruan): pilihan tersimpan di dokumen akun + petunjuk untuk layar memuat berikutnya
+  await page.evaluate(() => {
+    window.__saved = null;
+    APP.db = { collection: () => ({ doc: () => ({ set: async d => { window.__saved = JSON.parse(JSON.stringify(d)); } }) }) };
+    APP.demo = false;
+    APP.user = { uid: 'tes', email: 'tes@contoh.id', metadata: {}, providerData: [] };
+    APP.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    APP.tab = 'setting';
+    render();
+  });
+  await page.locator('.tm-o[data-tema=gelap]').click();
+  await page.waitForFunction(() => window.__saved && window.__saved.tema === 'gelap');
+  expect(await mode()).toBe('dark');
+  expect(await page.evaluate(() => localStorage.getItem('pt_tema'))).toBe('gelap');
+  // keluar akun → halaman masuk mengikuti perangkat, petunjuk dihapus
+  await page.evaluate(() => { APP.user = null; APP.data = null; render(); });
+  expect(await mode()).toBe('light');
+  expect(await page.evaluate(() => localStorage.getItem('pt_tema'))).toBe(null);
+  expect(errors).toEqual([]);
+});
+
+test('mode gelap sejak layar pembuka: petunjuk akun & tampilan perangkat dipasang sebelum aplikasi dimuat', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(String(e)));
+  let lepas; const tahan = new Promise(r => { lepas = r; });
+  await page.route(/firebasejs/, async r => { await tahan; await r.continue(); });
+  // SDK ditahan sejak halaman pertama supaya aplikasi belum sempat menghapus petunjuk
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('.splash')).toHaveCount(1);
+  await page.evaluate(() => localStorage.setItem('pt_tema', 'gelap'));
+  await page.goto('/', { waitUntil: 'commit' });
+  await expect(page.locator('.splash-load')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.getAttribute('data-mode'))).toBe('dark');
+  lepas();
+  await expect(page.locator('.login-card')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 5000 });
+  // belum login → ikut perangkat (di sini terang) dan petunjuk akun dihapus
+  expect(await page.evaluate(() => [document.documentElement.getAttribute('data-mode'), localStorage.getItem('pt_tema'), document.querySelector('meta[name="theme-color"]').content])).toEqual(['light', null, '#eef0f6']);
+  // perangkat gelap → halaman masuk gelap, warna bilah browser ikut
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  await expect(page.locator('.login-card')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#splash')).toHaveCount(0, { timeout: 5000 });
+  expect(await page.evaluate(() => [document.documentElement.getAttribute('data-mode'), document.querySelector('meta[name="theme-color"]').content])).toEqual(['dark', '#0b0c10']);
+  expect(errors).toEqual([]);
+});
+
+// teks kontras rendah / kotak terang yang tertinggal di mode gelap (warna yang ditulis langsung, bukan variabel)
+const auditGelap = () => {
+  const parse = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] == null ? 1 : p[3]]; };
+  const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const blend = (t, b) => [0, 1, 2].map(i => t[i] * t[3] + b[i] * (1 - t[3])).concat(1);
+  const bgOf = el => { const ch = []; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { ch.push(c); if (c[3] >= .99) break; } } return ch.reverse().reduce((b, c) => blend(c, b), [11, 12, 16, 1]); };
+  const out = [];
+  for (const el of document.querySelectorAll('#root *')) {
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height || el.closest('.lg-pv,.tm-pv')) continue;
+    const s = getComputedStyle(el); if (s.visibility === 'hidden') continue;
+    if (el.matches('.metric-card,.table-wrap,.set-card,.donut-container,.goal-card,.bb-panel,thead th,input:not([type=checkbox]):not([type=radio]):not([type=range]),select,.alert,.modal-box,.row-menu,.login-card') && lum(bgOf(el)) > .08) out.push('kotak terang: ' + el.className + ' ' + s.backgroundColor);
+    if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1)) continue;
+    const fg0 = parse(el.tagName === 'text' ? s.fill : s.color); if (!fg0) continue;
+    const bg = bgOf(el), fg = fg0[3] < 1 ? blend(fg0, bg) : fg0, a = lum(fg), b = lum(bg);
+    const k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (k < 4.5) out.push(`kontras ${k.toFixed(2)}: ${el.tagName} ${el.className} "${el.textContent.trim().slice(0, 30)}"`);
+  }
+  return out;
+};
+for (const width of [1280, 390]) {
+  test(`mode gelap: semua menu & popup terbaca, tanpa kotak terang (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+    const errors = await bukaDemo(page);
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-mode'))).toBe('dark');
+    for (const t of TABS) {
+      await page.evaluate(t => { APP.tab = t; render(); }, t);
+      expect(await page.evaluate(auditGelap), t).toEqual([]);
+    }
+    for (const [nama, buka] of [['tambah saham', "APP.tab='saham'; render(); openModal('saham')"], ['bayar hutang', "APP.tab='hutang'; render(); htOpenPay(APP.data.hutang[0].id)"], ['jual', "APP.tab='saham'; render(); jlOpen('saham', 0)"], ['export', "openExport()"]]) {
+      await page.evaluate(js => { APP.modal = null; APP.htPay = null; APP.jualForm = null; APP.exportOpen = false; render(); window.__buka = js; }, buka);
+      await page.evaluate(new Function(buka));
+      await expect(page.locator('.modal-overlay')).toHaveCount(1);
+      expect(await page.evaluate(auditGelap), nama).toEqual([]);
+    }
+    // grafik ikut mode: titik & donut memakai warna terang di latar gelap
+    await page.evaluate(() => { APP.modal = null; APP.htPay = null; APP.jualForm = null; APP.exportOpen = false; APP.tab = 'dash'; render(); });
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector('.donut-wrap circle[stroke="var(--c-bei)"]')).stroke)).toBe('rgb(90, 169, 255)');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('.donut-wrap circle[stroke="var(--c-bei)"]')).stroke)).toBe('rgb(24, 95, 165)');
+    expect(errors).toEqual([]);
+  });
+}
