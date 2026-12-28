@@ -450,6 +450,12 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .alert-green{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
 .dv-pct{font-size:11px;color:var(--text3);margin-left:6px}
 .dv-baru{display:inline-block;font-size:11px;font-weight:500;color:#8f5a0c;background:#fef3c7;border-radius:20px;padding:1px 7px;margin-left:2px;white-space:nowrap}
+/* Kalkulator Compounding: jangka waktu Tahun / Bulan (permintaan Indra 29 Des 2026) */
+.cp-dur{display:flex;gap:8px;align-items:center}
+.cp-dur>input{flex:1;min-width:0}
+.cp-dur .ht-seg{flex:0 0 auto}
+.cp-dur .ht-seg button{min-height:34px}
+@media(max-width:640px){table.rt-cp td.cp-per{grid-column:1/-1;font-weight:700;font-size:14px}}
 .cp-sk{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
 .cp-sk-h{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px}
 .cp-sk-h span{font-weight:400;color:var(--text3);margin-left:6px}
@@ -5097,20 +5103,37 @@ function autoReturnCompound() {
 }
 
 // Simulasi bulanan: kontribusi ditambahkan di awal bulan, lalu seluruh saldo tumbuh sebesar return bulan itu
-function simulateCompounding(modalAwal, kontribusiBulanan, returnPctAnnual, tahun) {
+// (return per tahun → bulanan majemuk (1 + r)^(1/12) − 1). tiap = dicatat setiap 12 bulan (mode Tahun) atau 1 (mode Bulan);
+// hasil = return yang didapat selama periode catatan itu.
+function simulateCompounding(modalAwal, kontribusiBulanan, returnPctAnnual, tahun, tiap = 12) {
   const rAnnual = returnPctAnnual/100;
   const rMonthly = Math.pow(1+rAnnual, 1/12) - 1;
   const months = Math.max(1, Math.round(tahun*12));
-  let balance = modalAwal, totalSetor = modalAwal;
+  let balance = modalAwal, totalSetor = modalAwal, hasil = 0;
   const yearly = [];
   for (let m=1; m<=months; m++) {
-    balance = (balance + kontribusiBulanan) * (1+rMonthly);
+    const b0 = balance + kontribusiBulanan;
+    balance = b0 * (1+rMonthly); hasil += balance - b0;
     totalSetor += kontribusiBulanan;
-    if (m % 12 === 0 || m === months) {
-      yearly.push({ tahunKe: Math.round(m/12*10)/10, totalSetor, nilai: balance, growth: balance-totalSetor });
+    if (m % tiap === 0 || m === months) {
+      yearly.push({ tahunKe: Math.round(m/12*10)/10, bulanKe: m, totalSetor, nilai: balance, growth: balance-totalSetor, hasil });
+      hasil = 0;
     }
   }
   return yearly;
+}
+// jangka waktu: mode Tahun (bawaan, c.tahun) atau Bulan (c.satuan = 'bulan', c.bulan 1–120); nilai satunya tetap diingat
+function compDurasi(c) {
+  const bulanan = c.satuan === 'bulan', tahun = Math.max(1, Math.round(c.tahun || 1)), bulan = Math.max(1, Math.min(120, Math.round(c.bulan || 6)));
+  return {bulanan, tahun, bulan, th: bulanan ? bulan / 12 : tahun, n: bulanan ? bulan : tahun,
+    lbl: bulanan ? `Bln ${bulan}` : `Th ${tahun}`, txt: bulanan ? `${bulan} bulan` : `${tahun} tahun`};
+}
+function compSatuan(sat) {
+  ensureCompoundDefaults();
+  const c = APP.data.compound;
+  if (sat === 'bulan') { if (c.satuan === 'bulan') return; c.satuan = 'bulan'; if (!c.bulan) c.bulan = 6; }
+  else { if (c.satuan !== 'bulan') return; delete c.satuan; }
+  scheduleSave(); render();
 }
 
 // Skenario return dari data pasar 10 tahun (APP.idx, lewat Worker): porsi Saham BEI = IHSG (^JKSE, harga tanpa dividen),
@@ -5151,14 +5174,14 @@ function compPakaiSkenario(k) {
   APP.compoundAutoMsg = `✅ Skenario ${nm}: ${Pct(S[k])}/tahun dari data pasar ${blnTxt(S.dari)}–${blnTxt(S.sampai)} sesuai porsi Saham BEI : US kamu. Gambaran masa lalu, bukan jaminan.`;
   scheduleSave(); render();
 }
-function vCompSkenario(modalAwal, kontribusi, tahun, returnPct) {
+function vCompSkenario(modalAwal, kontribusi, dur, returnPct) {
   const I = APP.idx;
   if (!I && !APP.idxLoading) setTimeout(kbFetchIdx, 0);
   const S = compSkenario();
-  const head = `<div class="cp-sk-h">Skenario dari data pasar${S ? ` <span>porsi Saham BEI ${F(S.w * 100, 0)}% : US ${F(100 - S.w * 100, 0)}% · nilai akhir th ${tahun}</span>` : ''}</div>`;
+  const head = `<div class="cp-sk-h">Skenario dari data pasar${S ? ` <span>porsi Saham BEI ${F(S.w * 100, 0)}% : US ${F(100 - S.w * 100, 0)}% · nilai akhir ${dur.lbl.toLowerCase()}</span>` : ''}</div>`;
   if (!S) return `<div class="cp-sk">${head}<div class="bb-note" style="margin:0">${!I || APP.idxLoading ? 'Memuat data pasar…' : `Data pasar belum bisa diambil sekarang. Isi return manual, atau <button class="link-btn" onclick="APP.idx=null;kbFetchIdx()">coba lagi</button>.`}</div></div>`;
   const opts = COMP_SK.map(([k, nm]) => {
-    const v = Math.round(S[k] * 1000) / 10, ys = simulateCompounding(modalAwal, kontribusi, v, tahun), akhir = ys.length ? ys[ys.length - 1].nilai : modalAwal;
+    const v = Math.round(S[k] * 1000) / 10, ys = simulateCompounding(modalAwal, kontribusi, v, dur.th), akhir = ys.length ? ys[ys.length - 1].nilai : modalAwal;
     return `<button class="cp-sk-o${Math.abs(v - returnPct) < 0.05 ? ' on' : ''}" onclick="compPakaiSkenario('${k}')"><span>${nm}</span><b>${Pct(S[k])}</b><small><span class="cp-full">${Rp(R(akhir))}</span><span class="cp-pendek">${APP.privacy ? 'Rp ' + MASK : 'Rp ' + fAxisRp(akhir)}</span></small></button>`;
   }).join('');
   return `<div class="cp-sk">${head}<div class="cp-sk-opts">${opts}</div>
@@ -5172,25 +5195,29 @@ function fAxisRp(v) {
   return F(v);
 }
 
-function lineChartCompound(yearly, modalAwal) {
+function lineChartCompound(yearly, modalAwal, bulanan) {
   const W=600, H=220, PAD_L=64, PAD_R=16, PAD_TOP=16, PAD_BOT=28;
   const chartW=W-PAD_L-PAD_R, chartH=H-PAD_TOP-PAD_BOT;
   const points = [{tahunKe:0, totalSetor:modalAwal, nilai:modalAwal}, ...yearly];
   const n = points.length-1 || 1;
   // skala dari nilai DAN total disetor (dulu hanya nilai, jadi garis Total Disetor terpotong di atas saat return negatif)
   const maxVal = Math.max(...points.map(p=>Math.max(p.nilai, p.totalSetor)), 1);
+  // mode Bulan: sumbu dirapatkan ke rentang nilai (dari 0, kenaikan beberapa bulan terlihat datar)
+  const minVal = bulanan ? Math.min(...points.map(p=>Math.min(p.nilai, p.totalSetor))) : 0;
+  const lo = bulanan && maxVal > minVal ? Math.max(0, minVal - (maxVal - minVal) * 0.12) : 0, hi = bulanan && maxVal > minVal ? maxVal + (maxVal - minVal) * 0.08 : maxVal;
   const xAt = i => PAD_L + (chartW*i/n);
-  const yAt = v => PAD_TOP + chartH - Math.max(0,Math.min(1,v/maxVal))*chartH;
+  const yAt = v => PAD_TOP + chartH - Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*chartH;
+  const tickTxt = t => { if (!bulanan || hi - lo >= 5e6 || t < 1e6) return fAxisRp(t); const d = hi - lo >= 5e5 ? 2 : 3; return F(t / 1e6, d) + 'jt'; };
   const nilaiPath = points.map((p,i)=>`${i===0?'M':'L'} ${xAt(i).toFixed(1)} ${yAt(p.nilai).toFixed(1)}`).join(' ');
   const setorPath = points.map((p,i)=>`${i===0?'M':'L'} ${xAt(i).toFixed(1)} ${yAt(p.totalSetor).toFixed(1)}`).join(' ');
-  const ticks=[0, maxVal/2, maxVal];
+  const ticks=[lo, (lo+hi)/2, hi];
   const yLines = ticks.map(t=>{
     const y=yAt(t);
-    return `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${W-PAD_R}" y2="${y.toFixed(1)}" stroke="var(--grid2)" stroke-width="1"/><text x="${PAD_L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--text3)">${APP.privacy?'•••':fAxisRp(t)}</text>`;
+    return `<line x1="${PAD_L}" y1="${y.toFixed(1)}" x2="${W-PAD_R}" y2="${y.toFixed(1)}" stroke="var(--grid2)" stroke-width="1"/><text x="${PAD_L-6}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--text3)">${APP.privacy?'•••':tickTxt(t)}</text>`;
   }).join('');
   const step = n > 12 ? Math.ceil(n/12) : 1;
   const xLabels = points.map((p,i)=>({p,i})).filter(({i})=>i%step===0||i===n)
-    .map(({p,i})=>`<text x="${xAt(i).toFixed(1)}" y="${PAD_TOP+chartH+16}" text-anchor="middle" font-size="11" fill="var(--c-gray)">${i===0?'Now':'Th '+p.tahunKe}</text>`).join('');
+    .map(({p,i})=>`<text x="${xAt(i).toFixed(1)}" y="${PAD_TOP+chartH+16}" text-anchor="middle" font-size="11" fill="var(--c-gray)">${i===0?'Now':(bulanan?'Bln '+p.bulanKe:'Th '+p.tahunKe)}</text>`).join('');
   return `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:14px 16px;margin-bottom:16px">
     <div style="font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">📈 Grafik Pertumbuhan</div>
     <div style="overflow-x:auto">
@@ -5217,13 +5244,14 @@ function vCompound() {
   const modalAwal = c.modalAwal || 0;
   const kontribusi = c.kontribusi || 0;
   const returnPct = c.returnPct || 0;
-  const tahun = Math.max(1, Math.round(c.tahun || 1));
+  const dur = compDurasi(c), bulanan = dur.bulanan;
 
-  const yearly = simulateCompounding(modalAwal, kontribusi, returnPct, tahun);
+  const yearly = simulateCompounding(modalAwal, kontribusi, returnPct, dur.th, bulanan ? 1 : 12);
   const last = yearly[yearly.length-1] || {totalSetor:modalAwal, nilai:modalAwal, growth:0};
   const totalGrowthPct = last.totalSetor > 0 ? last.growth/last.totalSetor : 0;
+  const rBln = Math.pow(1 + returnPct / 100, 1 / 12) - 1;
   const autoMsg = APP.compoundAutoMsg || (returnPct < 0
-    ? `⚠️ Return ${F(returnPct, 1)}%/tahun berarti portofolio dianggap turun ${F(-returnPct, 1)}% <b>setiap tahun</b> selama ${tahun} tahun. Untuk gambaran yang lebih wajar, pilih skenario dari data pasar di bawah.`
+    ? `⚠️ Return ${F(returnPct, 1)}%/tahun berarti portofolio dianggap turun ${F(-returnPct, 1)}% <b>setiap tahun</b> selama ${dur.txt}. Untuk gambaran yang lebih wajar, pilih skenario dari data pasar di bawah.`
     : `💡 Klik "Hitung Otomatis" untuk mengisi return dari histori portofolio kamu (perlu data minimal setahun), pilih skenario dari data pasar di bawah, atau isi manual sesuai asumsi sendiri.`);
 
   return `
@@ -5233,32 +5261,35 @@ function vCompound() {
       <div class="form-group"><label>Modal Awal (Rp)</label>${APP.privacy?`<input class="cell-input" style="width:100%" type="text" value="Rp ${MASK}" disabled>`:`<input class="cell-input" style="width:100%" type="number" value="${modalAwal}" onchange="updCompound('modalAwal',+this.value||0)">`}</div>
       <div class="form-group"><label>Kontribusi Bulanan / DCA (Rp)</label>${APP.privacy?`<input class="cell-input" style="width:100%" type="text" value="Rp ${MASK}" disabled>`:`<input class="cell-input" style="width:100%" type="number" value="${kontribusi}" onchange="updCompound('kontribusi',+this.value||0)">`}</div>
       <div class="form-group"><label>Return / Tahun (%)</label><input class="cell-input" style="width:100%" type="number" step="0.1" value="${returnPct}" onchange="updCompound('returnPct',+this.value||0)"></div>
-      <div class="form-group"><label>Jangka Waktu (Tahun)</label><input class="cell-input" style="width:100%" type="number" value="${tahun}" onchange="updCompound('tahun',+this.value||1)"></div>
+      <div class="form-group"><label for="cp_dur">Jangka Waktu</label><div class="cp-dur">
+        <input id="cp_dur" class="cell-input" type="number" min="1" step="1" value="${dur.n}" aria-label="Jangka waktu dalam ${bulanan ? 'bulan' : 'tahun'}" onchange="updCompound('${bulanan ? 'bulan' : 'tahun'}',Math.max(1,Math.min(${bulanan ? 120 : 100},Math.round(+this.value||1))))">
+        <div class="ht-seg sm" role="group" aria-label="Satuan jangka waktu"><button type="button" class="${bulanan ? '' : 'on'}" aria-pressed="${!bulanan}" onclick="compSatuan('tahun')">Tahun</button><button type="button" class="${bulanan ? 'on' : ''}" aria-pressed="${bulanan}" onclick="compSatuan('bulan')">Bulan</button></div>
+      </div></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn btn-sm" onclick="syncModalAwalCompound()">🔄 Pakai Total Investasi Saat Ini (${Rp(R(tot))})</button>
       <button class="btn btn-sm" onclick="autoReturnCompound()" style="background:#6d28d9;color:#fff;border:none">🧮 Hitung Otomatis dari Data Portfolio</button>
     </div>
     <div style="font-size:11px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">${autoMsg}</div>
-    ${vCompSkenario(modalAwal, kontribusi, tahun, returnPct)}
+    ${vCompSkenario(modalAwal, kontribusi, dur, returnPct)}
   </div>
 
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
-    <div class="metric-card"><div class="metric-label">Nilai Akhir (Th ${tahun})</div><div class="metric-value">${Rp(R(last.nilai))}</div></div>
+    <div class="metric-card"><div class="metric-label">Nilai Akhir (${dur.lbl})</div><div class="metric-value" id="cp-akhir">${Rp(R(last.nilai))}</div></div>
     <div class="metric-card"><div class="metric-label">Total Disetor</div><div class="metric-value">${Rp(R(last.totalSetor))}</div></div>
-    <div class="metric-card"><div class="metric-label">Growth dari Bunga Majemuk</div><div class="metric-value ${Cls(last.growth)}">${Rp(R(last.growth))}</div><div class="metric-sub">${Pct(totalGrowthPct)}</div></div>
+    <div class="metric-card"><div class="metric-label">${bulanan ? `Perkiraan Return ${dur.txt}` : 'Growth dari Bunga Majemuk'}</div><div class="metric-value ${Cls(last.growth)}" id="cp-hasil">${Rp(R(last.growth))}</div><div class="metric-sub">${bulanan ? `${Pct(totalGrowthPct)} dari yang disetor · rata-rata ${Rp(R(last.growth / dur.bulan))}/bulan` : Pct(totalGrowthPct)}</div></div>
   </div>
 
-  ${lineChartCompound(yearly, modalAwal)}
+  ${lineChartCompound(yearly, modalAwal, bulanan)}
 
-  <div class="section-header"><span class="section-title">Proyeksi per Tahun</span></div>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Tahun</th><th>Total Disetor</th><th>Nilai Portfolio</th><th>Growth (Rp)</th><th>Growth (%)</th></tr></thead>
+  <div class="section-header"><span class="section-title">Proyeksi per ${bulanan ? 'Bulan' : 'Tahun'}</span></div>
+  <div class="table-wrap"><table class="rt rt-cp">
+    <thead><tr><th>${bulanan ? 'Bulan' : 'Tahun'}</th><th>Total Disetor</th><th>Nilai Portfolio</th>${bulanan ? '<th>Return bulan itu</th>' : ''}<th>Growth (Rp)</th><th>Growth (%)</th></tr></thead>
     <tbody>${yearly.map(y=>`<tr>
-      <td>Tahun ${y.tahunKe}</td><td>${Rp(R(y.totalSetor))}</td><td><b>${Rp(R(y.nilai))}</b></td><td class="${Cls(y.growth)}">${Rp(R(y.growth))}</td><td class="${Cls(y.growth)}">${Pct(y.totalSetor>0?y.growth/y.totalSetor:0)}</td>
+      <td class="cp-per">${bulanan ? `Bulan ${y.bulanKe}` : `Tahun ${y.tahunKe}`}</td><td data-l="Total disetor">${Rp(R(y.totalSetor))}</td><td data-l="Nilai"><b>${Rp(R(y.nilai))}</b></td>${bulanan ? `<td data-l="Return bulan itu" class="${Cls(y.hasil)}">${Rp(R(y.hasil))}</td>` : ''}<td data-l="Growth" class="${Cls(y.growth)}">${Rp(R(y.growth))}</td><td data-l="Growth %" class="${Cls(y.growth)}">${Pct(y.totalSetor>0?y.growth/y.totalSetor:0)}</td>
     </tr>`).join('')}</tbody>
   </table></div>
-  <div style="font-size:11px;color:var(--text3);margin-top:8px">Catatan: proyeksi ini pakai asumsi return tahunan konstan (compounding bulanan) dan bukan jaminan hasil investasi di masa depan. Kondisi pasar riil bisa lebih tinggi atau lebih rendah dari asumsi ini.</div>
+  <div style="font-size:11px;color:var(--text3);margin-top:8px">Catatan: proyeksi ini pakai asumsi return tahunan konstan (compounding bulanan) dan bukan jaminan hasil investasi di masa depan. Kondisi pasar riil bisa lebih tinggi atau lebih rendah dari asumsi ini.${bulanan ? ` Return ${F(returnPct, 2)}%/tahun dihitung jadi ${F(rBln * 100, 3)}% per bulan yang berbunga majemuk (bukan ${F(returnPct, 2)}% ÷ 12), jadi modal awal tumbuh ±${Pct(Math.pow(1 + returnPct / 100, dur.bulan / 12) - 1)} dalam ${dur.txt}. Hasil sebelum pajak dan biaya (mis. pajak bunga deposito/tabungan).` : ''}</div>
   `;
 }
 

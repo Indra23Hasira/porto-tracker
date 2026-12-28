@@ -1465,3 +1465,32 @@ test('data pasar yang datang saat sedang mengetik tidak menghapus ketikan (rende
   await expect.poll(() => page.evaluate(() => APP._renderTunda)).toBe(false);
   expect(errors).toEqual([]);
 });
+
+// ── Kalkulator Compounding: jangka waktu Bulan (permintaan Indra 29 Des 2026) ──
+test('compounding jangka pendek dalam bulan: 40 jt, 5%/tahun, 6 & 3 bulan → perkiraan return per bulan; Tahun tetap diingat', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => { APP.data.compound = { modalAwal: 40000000, kontribusi: 0, returnPct: 5, tahun: 10 }; APP.tab = 'compound'; render(); });
+  await expect(page.locator('#cp-akhir')).toHaveText('Rp 65.155.785');   // 10 tahun
+  await page.getByRole('button', { name: 'Bulan', exact: true }).click();
+  expect(await page.evaluate(() => [APP.data.compound.satuan, APP.data.compound.bulan, APP.data.compound.tahun])).toEqual(['bulan', 6, 10]);
+  await expect(page.getByRole('button', { name: 'Bulan', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  // 40 jt × (1,05^(6/12) − 1) = 987.803
+  await expect(page.locator('#cp-akhir')).toHaveText('Rp 40.987.803');
+  await expect(page.locator('#cp-hasil')).toHaveText('Rp 987.803');
+  await expect(page.locator('.metric-label', { hasText: 'Nilai Akhir' })).toContainText('Bln 6');
+  await expect(page.locator('table.rt-cp tbody tr')).toHaveCount(6);
+  await expect(page.locator('table.rt-cp tbody tr').first()).toContainText('Bulan 1');
+  await expect(page.locator('table.rt-cp tbody tr').first()).toContainText('Rp 162.965'); // return bulan pertama
+  const dur = page.locator('#cp_dur');
+  await dur.click(); await dur.evaluate(e => e.select()); await dur.pressSequentially('3'); await dur.blur();
+  await expect(page.locator('#cp-hasil')).toHaveText('Rp 490.889');
+  await expect(page.locator('table.rt-cp tbody tr')).toHaveCount(3);
+  // grafik mode bulan tidak dimulai dari 0 (kenaikan beberapa bulan tetap terlihat)
+  expect(await page.locator('svg text[text-anchor="end"]').first().textContent()).not.toBe('0');
+  // kembali ke Tahun: 10 tahun masih ada, bulan tetap diingat
+  await page.getByRole('button', { name: 'Tahun', exact: true }).click();
+  await expect(page.locator('#cp-akhir')).toHaveText('Rp 65.155.785');
+  expect(await page.evaluate(() => ['satuan' in APP.data.compound, APP.data.compound.bulan])).toEqual([false, 3]);
+  await expect(page.locator('table.rt-cp tbody tr').first()).toContainText('Tahun 1');
+  expect(errors).toEqual([]);
+});
