@@ -5289,7 +5289,7 @@ function vCompound() {
       <td class="cp-per">${bulanan ? `Bulan ${y.bulanKe}` : `Tahun ${y.tahunKe}`}</td><td data-l="Total disetor">${Rp(R(y.totalSetor))}</td><td data-l="Nilai"><b>${Rp(R(y.nilai))}</b></td>${bulanan ? `<td data-l="Return bulan itu" class="${Cls(y.hasil)}">${Rp(R(y.hasil))}</td>` : ''}<td data-l="Growth" class="${Cls(y.growth)}">${Rp(R(y.growth))}</td><td data-l="Growth %" class="${Cls(y.growth)}">${Pct(y.totalSetor>0?y.growth/y.totalSetor:0)}</td>
     </tr>`).join('')}</tbody>
   </table></div>
-  <div style="font-size:11px;color:var(--text3);margin-top:8px">Catatan: proyeksi ini pakai asumsi return tahunan konstan (compounding bulanan) dan bukan jaminan hasil investasi di masa depan. Kondisi pasar riil bisa lebih tinggi atau lebih rendah dari asumsi ini.${bulanan ? ` Return ${F(returnPct, 2)}%/tahun dihitung jadi ${F(rBln * 100, 3)}% per bulan yang berbunga majemuk (bukan ${F(returnPct, 2)}% ÷ 12), jadi modal awal tumbuh ±${Pct(Math.pow(1 + returnPct / 100, dur.bulan / 12) - 1)} dalam ${dur.txt}. Hasil sebelum pajak dan biaya (mis. pajak bunga deposito/tabungan).` : ''}</div>
+  <div style="font-size:11px;color:var(--text3);margin-top:8px">Catatan: proyeksi ini pakai asumsi return tahunan konstan (compounding bulanan) dan bukan jaminan hasil investasi di masa depan. Kondisi pasar riil bisa lebih tinggi atau lebih rendah dari asumsi ini.${bulanan ? ` Return ${F(returnPct, 2)}%/tahun dihitung jadi ${F(rBln * 100, 3)}% per bulan yang berbunga majemuk (bukan ${F(returnPct, 2)}% ÷ 12), jadi modal awal tumbuh ${Pct(Math.pow(1 + returnPct / 100, dur.bulan / 12) - 1)} dalam ${dur.txt}. Hasil sebelum pajak dan biaya (mis. pajak bunga deposito/tabungan).` : ''}</div>
   `;
 }
 
