@@ -4613,7 +4613,20 @@ async function kbFetchIdx() {
   const [ihsg, spx, usd, vt] = await Promise.all([get('^JKSE'), get('^GSPC'), get('IDR=X'), get('VT')]);
   APP.idx = {ihsg, spx, usd, vt, t: Date.now(), ok: !!(ihsg || spx)};
   APP.idxLoading = false;
-  if (APP.user && (APP.tab === 'kembang' || APP.tab === 'dash' || APP.tab === 'compound')) render();
+  if (APP.user && (APP.tab === 'kembang' || APP.tab === 'dash' || APP.tab === 'compound')) renderSaatSenggang();
+}
+// render ulang dari proses di belakang (mis. data pasar baru datang) ditunda selama pengguna sedang mengetik di kotak isian,
+// supaya angka yang sedang diketik tidak hilang dan keyboard HP tidak tertutup; dijalankan setelah kotak ditinggalkan
+function renderSaatSenggang() {
+  const a = document.activeElement;
+  if (a && a.closest && a.closest('#root') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+    if (!APP._renderTunda) {
+      APP._renderTunda = true;
+      a.addEventListener('blur', () => setTimeout(() => { APP._renderTunda = false; renderSaatSenggang(); }, 0), { once: true });
+    }
+    return;
+  }
+  render();
 }
 function kbIdxLine(win, which) {
   const I = APP.idx; if (!I || !I.ok) return null;
@@ -5252,12 +5265,12 @@ function vCompound() {
 // ── MODAL DEFINITIONS ─────────────────────────────────────
 const MODAL_DEF = {
   kurs:   {t:'Update Kurs USD/IDR', f:[{id:'kurs',l:'1 USD = Rp',type:'number'}]},
-  saham:  {t:'Tambah Saham BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode Saham',type:'text',ph:'BBCA'},{id:'kategori',l:'Kategori Risiko',type:'select',opts:KATEGORI_OPTS},{id:'lot',l:'Lot',type:'number'},{id:'beli',l:'Harga Beli',type:'number'},{id:'now',l:'Harga Sekarang',type:'number'},{id:'eps',l:'EPS TTM (Rp)',type:'number',ph:'0'},{id:'pbvRatio',l:'PBV Ratio (misal: 0.84)',type:'number',ph:'0',step:'0.01'},{id:'wajarBawah',l:'Wajar Bawah (otomatis)',type:'number'},{id:'wajarAtas',l:'Wajar Atas (otomatis)',type:'number'},{id:'posisi',l:'Posisi',type:'select',opts:POSISI_OPTS,get:posisiOf},{id:'ket',l:'Keterangan',type:'text'}]},
+  saham:  {t:'Tambah Saham BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode Saham',type:'text',ph:'BBCA'},{id:'kategori',l:'Kategori Risiko',type:'select',opts:KATEGORI_OPTS},{id:'lot',l:'Lot',type:'number'},{id:'beli',l:'Harga Beli',type:'number'},{id:'now',l:'Harga Sekarang',type:'number'},{id:'eps',l:'EPS TTM (Rp)',type:'number',ph:'0'},{id:'pbvRatio',l:'PBV Ratio (misal: 0,84)',type:'number',ph:'0',step:'0.01'},{id:'wajarBawah',l:'Wajar Bawah (otomatis)',type:'number'},{id:'wajarAtas',l:'Wajar Atas (otomatis)',type:'number'},{id:'posisi',l:'Posisi',type:'select',opts:POSISI_OPTS,get:posisiOf},{id:'ket',l:'Keterangan',type:'text'}]},
   etf:    {t:'Tambah US (ETF/Saham)', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode',type:'text',ph:'QQQ / VOO / AAPL'},{id:'unit',l:'Unit',type:'number',step:'0.0001'},{id:'beli',l:'Harga Beli (USD)',type:'number',step:'0.01'},{id:'now',l:'Harga Kini (USD)',type:'number',step:'0.01'},{id:'posisi',l:'Posisi',type:'select',opts:POSISI_OPTS,get:posisiOf},{id:'ket',l:'Keterangan',type:'text'}]},
   emas:   {t:'Tambah Emas', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'jenis',l:'Jenis',type:'text',ph:'digital / fisik'},{id:'lokasi',l:'Lokasi/Platform',type:'text',ph:'DANA / Pegadaian / dll'},{id:'gram',l:'Gram',type:'number',step:'0.0001'},{id:'beli',l:'Harga Beli/gr',type:'number'},{id:'now',l:'Harga Kini/gr',type:'number'}]},
   btc:    {t:'Tambah Crypto', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'jenis',l:'Jenis Crypto',type:'text',ph:'BTC / ETH / USDT / dll'},{id:'jumlah',l:'Jumlah',type:'number',step:'0.00000001'},{id:'beli',l:'Harga Beli (Rp)',type:'number'},{id:'now',l:'Harga Kini (Rp)',type:'number'},{id:'ket',l:'Keterangan',type:'text'}]},
   rdana:  {t:'Tambah Reksadana', f:[{id:'item',l:'Nama Reksadana',type:'text',ph:'RDPU Majoris / RDPU TRIM...'},{id:'masuk',l:'Modal Masuk',type:'number'},{id:'now',l:'Nilai Sekarang',type:'number'}]},
-  obligasi:{t:'Tambah Obligasi/SBN', f:[{id:'tgl',l:'Tanggal Beli',type:'date'},{id:'nama',l:'Nama/Seri',type:'text',ph:'FR0100 / ORI025 / SBR013'},{id:'jenis',l:'Jenis',type:'text',ph:'FR / ORI / SBR / SR / SUN'},{id:'unit',l:'Jumlah Unit (1 unit = Rp 1 juta)',type:'number',ph:'10'},{id:'hargaPct',l:'Harga Beli (%)',type:'number',step:'0.01',ph:'98.30 atau 100'},{id:'kupon',l:'Kupon/Tahun (%)',type:'number',step:'0.01',ph:'6.5'},{id:'jatuhTempo',l:'Jatuh Tempo',type:'date'}]},
+  obligasi:{t:'Tambah Obligasi/SBN', f:[{id:'tgl',l:'Tanggal Beli',type:'date'},{id:'nama',l:'Nama/Seri',type:'text',ph:'FR0100 / ORI025 / SBR013'},{id:'jenis',l:'Jenis',type:'text',ph:'FR / ORI / SBR / SR / SUN'},{id:'unit',l:'Jumlah Unit (1 unit = Rp 1 juta)',type:'number',ph:'10'},{id:'hargaPct',l:'Harga Beli (%)',type:'number',step:'0.01',ph:'98,30 atau 100'},{id:'kupon',l:'Kupon/Tahun (%)',type:'number',step:'0.01',ph:'6.5'},{id:'jatuhTempo',l:'Jatuh Tempo',type:'date'}]},
   divBei: {t:'Tambah Dividen BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'saham',l:'Kode Saham',type:'text'},{id:'bruto',l:'Dividen diterima (Rp)',type:'number'},{id:'lembar',l:'Jumlah lembar saat itu (opsional)',type:'number',ph:'untuk perkiraan dividen'},{id:'ket',l:'Keterangan',type:'text'}]},
   divEtf: {t:'Tambah Dividen US', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode ETF',type:'text'},{id:'net',l:'Net diterima (USD)',type:'number',step:'0.01',on:"divUsForm('net')",ph:'Net Dividen di aplikasi broker'},{id:'ppct',l:'Pajak AS (%)',type:'number',step:'0.01',val:15,on:"divUsForm('pct')"},{id:'bruto',l:'Total dividen / bruto (USD)',type:'number',step:'0.01',on:"divUsForm('bruto')",ph:'otomatis dari net'},{id:'unit',l:'Jumlah unit saat itu (opsional)',type:'number',step:'0.0001',ph:'untuk perkiraan dividen'},{id:'ket',l:'Keterangan',type:'text'}]},
   dana:   {t:'Tambah Dana Darurat', f:[{id:'item',l:'Nama Instrumen',type:'text',ph:'RDPU Majoris...'},{id:'jenis',l:'Jenis',type:'select',opts:DANA_JENIS_OPTS},{id:'masuk',l:'Modal Masuk',type:'number'},{id:'now',l:'Nilai Sekarang',type:'number'}]},
@@ -5326,7 +5339,7 @@ function closeModal() { APP.modal=null; render(); }
 
 // ── EDIT MODAL ────────────────────────────────────────────
 const EDIT_DEF = {
-  saham:  {t:'Edit Saham BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode Saham',type:'text'},{id:'kategori',l:'Kategori Risiko',type:'select',opts:KATEGORI_OPTS},{id:'lot',l:'Lot',type:'number'},{id:'beli',l:'Harga Beli',type:'number'},{id:'now',l:'Harga Sekarang',type:'number'},{id:'eps',l:'EPS TTM (Rp)',type:'number'},{id:'pbvRatio',l:'PBV Ratio (misal: 0.84)',type:'number',step:'0.01'},{id:'wajarBawah',l:'Wajar Bawah (otomatis)',type:'number'},{id:'wajarAtas',l:'Wajar Atas (otomatis)',type:'number'},{id:'posisi',l:'Posisi',type:'select',opts:POSISI_OPTS,get:posisiOf},{id:'ket',l:'Keterangan',type:'text'}]},
+  saham:  {t:'Edit Saham BEI', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode Saham',type:'text'},{id:'kategori',l:'Kategori Risiko',type:'select',opts:KATEGORI_OPTS},{id:'lot',l:'Lot',type:'number'},{id:'beli',l:'Harga Beli',type:'number'},{id:'now',l:'Harga Sekarang',type:'number'},{id:'eps',l:'EPS TTM (Rp)',type:'number'},{id:'pbvRatio',l:'PBV Ratio (misal: 0,84)',type:'number',step:'0.01'},{id:'wajarBawah',l:'Wajar Bawah (otomatis)',type:'number'},{id:'wajarAtas',l:'Wajar Atas (otomatis)',type:'number'},{id:'posisi',l:'Posisi',type:'select',opts:POSISI_OPTS,get:posisiOf},{id:'ket',l:'Keterangan',type:'text'}]},
   etf:    {t:'Edit US (ETF/Saham)', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'kode',l:'Kode',type:'text'},{id:'unit',l:'Unit',type:'number',step:'0.0001'},{id:'beli',l:'Harga Beli (USD)',type:'number',step:'0.01'},{id:'now',l:'Harga Kini (USD)',type:'number',step:'0.01'},{id:'posisi',l:'Posisi',type:'select',opts:POSISI_OPTS,get:posisiOf},{id:'ket',l:'Keterangan',type:'text'}]},
   emas:   {t:'Edit Emas', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'jenis',l:'Jenis',type:'text',ph:'digital / fisik'},{id:'lokasi',l:'Lokasi/Platform',type:'text'},{id:'gram',l:'Gram',type:'number',step:'0.0001'},{id:'beli',l:'Harga Beli/gr',type:'number'},{id:'now',l:'Harga Kini/gr',type:'number'}]},
   btc:    {t:'Edit Crypto', f:[{id:'tgl',l:'Tanggal',type:'date'},{id:'jenis',l:'Jenis Crypto',type:'text'},{id:'jumlah',l:'Jumlah',type:'number',step:'0.00000001'},{id:'beli',l:'Harga Beli (Rp)',type:'number'},{id:'now',l:'Harga Kini (Rp)',type:'number'},{id:'ket',l:'Keterangan',type:'text'}]},
@@ -5494,25 +5507,81 @@ function normAngka(v, mode) {
   }
   return s;
 }
-// value pada isian data-num selalu dibaca sebagai angka berformat titik (seluruh kode lama tetap jalan),
-// dan angka desimal yang diisi lewat kode tampil dengan koma.
+// ── Titik ribuan otomatis (permintaan Indra 29 Des 2026: "ketik 40 juta tapi hitung nolnya satu-satu") ──
+// Isian data-num="rp|dec" selalu TAMPIL berformat Indonesia: titik = ribuan, koma = desimal ("40.000.000", "1.234,5"),
+// langsung saat diketik (kursor tetap di tempatnya). Kode tetap membaca .value sebagai angka JS ("40000000", "1234.5").
+// data-num="th" (isian tahun, min ≥ 1000) tidak diberi titik. Tombol titik: di mode rp diabaikan (titik dipasang sendiri,
+// desimal pakai koma); di mode dec titik/koma yang diketik = desimal.
+const ANGKA_KANON = /^-?(?:0|[1-9]\d{0,2}(?:\.\d{3})*)?(?:,\d*)?$/;
+function angkaTulis(v) {
+  let s = typeof v === 'number' ? (isFinite(v) ? String(v) : '') : String(v == null ? '' : v).trim();
+  if (/^-?\d*\.?\d*e[-+]?\d+$/i.test(s)) s = (+s).toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 });
+  const m = s.match(/^(-?)(\d*)(?:\.(\d*))?$/); if (!m || s === '-' || s === '.') return s;
+  return m[1] + m[2].replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (m[3] != null ? ',' + m[3] : '');
+}
+function angkaBaca(v, mode) {
+  const s = String(v == null ? '' : v).replace(/[\s\u00a0]|rp|\$/gi, '');
+  return ANGKA_KANON.test(s) ? s.replace(/\./g, '').replace(',', '.') : normAngka(s, mode);
+}
 (() => {
   const P = window.HTMLInputElement && HTMLInputElement.prototype, D = P && Object.getOwnPropertyDescriptor(P, 'value');
   if (!D || !D.get || !D.set || !D.configurable) return;
+  const grup = el => { const m = el && el.getAttribute && el.getAttribute('data-num'); return m === 'rp' || m === 'dec' ? m : ''; };
   Object.defineProperty(P, 'value', {
     configurable: true, enumerable: D.enumerable,
-    get() { const v = D.get.call(this), m = this.getAttribute('data-num'); return m ? normAngka(v, m) : v; },
-    set(v) { const m = this.getAttribute('data-num'); if (m === 'dec' && v != null && /^-?\d+\.\d+$/.test(String(v))) v = String(v).replace('.', ','); D.set.call(this, v); },
+    get() { const v = D.get.call(this), m = this.getAttribute('data-num'); return !m ? v : m === 'th' ? normAngka(v, 'rp') : angkaBaca(v, m); },
+    set(v) {
+      const m = grup(this);
+      if (m && v != null && v !== '') { const t = String(v); v = /^-?\d*\.?\d*(e[-+]?\d+)?$/i.test(t) ? angkaTulis(t) : angkaTulis(angkaBaca(t, m)); }
+      D.set.call(this, v);
+    },
   });
+  window.angkaTampil = el => D.get.call(el); // teks yang tampil di kotak (dipakai tes)
+  // isi sebelum diketik: untuk tahu apakah yang dihapus titik ribuan
+  document.addEventListener('beforeinput', e => { if (grup(e.target)) e.target._angkaSblm = D.get.call(e.target); }, true);
+  // fase capture: berjalan sebelum oninput milik isian, jadi semua hitungan langsung membaca angka yang benar
+  document.addEventListener('input', e => {
+    const el = e.target, mode = grup(el); if (!mode) return;
+    let s = D.get.call(el), c = el.selectionStart == null ? s.length : el.selectionStart, out, pos;
+    const t = e.inputType || '', satu = t === 'insertText' && e.data != null && e.data.length === 1;
+    if (satu || t.startsWith('delete')) {
+      // menghapus titik ribuan = menghapus angka di sebelahnya (supaya Backspace tidak terasa macet)
+      const sb = el._angkaSblm;
+      if (sb != null && s.length === sb.length - 1) {
+        if (t === 'deleteContentBackward' && sb[c] === '.' && c > 0) { s = s.slice(0, c - 1) + s.slice(c); c--; }
+        else if (t === 'deleteContentForward' && sb[c] === '.' && c < s.length) s = s.slice(0, c) + s.slice(c + 1);
+      }
+      let neg = '', int = '', dec = null, n = 0, nInt = 0;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i]; let ok = true;
+        if (ch >= '0' && ch <= '9') { if (dec == null) { int += ch; if (i < c) nInt++; } else dec += ch; }
+        else if (ch === '-' && !neg && !int && dec == null) neg = '-';
+        else if (dec == null && (ch === ',' || (ch === '.' && mode === 'dec' && satu && i === c - 1))) dec = '';
+        else ok = false;
+        if (ok && i < c) n++;
+      }
+      const int2 = int.replace(/^0+(?=\d)/, ''); n -= Math.min(int.length - int2.length, nInt);
+      out = neg + int2.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (dec != null ? ',' + dec : '');
+      pos = 0; for (let k = 0, j = 0; k < out.length && j < n; k++) { if (out[k] !== '.') j++; pos = k + 1; }
+    } else {
+      // tempel / isi otomatis / Undo: baca seluruh isi sekali
+      const js = t.startsWith('history') ? angkaBaca(s, mode) : normAngka(s, mode);
+      out = /^-?\d*\.?\d*$/.test(js) && /\d/.test(js) ? angkaTulis(js) : s; pos = out.length;
+    }
+    if (out !== D.get.call(el)) { D.set.call(el, out); if (document.activeElement === el) try { el.setSelectionRange(pos, pos); } catch (_) {} }
+    el._angkaSblm = out;
+  }, true);
 })();
-// ubah semua <input type="number"> di HTML hasil render: step desimal (0.01, any, …) → mode desimal, selain itu → Rupiah/bilangan
+// ubah semua <input type="number"> di HTML hasil render: step desimal (0.01, any, …) → mode desimal, isian tahun (min ≥ 1000)
+// → mode th (tanpa titik), selain itu → Rupiah/bilangan. Nilai awal & contoh di placeholder ikut ditulis dengan titik ribuan.
 function numInputs(html) {
   return html.replace(/<input\b[^>]*\btype="number"[^>]*>/g, tag => {
     const st = (tag.match(/\bstep="([^"]*)"/) || [])[1] || '';
-    const dec = /^(any|0?\.\d+)$/.test(st);
-    let t = tag.replace(/\btype="number"/, `type="text" data-num="${dec ? 'dec' : 'rp'}" autocomplete="off"`);
-    if (!/\binputmode=/.test(t)) t = t.replace('<input', '<input inputmode="decimal"');
-    if (dec) t = t.replace(/\bvalue="(-?\d+)\.(\d+)"/, 'value="$1,$2"');
+    const mode = +((tag.match(/\bmin="(-?\d+)"/) || [])[1]) >= 1000 ? 'th' : /^(any|0?\.\d+)$/.test(st) ? 'dec' : 'rp';
+    let t = tag.replace(/\btype="number"/, `type="text" data-num="${mode}" autocomplete="off"`);
+    if (!/\binputmode=/.test(t)) t = t.replace('<input', `<input inputmode="${mode === 'th' ? 'numeric' : 'decimal'}"`);
+    if (mode !== 'th') t = t.replace(/\bvalue="([^"]*)"/, (a, v) => `value="${angkaTulis(v)}"`)
+      .replace(/\bplaceholder="(mis\. )?(-?\d+(?:\.\d+)?)"/, (a, p, v) => `placeholder="${p || ''}${angkaTulis(v)}"`);
     return t;
   });
 }

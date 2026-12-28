@@ -1379,3 +1379,89 @@ for (const width of [1280, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+// ── Titik ribuan otomatis di semua isian angka (permintaan Indra 29 Des 2026) ──
+test('titik ribuan otomatis saat mengetik: 40000000 → 40.000.000, kursor tetap, Backspace di titik, hasil terhitung', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await keMenu(page, 'compound');
+  const inp = page.locator('.form-group:has(label:text("Modal Awal")) input');
+  const st = () => inp.evaluate(e => [angkaTampil(e), e.value, e.selectionStart]);
+  expect(await inp.getAttribute('data-num')).toBe('rp');
+  expect((await st())[0]).toMatch(/^\d{1,3}(\.\d{3})+$/); // nilai awal juga bertitik
+  await inp.click(); await inp.evaluate(e => e.select()); await inp.press('Backspace');
+  await inp.pressSequentially('40000000');
+  expect(await st()).toEqual(['40.000.000', '40000000', 10]);
+  await inp.evaluate(e => e.setSelectionRange(3, 3)); await inp.pressSequentially('5');   // sisip di tengah
+  expect(await st()).toEqual(['405.000.000', '405000000', 3]);
+  await inp.evaluate(e => e.setSelectionRange(4, 4)); await inp.press('Backspace');       // tepat setelah titik
+  expect(await st()).toEqual(['40.000.000', '40000000', 2]);
+  await inp.press('Delete');                                                              // tepat sebelum titik: angka sesudahnya terhapus
+  expect(await st()).toEqual(['4.000.000', '4000000', 3]);                                 // kursor tetap di belakang "4" "0"
+  await inp.press('Enter'); await inp.blur();
+  await expect.poll(() => page.evaluate(() => APP.data.compound.modalAwal)).toBe(4000000);
+  // isian lain di menu yang sama: DCA
+  const dca = page.locator('.form-group:has(label:text("Kontribusi Bulanan")) input');
+  await dca.click(); await dca.evaluate(e => e.select()); await dca.pressSequentially('1500000');
+  expect(await dca.evaluate(e => angkaTampil(e))).toBe('1.500.000');
+  expect(errors).toEqual([]);
+});
+
+test('titik ribuan: desimal pakai koma, tempel, sel tabel, isian tahun tanpa titik, contoh di placeholder', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await keMenu(page, 'compound');
+  const ret = page.locator('.form-group:has(label:text("Return")) input');
+  expect(await ret.getAttribute('data-num')).toBe('dec');
+  await ret.click(); await ret.evaluate(e => e.select()); await ret.press('Backspace');
+  await ret.pressSequentially('1234.5');   // titik dari keyboard laptop = desimal di isian desimal
+  expect(await ret.evaluate(e => [angkaTampil(e), e.value])).toEqual(['1.234,5', '1234.5']);
+  await ret.pressSequentially('.6');       // pemisah desimal kedua diabaikan
+  expect(await ret.evaluate(e => [angkaTampil(e), e.value])).toEqual(['1.234,56', '1234.56']);
+  await ret.blur();                          // onchange → render; tunggu sebelum pindah kotak
+  await expect.poll(() => page.evaluate(() => APP.data.compound.returnPct)).toBe(1234.56);
+  const inp = page.locator('.form-group:has(label:text("Modal Awal")) input');
+  await inp.fill('Rp 12.500.000');          // tempel dari aplikasi bank
+  expect(await inp.evaluate(e => [angkaTampil(e), e.value])).toEqual(['12.500.000', '12500000']);
+  await inp.fill('484.000'); expect(await inp.evaluate(e => e.value)).toBe('484000');
+  await inp.fill('2,5'); expect(await inp.evaluate(e => [angkaTampil(e), e.value])).toEqual(['2,5', '2.5']);
+
+  // Hutang: tahun mulai tanpa titik, sisa pokok & contoh bertitik, bunga desimal koma
+  await page.evaluate(() => { APP.tab = 'hutang'; render(); htOpenEdit(APP.data.hutang[0].id); });
+  expect(await page.locator('#hte_th').evaluate(e => [e.dataset.num, angkaTampil(e), e.value])).toEqual(['th', '2022', '2022']);
+  expect(await page.locator('#hte_awal').evaluate(e => [angkaTampil(e), e.value, e.placeholder])).toEqual(['96.000.000', '96000000', 'mis. 129.000.000']);
+  expect(await page.locator('#hte_bunga').evaluate(e => [angkaTampil(e), e.placeholder])).toEqual(['9,5', 'mis. 10,75']);
+  await page.evaluate(() => { APP.htEdit = null; render(); });
+
+  // sel tabel yang diklik untuk diubah (Harga sekarang Saham BEI)
+  await keMenu(page, 'saham');
+  const cell = page.locator('table.rt-saham button.ce[data-f="now"]').first();
+  await cell.click();
+  const ci = page.locator('input.ce-in');
+  await ci.press('Backspace'); await ci.pressSequentially('12500');
+  expect(await ci.evaluate(e => angkaTampil(e))).toBe('12.500');
+  await ci.press('Enter');
+  expect(await page.evaluate(() => APP.data.saham.some(r => r.now === 12500))).toBe(true);
+
+  // isian yang dibuat lewat kode juga bertitik (popup Jual: jumlah lembar penuh)
+  await page.evaluate(() => { jlOpen('saham', 0); });
+  await page.evaluate(() => jlSemua());
+  expect(await page.locator('#jl_q').evaluate(e => angkaTampil(e) === (+e.value).toLocaleString('id-ID', { maximumFractionDigits: 20 }))).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('data pasar yang datang saat sedang mengetik tidak menghapus ketikan (render ulang ditunda sampai kotak ditinggalkan)', async ({ page }) => {
+  let lepas; const tahan = new Promise(r => { lepas = r; });
+  await page.route(/workers\.dev/, async route => { await tahan; await route.fulfill({ status: 404, body: '' }); });
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => { APP.user = APP.user || { uid: 'demo' }; APP.idx = null; APP.idxLoading = false; APP.tab = 'compound'; render(); });
+  const inp = page.locator('.form-group:has(label:text("Modal Awal")) input');
+  await inp.click(); await inp.evaluate(e => e.select()); await inp.press('Backspace');
+  await inp.pressSequentially('400');
+  lepas();                                   // data pasar datang di tengah ketikan
+  await expect.poll(() => page.evaluate(() => APP.idxLoading)).toBe(false);
+  await inp.pressSequentially('00000');
+  expect(await inp.evaluate(e => [angkaTampil(e), document.activeElement === e])).toEqual(['40.000.000', true]);
+  await inp.blur();
+  await expect.poll(() => page.evaluate(() => APP.data.compound.modalAwal)).toBe(40000000);
+  await expect.poll(() => page.evaluate(() => APP._renderTunda)).toBe(false);
+  expect(errors).toEqual([]);
+});
