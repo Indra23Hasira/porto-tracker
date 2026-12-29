@@ -451,12 +451,17 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .dv-pct{font-size:11px;color:var(--text3);margin-left:6px}
 .dv-baru{display:inline-block;font-size:11px;font-weight:500;color:#8f5a0c;background:#fef3c7;border-radius:20px;padding:1px 7px;margin-left:2px;white-space:nowrap}
 /* Kalkulator Compounding: jangka waktu Tahun / Bulan (permintaan Indra 29 Des 2026) */
-.cp-dur{display:flex;gap:8px;align-items:center}
-.cp-dur>input{flex:1;min-width:64px}
-.form-grid>.cp-dur-g{grid-column:span 2}
-@media(max-width:480px){.form-grid>.cp-dur-g{grid-column:auto}}
-.cp-dur .ht-seg{flex:0 0 auto}
-.cp-dur .ht-seg button{min-height:34px}
+/* isian Compounding (temuan Indra 29 Des 2026: kotak tidak sejajar): kolom sama lebar mengikuti lebar kartu, kotak isian
+   rata bawah (label dua baris tidak mendorong kotaknya), pilihan Tahun | Bulan di dalam kotak Jangka Waktu */
+.cp-card{container:cpf / inline-size}
+.form-grid.cp-grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+@container cpf (max-width:679px){.form-grid.cp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container cpf (max-width:399px){.form-grid.cp-grid{grid-template-columns:minmax(0,1fr)}}
+.form-grid.cp-grid :is(input,select){min-height:40px}
+.cp-dur{position:relative}
+.cp-dur>input.cell-input{width:100%;padding-right:116px}
+.cp-dur .ht-seg{position:absolute;top:4px;right:4px;bottom:4px;margin:0;padding:2px;gap:2px}
+.cp-dur .ht-seg button{min-height:0;height:100%;font-size:12px;padding:0 10px}
 @media(max-width:640px){table.rt-cp td.cp-per{grid-column:1/-1;font-weight:700;font-size:14px}}
 /* Jenis simpanan (Investasi / Deposito / Tabungan / SBN ritel) */
 .cp-jenis{margin-bottom:14px}
@@ -5332,17 +5337,17 @@ function vCompound() {
   const tunda = sim && sim.akru > 0.5 ? `<div class="bb-note cp-tunda" style="margin:10px 0 0">Bunga ±${Rp(R(sim.akru * (1 - pj / 100)))} dari deposito yang belum jatuh tempo di akhir ${dur.txt} belum dihitung: deposito tenor ${tenor} bulan baru membayar bunga saat jatuh tempo.</div>` : '';
   return `
   <div class="section-header"><span class="section-title">🧮 Kalkulator Compounding (Bunga Majemuk + DCA)</span></div>
-  <div class="donut-container" style="margin-bottom:16px">
+  <div class="donut-container cp-card" style="margin-bottom:16px">
     <div class="cp-jenis">
       <div class="cp-jenis-l">Jenis simpanan</div>
       <div class="ht-seg cp-jn" role="group" aria-label="Jenis simpanan">${Object.entries(JENIS_SIMPAN).map(([k, v]) => `<button type="button" class="${jenis === k ? 'on' : ''}" aria-pressed="${jenis === k}" data-jenis="${k}" onclick="compSetJenis('${k}')">${v.l}</button>`).join('')}</div>
       <div class="cp-jenis-i">${J.info}${inv ? '' : ` Pajak ${pjTxt}${jenis === 'sbn' ? '' : ', tidak dipotong kalau saldo ≤ Rp 7,5 juta'}.`}</div>
     </div>
-    <div class="form-grid">
+    <div class="form-grid cp-grid">
       <div class="form-group"><label>Modal Awal (Rp)</label>${APP.privacy?`<input class="cell-input" style="width:100%" type="text" value="Rp ${MASK}" disabled>`:`<input class="cell-input" style="width:100%" type="number" value="${modalAwal}" onchange="updCompound('modalAwal',+this.value||0)">`}</div>
       <div class="form-group"><label>Kontribusi Bulanan / DCA (Rp)</label>${APP.privacy?`<input class="cell-input" style="width:100%" type="text" value="Rp ${MASK}" disabled>`:`<input class="cell-input" style="width:100%" type="number" value="${kontribusi}" onchange="updCompound('kontribusi',+this.value||0)">`}</div>
       <div class="form-group"><label>${J.ret}</label><input id="cp_ret" class="cell-input" style="width:100%" type="number" step="0.1" value="${returnPct}" onchange="updCompound('returnPct',+this.value||0)"></div>
-      <div class="form-group cp-dur-g"><label for="cp_dur">Jangka Waktu</label><div class="cp-dur">
+      <div class="form-group"><label for="cp_dur">Jangka Waktu</label><div class="cp-dur">
         <input id="cp_dur" class="cell-input" type="number" min="1" step="1" value="${dur.n}" aria-label="Jangka waktu dalam ${bulanan ? 'bulan' : 'tahun'}" onchange="updCompound('${bulanan ? 'bulan' : 'tahun'}',Math.max(1,Math.min(${bulanan ? 120 : 100},Math.round(+this.value||1))))">
         <div class="ht-seg sm" role="group" aria-label="Satuan jangka waktu"><button type="button" class="${bulanan ? '' : 'on'}" aria-pressed="${!bulanan}" onclick="compSatuan('tahun')">Tahun</button><button type="button" class="${bulanan ? 'on' : ''}" aria-pressed="${bulanan}" onclick="compSatuan('bulan')">Bulan</button></div>
       </div></div>
