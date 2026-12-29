@@ -1482,7 +1482,7 @@ test('compounding jangka pendek dalam bulan: 40 jt, 5%/tahun, 6 & 3 bulan → pe
   await expect(page.locator('table.rt-cp tbody tr').first()).toContainText('Bulan 1');
   await expect(page.locator('table.rt-cp tbody tr').first()).toContainText('Rp 162.965'); // return bulan pertama
   const dur = page.locator('#cp_dur');
-  await dur.click(); await dur.evaluate(e => e.select()); await dur.pressSequentially('3'); await dur.blur();
+  await dur.click({ position: { x: 16, y: 14 } }); await dur.evaluate(e => e.select()); await dur.pressSequentially('3'); await dur.blur();
   await expect(page.locator('#cp-hasil')).toHaveText('Rp 490.889');
   await expect(page.locator('table.rt-cp tbody tr')).toHaveCount(3);
   // grafik mode bulan tidak dimulai dari 0 (kenaikan beberapa bulan tetap terlihat)
@@ -1583,3 +1583,32 @@ test('deposito dengan setoran bulanan: tiap setoran jadi deposito sendiri yang l
   await expect(page.locator('#cp-akhir')).toHaveText('Rp 40.334.446');
   expect(errors).toEqual([]);
 });
+
+// ── Compounding: kotak isian rapi (temuan Indra di iPad 29 Des 2026: kotak tidak sejajar) ──
+for (const [w, h] of [[1180, 820], [1024, 768], [393, 852]]) {
+  test(`kotak isian Compounding sejajar & sama lebar (${w}px) @safari`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    const errors = await bukaDemo(page);
+    await page.evaluate(() => { APP.tab = 'compound'; render(); });
+    await expect.poll(() => page.evaluate(() => !!APP.idx && !APP.idxLoading)).toBe(true);   // data pasar selesai (render ulang)
+    for (const jenis of ['invest', 'deposito']) {
+      await page.evaluate(j => { APP.data.compound = { modalAwal: 0, kontribusi: 10000000, returnPct: 5, tahun: 10, satuan: 'bulan', bulan: 4 }; if (j !== 'invest') APP.data.compound.jenis = j; APP.tab = 'compound'; render(); }, jenis);
+      const box = await page.evaluate(() => [...document.querySelectorAll('.cp-grid > .form-group')].map(g => { const r = g.querySelector('input,select').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }));
+      const rows = {}; box.forEach(b => { (rows[b[1]] = rows[b[1]] || []).push(b); });
+      const tops = Object.keys(rows).map(Number);
+      if (w >= 1000) {
+        expect(rows[tops[0]].length, `${jenis}: baris pertama berisi 4 kotak`).toBe(4);
+        expect(tops.length, `${jenis}: jumlah baris`).toBe(jenis === 'deposito' ? 2 : 1);
+        // kolom baris kedua sama dengan baris pertama
+        if (jenis === 'deposito') expect(rows[tops[1]].map(b => b[0])).toEqual(rows[tops[0]].slice(0, 3).map(b => b[0]));
+      } else expect(new Set(box.map(b => b[0])).size, `${jenis}: HP satu kolom`).toBe(1);
+      expect(new Set(box.map(b => b[2])).size, `${jenis}: semua kotak sama lebar`).toBe(1);
+      expect(new Set(box.map(b => b[3])).size, `${jenis}: semua kotak sama tinggi`).toBe(1);
+      // pilihan Tahun | Bulan di dalam kotak Jangka Waktu, angka tidak tertutup
+      const d = await page.evaluate(() => { const e = document.getElementById('cp_dur'), r = e.getBoundingClientRect(), s = e.parentElement.querySelector('.ht-seg').getBoundingClientRect(); return [s.left >= r.left, s.right <= r.right + 0.5, s.top >= r.top - 0.5, s.bottom <= r.bottom + 0.5, r.width - s.width - 12 >= 40, JSON.stringify([r.left, r.right, r.top, r.bottom, s.left, s.right, s.top, s.bottom])]; });
+      expect(d.slice(0, 5), `${jenis}: Tahun|Bulan di dalam kotak ${d[5]}`).toEqual([true, true, true, true, true]);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}
