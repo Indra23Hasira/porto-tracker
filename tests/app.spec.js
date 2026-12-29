@@ -1494,3 +1494,92 @@ test('compounding jangka pendek dalam bulan: 40 jt, 5%/tahun, 6 & 3 bulan → pe
   await expect(page.locator('table.rt-cp tbody tr').first()).toContainText('Tahun 1');
   expect(errors).toEqual([]);
 });
+
+// ── Safari: angka bertitik tetap tersimpan (temuan Indra di iPad 29 Des 2026: kontribusi 10 juta → hasil Rp 0) ──
+test('angka bertitik tetap tersimpan saat kotak ditinggalkan atau Enter (Safari tidak mengirim change sendiri) @safari', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => {
+    APP.data.compound = { modalAwal: 0, kontribusi: 0, returnPct: 5, tahun: 10, satuan: 'bulan', bulan: 4 }; APP.tab = 'compound'; render();
+    window.__chg = 0; document.addEventListener('change', () => window.__chg++, true);
+  });
+  const k = page.locator('.form-group:has(label:text("Kontribusi Bulanan")) input');
+  await k.click(); await k.evaluate(e => e.select()); await k.pressSequentially('10000000');
+  await k.evaluate(e => e.blur());
+  await expect.poll(() => page.evaluate(() => APP.data.compound.kontribusi)).toBe(10000000);
+  await expect(page.locator('#cp-akhir')).toHaveText('Rp 40.409.076');   // 4 × 10 jt + return
+  await expect(page.locator('#cp-hasil')).toHaveText('Rp 409.076');
+  expect(await page.evaluate(() => window.__chg)).toBe(1);                // satu kali, tidak dobel di Chrome
+  // Enter juga menyimpan
+  const m = page.locator('.form-group:has(label:text("Modal Awal")) input');
+  await m.click(); await m.evaluate(e => e.select()); await m.pressSequentially('2500000'); await m.press('Enter');
+  await expect.poll(() => page.evaluate(() => APP.data.compound.modalAwal)).toBe(2500000);
+  // Beli Bulanan: dana bulan ini (onchange) juga tersimpan
+  await page.evaluate(() => { APP.tab = 'beli'; render(); });
+  const dana = page.locator('.form-group:has(label:text("Dana bulan ini")) input');
+  await dana.click(); await dana.evaluate(e => e.select()); await dana.pressSequentially('7500000'); await dana.evaluate(e => e.blur());
+  await expect.poll(() => page.evaluate(() => bbState().dana)).toBe(7500000);
+  expect(errors).toEqual([]);
+});
+
+// ── Compounding: jenis simpanan (Investasi / Deposito / Tabungan / SBN ritel) ──
+test('jenis simpanan: deposito, tabungan, SBN dipotong pajak dengan cara hitung masing-masing; Investasi tetap seperti dulu', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => { APP.data.compound = { modalAwal: 40000000, kontribusi: 0, returnPct: 5, tahun: 10, satuan: 'bulan', bulan: 6 }; APP.tab = 'compound'; render(); });
+  const hasil = page.locator('#cp-hasil'), sub = page.locator('#cp-pajak-sub');
+  await expect(page.locator('.cp-jn button.on')).toHaveAttribute('data-jenis', 'invest');
+  await expect(hasil).toHaveText('Rp 987.803');
+  await expect(page.locator('#cp_pajak')).toHaveCount(0);
+  // Deposito (bawaan tenor 1 bulan, ARO): bunga bulanan diputar, pajak 20%
+  await page.locator('[data-jenis=deposito]').click();
+  expect(await page.evaluate(() => [APP.data.compound.jenis, APP.data.compound.tenor])).toEqual(['deposito', 1]);
+  await expect(page.locator('#cp_pajak')).toHaveValue('20');
+  await expect(hasil).toHaveText('Rp 806.696');
+  await expect(page.locator('.cp-jn button.on')).toHaveText('Deposito');
+  // tenor 6 bulan: bunga biasa 40 jt × 5% × 6/12 = 1 jt − pajak 200 rb
+  await page.locator('#cp_tenor').selectOption('6');
+  await expect(hasil).toHaveText('Rp 800.000');
+  await expect(sub).toHaveText('bunga Rp 1.000.000 − pajak Rp 200.000 (20%)');
+  await expect(page.locator('table.rt-cp tbody tr').first()).toContainText('belum jatuh tempo');
+  // dicairkan: sama untuk satu tenor
+  await page.locator('#cp_putar').selectOption('0');
+  await expect(hasil).toHaveText('Rp 800.000');
+  // pajak bisa diubah
+  const pj = page.locator('#cp_pajak');
+  await pj.click(); await pj.evaluate(e => e.select()); await pj.pressSequentially('0'); await pj.evaluate(e => e.blur());
+  await expect(hasil).toHaveText('Rp 1.000.000');
+  // 4 bulan dengan tenor 3: bunga bulan ke-4 belum dibayar → catatan
+  await page.evaluate(() => { Object.assign(APP.data.compound, { tenor: 3, bulan: 4, putar: true }); delete APP.data.compound.pajak; render(); });
+  await expect(hasil).toHaveText('Rp 400.000');
+  await expect(page.locator('.cp-tunda').first()).toContainText('belum jatuh tempo');
+  // Tabungan: pajak kembali ke bawaan, bunga bulanan masuk saldo
+  await page.evaluate(() => { APP.data.compound.bulan = 6; render(); });
+  await page.locator('[data-jenis=tabungan]').click();
+  await expect(page.locator('#cp_pajak')).toHaveValue('20');
+  await expect(hasil).toHaveText('Rp 806.696');
+  await expect(page.locator('#cp_tenor')).toHaveCount(0);
+  // saldo ≤ Rp 7,5 juta tidak dipotong pajak
+  await page.evaluate(() => { APP.data.compound.modalAwal = 5000000; render(); });
+  await expect(sub).toContainText('tidak kena pajak');
+  // SBN ritel: kupon bulanan tidak diputar, pajak 10%, tidak ada batas 7,5 juta
+  await page.evaluate(() => { APP.data.compound.modalAwal = 40000000; render(); });
+  await page.locator('[data-jenis=sbn]').click();
+  await expect(page.locator('#cp_pajak')).toHaveValue('10');
+  await expect(hasil).toHaveText('Rp 900.000');
+  await expect(sub).toHaveText('kupon Rp 1.000.000 − pajak Rp 100.000 (10%)');
+  // skenario pasar & Hitung Otomatis hanya untuk Investasi
+  await expect(page.locator('.cp-sk')).toHaveCount(0);
+  await page.locator('[data-jenis=invest]').click();
+  expect(await page.evaluate(() => ['jenis' in APP.data.compound, 'pajak' in APP.data.compound])).toEqual([false, false]);
+  await expect(hasil).toHaveText('Rp 987.803');
+  await expect(page.locator('.cp-sk')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('deposito dengan setoran bulanan: tiap setoran jadi deposito sendiri yang langsung berbunga', async ({ page }) => {
+  const errors = await bukaDemo(page);
+  await page.evaluate(() => { APP.data.compound = { modalAwal: 0, kontribusi: 10000000, returnPct: 5, tahun: 10, satuan: 'bulan', bulan: 4, jenis: 'deposito', tenor: 1 }; APP.tab = 'compound'; render(); });
+  // Σ 10 jt × (1 + 5%/12 × 0,8)^n, n = 4..1 − 40 jt = 334.446
+  await expect(page.locator('#cp-hasil')).toHaveText('Rp 334.446');
+  await expect(page.locator('#cp-akhir')).toHaveText('Rp 40.334.446');
+  expect(errors).toEqual([]);
+});
