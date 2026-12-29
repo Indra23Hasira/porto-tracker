@@ -452,10 +452,20 @@ td.kode-cell{padding-left:6px;padding-right:4px}
 .dv-baru{display:inline-block;font-size:11px;font-weight:500;color:#8f5a0c;background:#fef3c7;border-radius:20px;padding:1px 7px;margin-left:2px;white-space:nowrap}
 /* Kalkulator Compounding: jangka waktu Tahun / Bulan (permintaan Indra 29 Des 2026) */
 .cp-dur{display:flex;gap:8px;align-items:center}
-.cp-dur>input{flex:1;min-width:0}
+.cp-dur>input{flex:1;min-width:64px}
+.form-grid>.cp-dur-g{grid-column:span 2}
+@media(max-width:480px){.form-grid>.cp-dur-g{grid-column:auto}}
 .cp-dur .ht-seg{flex:0 0 auto}
 .cp-dur .ht-seg button{min-height:34px}
 @media(max-width:640px){table.rt-cp td.cp-per{grid-column:1/-1;font-weight:700;font-size:14px}}
+/* Jenis simpanan (Investasi / Deposito / Tabungan / SBN ritel) */
+.cp-jenis{margin-bottom:14px}
+.cp-jenis-l{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.cp-jenis .ht-seg{margin-bottom:6px}
+.cp-jenis .ht-seg button{padding:0 6px;white-space:nowrap}
+.cp-jenis-i{font-size:12px;color:var(--text2);line-height:1.5}
+.cp-tunda{color:var(--text3)}
+@media(max-width:400px){.cp-jenis .ht-seg button{font-size:12px}}
 .cp-sk{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
 .cp-sk-h{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px}
 .cp-sk-h span{font-weight:400;color:var(--text3);margin-left:6px}
@@ -5122,6 +5132,68 @@ function simulateCompounding(modalAwal, kontribusiBulanan, returnPctAnnual, tahu
   }
   return yearly;
 }
+// Jenis simpanan (permintaan Indra 29 Des 2026): cara hitung bunga + pajak berbeda per produk.
+//  • invest   = reksadana/saham/ETF: return setahun majemuk tiap bulan, tanpa pajak (return reksadana sudah bersih) — cara lama
+//  • deposito = bunga biasa pokok × bunga × tenor/12, dibayar saat jatuh tempo, pajak final 20%; diputar (ARO) atau dicairkan;
+//               modal awal & tiap setoran bulanan = deposito sendiri yang mulai berbunga di bulan itu dan jatuh tempo tiap tenor
+//  • tabungan = bunga saldo × bunga/12 tiap bulan masuk ke saldo, pajak final 20%
+//  • sbn      = kupon pokok × kupon/12 tiap bulan ke rekening (tidak diputar), pajak final 10%
+//  Deposito & tabungan dengan saldo ≤ Rp 7,5 juta tidak dipotong pajak. Bank menghitung per hari, jadi angka asli bisa beda sedikit.
+const JENIS_SIMPAN = {
+  invest:   {l: 'Investasi', ret: 'Return / Tahun (%)', pajak: 0, info: 'Reksadana, saham, ETF: return per tahun berbunga majemuk tiap bulan, tanpa pajak (return reksadana sudah bersih).'},
+  deposito: {l: 'Deposito', ret: 'Bunga Deposito / Tahun (%)', pajak: 20, info: 'Bunga dibayar saat jatuh tempo lalu dipotong pajak final.'},
+  tabungan: {l: 'Tabungan', ret: 'Bunga Tabungan / Tahun (%)', pajak: 20, info: 'Bunga dihitung dari saldo tiap bulan dan masuk ke saldo setelah dipotong pajak final.'},
+  sbn:      {l: 'SBN ritel', ret: 'Kupon / Tahun (%)', pajak: 10, info: 'ORI, SBR, ST, SR: kupon dibayar tiap bulan ke rekening (tidak ikut berbunga) setelah dipotong pajak final.'},
+};
+const PAJAK_BEBAS = 7500000;
+function compJenis(c) { return c && JENIS_SIMPAN[c.jenis] && c.jenis !== 'invest' ? c.jenis : 'invest'; }
+function compPajak(c) {
+  const j = compJenis(c); if (j === 'invest') return 0;
+  const p = +c.pajak; return c.pajak != null && c.pajak !== '' && isFinite(p) && p >= 0 && p <= 100 ? p : JENIS_SIMPAN[j].pajak;
+}
+function compTenor(c) { return [1, 3, 6, 12].includes(+c.tenor) ? +c.tenor : 1; }
+function simulateSimpanan(modalAwal, k, returnPct, months, tiap, jenis, pajakPct, tenor, putar) {
+  const r = returnPct / 100, t = pajakPct / 100, rows = [];
+  let pokok = modalAwal, cair = 0, totalSetor = modalAwal, bruto = 0, pajak = 0, hasil = 0, pb = 0, pp = 0, bebas = false, jatuh = false;
+  const dep = modalAwal > 0 ? [{p: modalAwal, mulai: 0, akru: 0}] : [];   // deposito: satu bilyet per setoran
+  const bayar = (b, saldo) => {
+    const pj = jenis !== 'sbn' && saldo <= PAJAK_BEBAS ? 0 : b * t;
+    if (!pj && b > 0 && t > 0) bebas = true;
+    bruto += b; pajak += pj; pb += b; pp += pj; hasil += b - pj; return b - pj;
+  };
+  for (let m = 1; m <= months; m++) {
+    totalSetor += k;
+    if (jenis === 'tabungan') { pokok += k; pokok += bayar(pokok * r / 12, pokok); }
+    else if (jenis === 'sbn') { pokok += k; cair += bayar(pokok * r / 12, pokok); }
+    else {
+      if (k > 0) dep.push({p: k, mulai: m - 1, akru: 0});
+      const total = dep.reduce((a, d) => a + d.p, 0);   // batas Rp 7,5 juta dari seluruh deposito (bukan per bilyet)
+      dep.forEach(d => {
+        d.akru += d.p * r / 12;
+        if ((m - d.mulai) % tenor === 0) { const net = bayar(d.akru, total); d.akru = 0; jatuh = true; if (putar) d.p += net; else cair += net; }
+      });
+      pokok = dep.reduce((a, d) => a + d.p, 0);
+    }
+    if (m % tiap === 0 || m === months) {
+      const nilai = pokok + cair;
+      rows.push({tahunKe: Math.round(m / 12 * 10) / 10, bulanKe: m, totalSetor, nilai, growth: nilai - totalSetor, hasil, bruto: pb, pajak: pp, jatuh});
+      hasil = 0; pb = 0; pp = 0; jatuh = false;
+    }
+  }
+  const akru = dep.reduce((a, d) => a + d.akru, 0);
+  return {rows, bruto, pajak, akru, bebas};
+}
+function compSetJenis(j) {
+  if (!JENIS_SIMPAN[j]) return;
+  ensureCompoundDefaults();
+  const c = APP.data.compound;
+  if (compJenis(c) === j) return;
+  if (j === 'invest') delete c.jenis; else c.jenis = j;
+  delete c.pajak;
+  if (j === 'deposito' && ![1, 3, 6, 12].includes(+c.tenor)) c.tenor = 1;
+  APP.compoundAutoMsg = null;
+  scheduleSave(); render();
+}
 // jangka waktu: mode Tahun (bawaan, c.tahun) atau Bulan (c.satuan = 'bulan', c.bulan 1–120); nilai satunya tetap diingat
 function compDurasi(c) {
   const bulanan = c.satuan === 'bulan', tahun = Math.max(1, Math.round(c.tahun || 1)), bulan = Math.max(1, Math.min(120, Math.round(c.bulan || 6)));
@@ -5245,8 +5317,10 @@ function vCompound() {
   const kontribusi = c.kontribusi || 0;
   const returnPct = c.returnPct || 0;
   const dur = compDurasi(c), bulanan = dur.bulanan;
+  const jenis = compJenis(c), J = JENIS_SIMPAN[jenis], inv = jenis === 'invest', pj = compPajak(c), tenor = compTenor(c), putar = c.putar !== false;
 
-  const yearly = simulateCompounding(modalAwal, kontribusi, returnPct, dur.th, bulanan ? 1 : 12);
+  const sim = inv ? null : simulateSimpanan(modalAwal, kontribusi, returnPct, Math.round(dur.th * 12), bulanan ? 1 : 12, jenis, pj, tenor, putar);
+  const yearly = inv ? simulateCompounding(modalAwal, kontribusi, returnPct, dur.th, bulanan ? 1 : 12) : sim.rows;
   const last = yearly[yearly.length-1] || {totalSetor:modalAwal, nilai:modalAwal, growth:0};
   const totalGrowthPct = last.totalSetor > 0 ? last.growth/last.totalSetor : 0;
   const rBln = Math.pow(1 + returnPct / 100, 1 / 12) - 1;
@@ -5254,42 +5328,59 @@ function vCompound() {
     ? `⚠️ Return ${F(returnPct, 1)}%/tahun berarti portofolio dianggap turun ${F(-returnPct, 1)}% <b>setiap tahun</b> selama ${dur.txt}. Untuk gambaran yang lebih wajar, pilih skenario dari data pasar di bawah.`
     : `💡 Klik "Hitung Otomatis" untuk mengisi return dari histori portofolio kamu (perlu data minimal setahun), pilih skenario dari data pasar di bawah, atau isi manual sesuai asumsi sendiri.`);
 
+  const pjTxt = F(pj, pj % 1 ? 1 : 0) + '%';
+  const tunda = sim && sim.akru > 0.5 ? `<div class="bb-note cp-tunda" style="margin:10px 0 0">Bunga ±${Rp(R(sim.akru * (1 - pj / 100)))} dari deposito yang belum jatuh tempo di akhir ${dur.txt} belum dihitung: deposito tenor ${tenor} bulan baru membayar bunga saat jatuh tempo.</div>` : '';
   return `
   <div class="section-header"><span class="section-title">🧮 Kalkulator Compounding (Bunga Majemuk + DCA)</span></div>
   <div class="donut-container" style="margin-bottom:16px">
+    <div class="cp-jenis">
+      <div class="cp-jenis-l">Jenis simpanan</div>
+      <div class="ht-seg cp-jn" role="group" aria-label="Jenis simpanan">${Object.entries(JENIS_SIMPAN).map(([k, v]) => `<button type="button" class="${jenis === k ? 'on' : ''}" aria-pressed="${jenis === k}" data-jenis="${k}" onclick="compSetJenis('${k}')">${v.l}</button>`).join('')}</div>
+      <div class="cp-jenis-i">${J.info}${inv ? '' : ` Pajak ${pjTxt}${jenis === 'sbn' ? '' : ', tidak dipotong kalau saldo ≤ Rp 7,5 juta'}.`}</div>
+    </div>
     <div class="form-grid">
       <div class="form-group"><label>Modal Awal (Rp)</label>${APP.privacy?`<input class="cell-input" style="width:100%" type="text" value="Rp ${MASK}" disabled>`:`<input class="cell-input" style="width:100%" type="number" value="${modalAwal}" onchange="updCompound('modalAwal',+this.value||0)">`}</div>
       <div class="form-group"><label>Kontribusi Bulanan / DCA (Rp)</label>${APP.privacy?`<input class="cell-input" style="width:100%" type="text" value="Rp ${MASK}" disabled>`:`<input class="cell-input" style="width:100%" type="number" value="${kontribusi}" onchange="updCompound('kontribusi',+this.value||0)">`}</div>
-      <div class="form-group"><label>Return / Tahun (%)</label><input class="cell-input" style="width:100%" type="number" step="0.1" value="${returnPct}" onchange="updCompound('returnPct',+this.value||0)"></div>
-      <div class="form-group"><label for="cp_dur">Jangka Waktu</label><div class="cp-dur">
+      <div class="form-group"><label>${J.ret}</label><input id="cp_ret" class="cell-input" style="width:100%" type="number" step="0.1" value="${returnPct}" onchange="updCompound('returnPct',+this.value||0)"></div>
+      <div class="form-group cp-dur-g"><label for="cp_dur">Jangka Waktu</label><div class="cp-dur">
         <input id="cp_dur" class="cell-input" type="number" min="1" step="1" value="${dur.n}" aria-label="Jangka waktu dalam ${bulanan ? 'bulan' : 'tahun'}" onchange="updCompound('${bulanan ? 'bulan' : 'tahun'}',Math.max(1,Math.min(${bulanan ? 120 : 100},Math.round(+this.value||1))))">
         <div class="ht-seg sm" role="group" aria-label="Satuan jangka waktu"><button type="button" class="${bulanan ? '' : 'on'}" aria-pressed="${!bulanan}" onclick="compSatuan('tahun')">Tahun</button><button type="button" class="${bulanan ? 'on' : ''}" aria-pressed="${bulanan}" onclick="compSatuan('bulan')">Bulan</button></div>
       </div></div>
+      ${inv ? '' : `<div class="form-group"><label>Pajak ${jenis === 'sbn' ? 'Kupon' : 'Bunga'} (%)</label><input id="cp_pajak" class="cell-input" style="width:100%" type="number" min="0" max="100" step="0.1" value="${pj}" onchange="updCompound('pajak',Math.max(0,Math.min(100,+this.value||0)))"></div>`}
+      ${jenis === 'deposito' ? `<div class="form-group"><label>Tenor Deposito</label><select id="cp_tenor" class="cell-input" style="width:100%" onchange="updCompound('tenor',+this.value)">${[1, 3, 6, 12].map(n => `<option value="${n}"${tenor === n ? ' selected' : ''}>${n} bulan</option>`).join('')}</select></div>
+      <div class="form-group"><label>Saat Jatuh Tempo</label><select id="cp_putar" class="cell-input" style="width:100%" onchange="updCompound('putar',this.value==='1')"><option value="1"${putar ? ' selected' : ''}>Diputar (ARO)</option><option value="0"${putar ? '' : ' selected'}>Dicairkan</option></select></div>` : ''}
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button class="btn btn-sm" onclick="syncModalAwalCompound()">🔄 Pakai Total Investasi Saat Ini (${Rp(R(tot))})</button>
-      <button class="btn btn-sm" onclick="autoReturnCompound()" style="background:#6d28d9;color:#fff;border:none">🧮 Hitung Otomatis dari Data Portfolio</button>
+      ${inv ? `<button class="btn btn-sm" onclick="autoReturnCompound()" style="background:#6d28d9;color:#fff;border:none">🧮 Hitung Otomatis dari Data Portfolio</button>` : ''}
     </div>
-    <div style="font-size:11px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">${autoMsg}</div>
-    ${vCompSkenario(modalAwal, kontribusi, dur, returnPct)}
+    ${inv ? `<div style="font-size:11px;color:var(--text2);margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">${autoMsg}</div>
+    ${vCompSkenario(modalAwal, kontribusi, dur, returnPct)}` : tunda}
   </div>
 
   <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
     <div class="metric-card"><div class="metric-label">Nilai Akhir (${dur.lbl})</div><div class="metric-value" id="cp-akhir">${Rp(R(last.nilai))}</div></div>
     <div class="metric-card"><div class="metric-label">Total Disetor</div><div class="metric-value">${Rp(R(last.totalSetor))}</div></div>
-    <div class="metric-card"><div class="metric-label">${bulanan ? `Perkiraan Return ${dur.txt}` : 'Growth dari Bunga Majemuk'}</div><div class="metric-value ${Cls(last.growth)}" id="cp-hasil">${Rp(R(last.growth))}</div><div class="metric-sub">${bulanan ? `${Pct(totalGrowthPct)} dari yang disetor · rata-rata ${Rp(R(last.growth / dur.bulan))}/bulan` : Pct(totalGrowthPct)}</div></div>
+    ${inv ? `<div class="metric-card"><div class="metric-label">${bulanan ? `Perkiraan Return ${dur.txt}` : 'Growth dari Bunga Majemuk'}</div><div class="metric-value ${Cls(last.growth)}" id="cp-hasil">${Rp(R(last.growth))}</div><div class="metric-sub">${bulanan ? `${Pct(totalGrowthPct)} dari yang disetor · rata-rata ${Rp(R(last.growth / dur.bulan))}/bulan` : Pct(totalGrowthPct)}</div></div>`
+      : `<div class="metric-card"><div class="metric-label">Hasil Bersih ${dur.txt}</div><div class="metric-value ${Cls(last.growth)}" id="cp-hasil">${Rp(R(last.growth))}</div><div class="metric-sub" id="cp-pajak-sub">${sim.pajak > 0 ? `${jenis === 'sbn' ? 'kupon' : 'bunga'} ${Rp(R(sim.bruto))} − pajak ${Rp(R(sim.pajak))} (${pjTxt})` : sim.bebas ? `bunga ${Rp(R(sim.bruto))}, tidak kena pajak (saldo ≤ Rp 7,5 juta)` : `${Pct(totalGrowthPct)} dari yang disetor`}</div></div>`}
   </div>
 
   ${lineChartCompound(yearly, modalAwal, bulanan)}
 
   <div class="section-header"><span class="section-title">Proyeksi per ${bulanan ? 'Bulan' : 'Tahun'}</span></div>
   <div class="table-wrap"><table class="rt rt-cp">
-    <thead><tr><th>${bulanan ? 'Bulan' : 'Tahun'}</th><th>Total Disetor</th><th>Nilai Portfolio</th>${bulanan ? '<th>Return bulan itu</th>' : ''}<th>Growth (Rp)</th><th>Growth (%)</th></tr></thead>
-    <tbody>${yearly.map(y=>`<tr>
-      <td class="cp-per">${bulanan ? `Bulan ${y.bulanKe}` : `Tahun ${y.tahunKe}`}</td><td data-l="Total disetor">${Rp(R(y.totalSetor))}</td><td data-l="Nilai"><b>${Rp(R(y.nilai))}</b></td>${bulanan ? `<td data-l="Return bulan itu" class="${Cls(y.hasil)}">${Rp(R(y.hasil))}</td>` : ''}<td data-l="Growth" class="${Cls(y.growth)}">${Rp(R(y.growth))}</td><td data-l="Growth %" class="${Cls(y.growth)}">${Pct(y.totalSetor>0?y.growth/y.totalSetor:0)}</td>
-    </tr>`).join('')}</tbody>
+    <thead><tr><th>${bulanan ? 'Bulan' : 'Tahun'}</th><th>Total Disetor</th><th>${inv ? 'Nilai Portfolio' : 'Nilai'}</th>${inv ? (bulanan ? '<th>Return bulan itu</th>' : '') : `<th>${jenis === 'sbn' ? 'Kupon' : 'Bunga'} bersih ${bulanan ? 'bulan' : 'tahun'} itu</th><th>Pajak</th>`}<th>Growth (Rp)</th><th>Growth (%)</th></tr></thead>
+    <tbody>${yearly.map(y=>{
+      const lbN = `${jenis === 'sbn' ? 'Kupon' : 'Bunga'} bersih`, kosong = jenis === 'deposito' && !(y.bruto > 0), blmJt = kosong && !y.jatuh;
+      return `<tr>
+      <td class="cp-per">${bulanan ? `Bulan ${y.bulanKe}` : `Tahun ${y.tahunKe}`}</td><td data-l="Total disetor">${Rp(R(y.totalSetor))}</td><td data-l="Nilai"><b>${Rp(R(y.nilai))}</b></td>${inv ? (bulanan ? `<td data-l="Return bulan itu" class="${Cls(y.hasil)}">${Rp(R(y.hasil))}</td>` : '') : `<td data-l="${lbN}" class="${kosong ? 'cp-tunda' : Cls(y.hasil)}">${blmJt ? '– belum jatuh tempo' : kosong ? '–' : Rp(R(y.hasil))}</td><td data-l="Pajak">${y.pajak > 0 ? Rp(R(y.pajak)) : '–'}</td>`}<td data-l="Growth" class="${Cls(y.growth)}">${Rp(R(y.growth))}</td><td data-l="Growth %" class="${Cls(y.growth)}">${Pct(y.totalSetor>0?y.growth/y.totalSetor:0)}</td>
+    </tr>`; }).join('')}</tbody>
   </table></div>
-  <div style="font-size:11px;color:var(--text3);margin-top:8px">Catatan: proyeksi ini pakai asumsi return tahunan konstan (compounding bulanan) dan bukan jaminan hasil investasi di masa depan. Kondisi pasar riil bisa lebih tinggi atau lebih rendah dari asumsi ini.${bulanan ? ` Return ${F(returnPct, 2)}%/tahun dihitung jadi ${F(rBln * 100, 3)}% per bulan yang berbunga majemuk (bukan ${F(returnPct, 2)}% ÷ 12), jadi modal awal tumbuh ${Pct(Math.pow(1 + returnPct / 100, dur.bulan / 12) - 1)} dalam ${dur.txt}. Hasil sebelum pajak dan biaya (mis. pajak bunga deposito/tabungan).` : ''}</div>
+  <div style="font-size:11px;color:var(--text3);margin-top:8px">${inv
+    ? `Catatan: proyeksi ini pakai asumsi return tahunan konstan (compounding bulanan) dan bukan jaminan hasil investasi di masa depan. Kondisi pasar riil bisa lebih tinggi atau lebih rendah dari asumsi ini.${bulanan ? ` Return ${F(returnPct, 2)}%/tahun dihitung jadi ${F(rBln * 100, 3)}% per bulan yang berbunga majemuk (bukan ${F(returnPct, 2)}% ÷ 12), jadi modal awal tumbuh ${Pct(Math.pow(1 + returnPct / 100, dur.bulan / 12) - 1)} dalam ${dur.txt}. Hasil sebelum pajak dan biaya; untuk deposito, tabungan, atau SBN pilih jenis simpanannya di atas.` : ''}`
+    : `Catatan: ${jenis === 'deposito' ? `bunga deposito = pokok × ${F(returnPct, 2)}% × ${tenor}/12, dibayar tiap jatuh tempo ${tenor} bulan lalu dipotong pajak ${pjTxt} dan ${putar ? 'diputar ke pokok (ARO)' : 'dicairkan ke rekening (tidak ikut berbunga)'}; modal awal dan tiap setoran bulanan dihitung sebagai deposito sendiri yang jatuh tempo tiap ${tenor} bulan sejak disetor.`
+      : jenis === 'tabungan' ? `bunga tabungan = saldo × ${F(returnPct, 2)}% ÷ 12 tiap bulan, dipotong pajak ${pjTxt} lalu masuk ke saldo.`
+      : `kupon = pokok × ${F(returnPct, 2)}% ÷ 12 tiap bulan, dipotong pajak ${pjTxt}, masuk ke rekening dan tidak ikut berbunga; setoran bulanan dianggap membeli SBN lagi (SBN ritel hanya dijual di masa penawaran).`} ${jenis === 'sbn' ? '' : 'Saldo ≤ Rp 7,5 juta tidak dipotong pajak. '}Bank dan penerbit menghitung per hari, jadi angka di rekening bisa sedikit berbeda.`}</div>
   `;
 }
 
@@ -5568,6 +5659,16 @@ function angkaBaca(v, mode) {
     },
   });
   window.angkaTampil = el => D.get.call(el); // teks yang tampil di kotak (dipakai tes)
+  // Safari/WebKit (iPhone, iPad) tidak mengirim 'change' kalau isi kotak diubah lewat kode selagi diketik (format titik
+  // ribuan di bawah), jadi onchange (Compounding, Beli Bulanan, rencana Hutang, …) tidak jalan dan angka tidak tersimpan
+  // (temuan Indra 29 Des 2026: kontribusi 10 juta → hasil Rp 0). Isi saat fokus / change terakhir diingat; kalau saat
+  // kotak ditinggalkan atau Enter isinya berbeda dan browser tidak mengirim change, change dikirim sendiri sekali.
+  const tandai = el => { el._angkaChg = D.get.call(el); };
+  const kirim = el => { if (grup(el) && el._angkaChg != null && D.get.call(el) !== el._angkaChg) { tandai(el); el.dispatchEvent(new Event('change', { bubbles: true })); } };
+  document.addEventListener('focus', e => { if (grup(e.target)) tandai(e.target); }, true);
+  document.addEventListener('change', e => { if (grup(e.target)) tandai(e.target); }, true);
+  document.addEventListener('blur', e => kirim(e.target), true);
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && grup(e.target)) { const el = e.target; setTimeout(() => kirim(el), 0); } }, true);
   // isi sebelum diketik: untuk tahu apakah yang dihapus titik ribuan
   document.addEventListener('beforeinput', e => { if (grup(e.target)) e.target._angkaSblm = D.get.call(e.target); }, true);
   // fase capture: berjalan sebelum oninput milik isian, jadi semua hitungan langsung membaca angka yang benar
